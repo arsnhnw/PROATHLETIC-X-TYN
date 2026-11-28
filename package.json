@@ -13,6 +13,11 @@
     "test:db": "bash supabase/tests/run.sh"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.8",
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource/barlow-condensed": "^5.2.8",
+    "@fontsource/cormorant-garamond": "^5.2.11",
     "@supabase/supabase-js": "2.119.2",
     "next": "15.5.29",
     "react": "19.1.1",

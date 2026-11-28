@@ -1,0 +1,9 @@
+/* Font family tokens (files are self-hosted via Fontsource). */
+:root {
+  --font-tyn-display: "Archivo Variable";
+  --font-tyn-body: "Manrope Variable";
+  --font-tyn-serif: "Cormorant Garamond";
+  --font-pa-display: "Barlow Condensed";
+  --font-pa-body: "Inter Variable";
+  --font-platform: "Inter Variable";
+}

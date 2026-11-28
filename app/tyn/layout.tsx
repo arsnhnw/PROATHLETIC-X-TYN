@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { TynShell } from "@/components/tyn/Shell";
 import { getBrandContent, getCatalog } from "@/lib/data/catalog";
 import { tynBody, tynDisplay, tynSerif } from "../fonts";
+import "../tyn-fonts";
 import "@/styles/tyn/theme.css";
 
 export const metadata: Metadata = {

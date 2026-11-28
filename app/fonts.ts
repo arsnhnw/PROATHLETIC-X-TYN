@@ -1,13 +1,15 @@
-import { Archivo, Barlow_Condensed, Cormorant_Garamond, Inter, Manrope } from "next/font/google";
+/**
+ * Fonts are self-hosted from Fontsource npm packages (no network access needed
+ * at build time). Each brand imports only its own families; these CSS
+ * variables point at the family names.
+ */
+import "@fontsource-variable/inter/wght.css";
+import "@/styles/shared/fonts.css";
 
-/* TYN — extended grotesk (echoes the TYN wordmark) + humanist body + editorial serif */
-export const tynDisplay = Archivo({ subsets: ["latin", "latin-ext"], axes: ["wdth"], variable: "--font-tyn-display", display: "swap" });
-export const tynBody = Manrope({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-tyn-body", display: "swap" });
-export const tynSerif = Cormorant_Garamond({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-tyn-serif", display: "swap" });
-
-/* PROATHLETIC — condensed athletic display + neutral technical body */
-export const paDisplay = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["500", "600", "700", "800", "900"], style: ["normal", "italic"], variable: "--font-pa-display", display: "swap" });
-export const paBody = Inter({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-pa-body", display: "swap" });
-
-/* Platform (landing, checkout) & admin */
-export const platformBody = Inter({ subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"], variable: "--font-platform", display: "swap" });
+const v = (variable: string) => ({ variable });
+export const tynDisplay = v("");
+export const tynBody = v("");
+export const tynSerif = v("");
+export const paDisplay = v("");
+export const paBody = v("");
+export const platformBody = v("");

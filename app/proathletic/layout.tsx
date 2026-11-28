@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { PaShell } from "@/components/proathletic/Shell";
 import { getBrandContent, getCatalog } from "@/lib/data/catalog";
 import { paBody, paDisplay } from "../fonts";
+import "../pa-fonts";
 import "@/styles/proathletic/theme.css";
 
 export const metadata: Metadata = {

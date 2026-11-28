@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/lib/cart/CartContext";
 import "@/styles/shared/base.css";
+import "./fonts";
 
 export const metadata: Metadata = {
   title: { default: "TYN × PROATHLETIC", template: "%s" },
