@@ -1,0 +1,54 @@
+.page { padding-bottom: clamp(64px, 8vw, 120px); }
+.head { background: var(--pa-ink); border-bottom: 1px solid var(--pa-line); }
+.head > div { padding-top: clamp(36px, 5vw, 72px); padding-bottom: clamp(28px, 4vw, 52px); }
+.title { font-size: clamp(56px, 9vw, 150px); margin: 10px 0 14px; }
+.intro { color: var(--pa-mute); max-width: 56ch; font-size: 17px; }
+.empty { color: var(--pa-mute); padding: 40px 0; }
+.list { padding-top: 24px; }
+.row { display: grid; grid-template-columns: 90px 1fr 340px; gap: 24px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--pa-line); transition: background 0.2s; }
+.row:hover { background: var(--pa-ink); }
+.row:hover h2 { color: var(--pa-lime); }
+.rowHot:hover h2 { color: var(--pa-orange); }
+.num { font-family: var(--pa-font-display); font-weight: 900; font-style: italic; font-size: 64px; color: transparent; -webkit-text-stroke: 1.5px var(--pa-lime); line-height: 1; }
+.rowText h2 { font-size: clamp(40px, 5vw, 80px); transition: color 0.2s; }
+.desc { color: var(--pa-mute); max-width: 52ch; margin-top: 8px; }
+.rowImg { aspect-ratio: 16 / 10; overflow: hidden; background: var(--pa-char); }
+.rowImg img { width: 100%; height: 100%; object-fit: cover; }
+.pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-top: clamp(40px, 6vw, 80px); }
+.pillars article { background: var(--pa-ink); padding: 28px; border-top: 3px solid var(--pa-lime); }
+.pillars h2 { font-size: 44px; margin: 12px 0 10px; }
+.pillars p { color: var(--pa-mute); }
+.visual { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; margin-top: clamp(56px, 7vw, 100px); }
+.visual img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.visual h2 { font-size: clamp(40px, 4.6vw, 72px); margin: 10px 0 14px; }
+.visual p:not(:global(.pa-label)) { color: var(--pa-mute); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+.contact { display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(32px, 5vw, 80px); padding-top: clamp(40px, 6vw, 72px); }
+.info { display: grid; gap: 1px; background: var(--pa-line); align-content: start; }
+.info div { background: var(--pa-black); padding: 14px 0; display: grid; grid-template-columns: 120px 1fr; }
+.info dt { font-family: var(--pa-font-display); font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--pa-lime); font-size: 17px; }
+.info dd { margin: 0; }
+.info a:hover { color: var(--pa-lime); }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.form label { display: grid; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pa-steel); }
+.form input, .form select, .form textarea { background: var(--pa-char); border: 1px solid transparent; color: var(--pa-white); padding: 14px; font-size: 15px; outline: none; border-radius: 0; letter-spacing: 0; text-transform: none; }
+.form input:focus, .form select:focus, .form textarea:focus { border-color: var(--pa-lime); }
+.formFull { grid-column: span 2; }
+.formSubmit { grid-column: span 2; justify-self: start; height: 54px; padding: 0 34px; background: var(--pa-lime); color: var(--pa-black); font-family: var(--pa-font-display); font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 20px; }
+.formSubmit:hover { background: var(--pa-white); }
+.formOk, .formError { grid-column: span 2; font-size: 14px; }
+.formOk { color: var(--pa-lime); }
+.formError { color: var(--pa-orange); }
+.notFound { min-height: 60vh; display: grid; place-items: center; align-content: center; gap: 16px; text-align: center; }
+.notFound h1 { font-size: 80px; }
+.notFound p { color: var(--pa-mute); }
+.loadingPdp { display: grid; grid-template-columns: 1.5fr 1fr; gap: 48px; padding-top: 32px; padding-bottom: 64px; }
+.loadingPdp > div:first-child { aspect-ratio: 4 / 5; }
+@media (max-width: 860px) {
+  .row { grid-template-columns: 60px 1fr; }
+  .rowImg { grid-column: span 2; }
+  .num { font-size: 44px; }
+  .pillars, .visual, .contact, .loadingPdp { grid-template-columns: 1fr; }
+  .form { grid-template-columns: 1fr; }
+  .formFull, .formSubmit, .formOk, .formError { grid-column: auto; }
+}

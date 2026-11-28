@@ -1,0 +1,177 @@
+/* TYN overlays: mobile drawer, search, cart drawer, size-guide modal */
+
+/* ---------- mobile drawer ---------- */
+.drawerRoot { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.drawerOpen { pointer-events: auto; }
+.drawerOverlay { position: absolute; inset: 0; background: rgba(16, 22, 21, 0.45); opacity: 0; transition: opacity 0.3s; }
+.drawerOpen .drawerOverlay { opacity: 1; }
+.drawerPanel {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: min(420px, 92vw);
+  background: var(--tyn-paper);
+  transform: translateX(-100%);
+  transition: transform 0.4s var(--tyn-ease);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 0 22px 0;
+}
+.drawerOpen .drawerPanel { transform: none; }
+.drawerHead { display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid var(--tyn-line); }
+.drawerHead button { width: 40px; height: 40px; font-size: 18px; }
+.drawerLogo { width: 76px; height: auto; }
+.drawerBrands { display: grid; grid-template-columns: 1fr 1fr; margin: 18px 0 8px; border: 1px solid var(--tyn-line-strong); border-radius: 999px; padding: 4px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-align: center; }
+.drawerBrands span { background: var(--tyn-ink); color: var(--tyn-paper); border-radius: 999px; padding: 9px; }
+.drawerBrands a { padding: 9px; }
+.acc { border-bottom: 1px solid var(--tyn-line); }
+.acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 0;
+  font-family: var(--tyn-font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 18px;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+}
+.acc summary::-webkit-details-marker { display: none; }
+.acc summary::after { content: "+"; font-family: var(--tyn-font-body); font-weight: 400; }
+.acc[open] summary::after { content: "−"; }
+.acc a { display: block; padding: 9px 0; font-size: 15px; }
+.acc a small { font-family: var(--tyn-font-serif); font-style: italic; color: var(--tyn-muted); font-size: 15px; margin-left: 6px; }
+.acc[open] { padding-bottom: 12px; }
+.drawerFoot { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 24px 0; font-size: 13px; color: var(--tyn-ink-2); margin-top: auto; }
+.drawerBand { color: var(--tyn-turq); margin: 0 -22px; display: block; }
+
+/* ---------- search ---------- */
+.searchRoot { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.searchOpen { pointer-events: auto; }
+.searchOverlay { position: absolute; inset: 0; background: rgba(16, 22, 21, 0.45); opacity: 0; transition: opacity 0.3s; }
+.searchOpen .searchOverlay { opacity: 1; }
+.searchPanel {
+  position: absolute;
+  inset: 0 0 auto 0;
+  background: var(--tyn-paper);
+  transform: translateY(-100%);
+  transition: transform 0.4s var(--tyn-ease);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.searchOpen .searchPanel { transform: none; }
+.searchForm {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px var(--tyn-gutter) 18px;
+  border-bottom: 1px solid var(--tyn-ink);
+}
+.searchForm input {
+  flex: 1;
+  border: 0;
+  background: none;
+  font-family: var(--tyn-font-display);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 34px);
+  outline: none;
+  min-width: 0;
+}
+.searchClose { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; }
+.searchBody { max-width: 1100px; margin: 0 auto; padding: 22px var(--tyn-gutter) 36px; }
+.searchLabel { font-size: 10px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--tyn-turq); margin-bottom: 14px; }
+.searchSuggest ul { display: flex; flex-wrap: wrap; gap: 8px; }
+.searchSuggest button { border: 1px solid var(--tyn-line-strong); padding: 8px 16px; border-radius: 999px; font-size: 13px; transition: all 0.2s; }
+.searchSuggest button:hover { background: var(--tyn-ink); color: var(--tyn-paper); }
+.searchMsg { color: var(--tyn-muted); }
+.searchResults { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.searchResults a { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.searchResults img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; background: var(--tyn-sand); margin-bottom: 6px; }
+.searchBrand { font-size: 9px; font-weight: 800; letter-spacing: 0.2em; color: var(--tyn-muted); }
+.searchName { font-weight: 700; }
+.searchPrice { color: var(--tyn-ink-2); }
+.searchAll { margin-top: 24px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 3px; }
+@media (max-width: 700px) { .searchResults { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------- cart drawer ---------- */
+.cartRoot { position: fixed; inset: 0; z-index: 95; pointer-events: none; }
+.cartOpen { pointer-events: auto; }
+.cartOverlay { position: absolute; inset: 0; background: rgba(16, 22, 21, 0.45); opacity: 0; transition: opacity 0.3s; }
+.cartOpen .cartOverlay { opacity: 1; }
+.cartPanel {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(460px, 100vw);
+  background: var(--tyn-paper);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.45s var(--tyn-ease);
+  outline: none;
+}
+.cartOpen .cartPanel { transform: none; }
+.cartHead { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--tyn-line); }
+.cartTitle { font-family: var(--tyn-font-display); font-stretch: 125%; font-weight: 850; font-size: 18px; text-transform: uppercase; }
+.cartTitle span { font-family: var(--tyn-font-body); font-weight: 500; font-size: 14px; color: var(--tyn-muted); }
+.cartClose { width: 36px; height: 36px; display: grid; place-items: center; }
+.cartShip { padding: 14px 24px; background: var(--tyn-cream); font-size: 13px; }
+.cartShipBar { margin-top: 8px; height: 3px; background: var(--tyn-sand); }
+.cartShipBar span { display: block; height: 100%; background: var(--tyn-turq); transition: width 0.4s var(--tyn-ease); }
+.cartList { flex: 1; overflow-y: auto; padding: 8px 24px; }
+.cartItem { display: grid; grid-template-columns: 92px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--tyn-line); }
+.cartThumb img { width: 92px; aspect-ratio: 4 / 5; object-fit: cover; background: var(--tyn-sand); }
+.cartInfo { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.cartBrand { font-size: 9px; letter-spacing: 0.2em; font-weight: 800; color: var(--tyn-turq); }
+.cartName { font-weight: 700; font-size: 14px; }
+.cartMeta { color: var(--tyn-muted); }
+.cartRow { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.cartPrice { font-weight: 700; display: flex; gap: 8px; }
+.cartPrice s { color: var(--tyn-muted); font-weight: 400; }
+.cartRemove { align-self: flex-start; margin-top: 4px; font-size: 11px; color: var(--tyn-muted); text-decoration: underline; text-underline-offset: 3px; }
+.cartRemove:hover { color: var(--tyn-red); }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--tyn-line-strong); height: 34px; }
+.qty button { width: 32px; height: 100%; font-size: 16px; }
+.qty button:disabled { opacity: 0.3; }
+.qty span { min-width: 26px; text-align: center; font-weight: 700; }
+.cartEmpty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 24px; color: var(--tyn-ink-2); }
+.cartEmptyTitle { font-family: var(--tyn-font-display); font-stretch: 125%; font-weight: 850; font-size: 22px; text-transform: uppercase; color: var(--tyn-ink); }
+.cartEmptyLinks { display: flex; gap: 10px; margin-top: 16px; }
+.cartEmptyLinks a { border: 1px solid var(--tyn-ink); padding: 12px 18px; font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.cartEmptyLinks a:first-child { background: var(--tyn-ink); color: var(--tyn-paper); }
+.cartFoot { border-top: 1px solid var(--tyn-line); padding: 18px 24px 22px; display: flex; flex-direction: column; gap: 10px; }
+.cartSubtotal { display: flex; justify-content: space-between; font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; }
+.cartNote { font-size: 12px; color: var(--tyn-muted); }
+.cartCheckout { display: grid; place-items: center; height: 52px; background: var(--tyn-ink); color: var(--tyn-paper); font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; transition: background 0.2s; }
+.cartCheckout:hover { background: var(--tyn-turq); }
+.cartView { text-align: center; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- modal (size guide) ---------- */
+.modalRoot { position: fixed; inset: 0; z-index: 100; pointer-events: none; display: grid; place-items: center; }
+.modalOpen { pointer-events: auto; }
+.modalOverlay { position: absolute; inset: 0; background: rgba(16, 22, 21, 0.5); opacity: 0; transition: opacity 0.3s; }
+.modalOpen .modalOverlay { opacity: 1; }
+.modal {
+  position: relative;
+  width: min(640px, calc(100vw - 32px));
+  max-height: 86vh;
+  overflow: auto;
+  background: var(--tyn-paper);
+  padding: 28px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: all 0.3s var(--tyn-ease);
+  border-top: 4px solid var(--tyn-turq);
+}
+.modalOpen .modal { opacity: 1; transform: none; }
+.modalHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.modalHead h2 { font-family: var(--tyn-font-display); font-stretch: 125%; font-weight: 850; text-transform: uppercase; font-size: 20px; }
+.sizeTable { width: 100%; font-size: 13px; }
+.sizeTable th, .sizeTable td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--tyn-line); }
+.sizeTable th { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tyn-muted); }
+.sizeNote { margin-top: 14px; font-size: 13px; color: var(--tyn-ink-2); }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

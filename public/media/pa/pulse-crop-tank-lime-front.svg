@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><linearGradient id="g6ke5xi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<radialGradient id="g6ke5xis" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="1000" fill="#e7e7e5"/>
+<rect y="880" width="800" height="120" fill="#d9d9d6" opacity=".5"/>
+<ellipse cx="400" cy="935" rx="300" ry="26" fill="url(#g6ke5xis)"/>
+<path d="M290 170 Q400 262 510 170 L560 174 Q566 300 622 360 L622 842 Q400 860 178 842 L178 360 Q234 300 240 174 Z" fill="#c6ff00" stroke="#739400" stroke-width="3" stroke-linejoin="round"/>
+<path d="M290 170 Q400 262 510 170 L510 182 Q400 276 290 182 Z" fill="#9ac700"/>
+<path d="M180 816 Q400 834 620 816 M248 180 Q244 300 190 356 M552 180 Q556 300 610 356" fill="none" stroke="#739400" stroke-width="2.5" stroke-dasharray="7 6" opacity=".7"/>
+<path d="M290 170 Q400 262 510 170 L560 174 Q566 300 622 360 L622 842 Q400 860 178 842 L178 360 Q234 300 240 174 Z" fill="url(#g6ke5xi)"/>
+<g transform="translate(400 380) skewX(-12)"><rect x="-26" y="-14" width="10" height="28" fill="#111111"/><text x="-10" y="11" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="30" fill="#111111">PA</text></g>
+</svg>

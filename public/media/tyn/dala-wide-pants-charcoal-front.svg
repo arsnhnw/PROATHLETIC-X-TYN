@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><linearGradient id="g600a3t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<radialGradient id="g600a3ts" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="1000" fill="#ece5d8"/>
+<rect y="880" width="800" height="120" fill="#e2d9c9" opacity=".5"/>
+<ellipse cx="400" cy="935" rx="300" ry="26" fill="url(#g600a3ts)"/>
+<path d="M236 140 L564 140 L640 900 L452 906 L405 372 L395 372 L348 906 L160 900 Z" fill="#3b3c3e" stroke="#222324" stroke-width="3" stroke-linejoin="round"/>
+<path d="M236 140 L564 140 L568 200 L232 200 Z" fill="#2f3032"/>
+      <rect x="250" y="280" width="90" height="96" fill="none" stroke="#292a2b" stroke-width="3"/>
+<path d="M400 200 L400 372 M196 520 L380 520 M420 520 L604 520 M166 870 L346 876 M454 876 L634 870" fill="none" stroke="#222324" stroke-width="2.5" stroke-dasharray="7 6" opacity=".7"/>
+<path d="M236 140 L564 140 L640 900 L452 906 L405 372 L395 372 L348 906 L160 900 Z" fill="url(#g600a3t)"/>
+<text x="600" y="260" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" letter-spacing="3" fill="#efe6d4">TYN</text>
+</svg>

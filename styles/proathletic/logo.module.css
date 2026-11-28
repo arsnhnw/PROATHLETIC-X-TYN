@@ -1,0 +1,6 @@
+.logo { display: inline-flex; align-items: center; gap: 6px; line-height: 1; color: var(--pa-white); }
+.slash { display: inline-flex; gap: 3px; transform: skewX(-18deg); }
+.slash i { display: block; width: 6px; height: 22px; background: var(--pa-lime); }
+.slash i:last-child { opacity: 0.55; }
+.word { font-family: var(--pa-font-display); font-weight: 900; font-style: italic; font-size: 26px; letter-spacing: 0.01em; }
+.word b { font-weight: 900; color: var(--pa-lime); }

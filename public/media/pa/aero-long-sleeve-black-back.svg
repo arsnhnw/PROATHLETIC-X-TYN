@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><linearGradient id="gotzix4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<radialGradient id="gotzix4s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="1000" fill="#e7e7e5"/>
+<rect y="880" width="800" height="120" fill="#d9d9d6" opacity=".5"/>
+<ellipse cx="400" cy="935" rx="300" ry="26" fill="url(#gotzix4s)"/>
+<path d="M300 190 Q400 240 500 190 L612 214 L700 330 L742 780 L676 796 L604 420 L596 832 Q400 850 204 832 L196 420 L124 796 L58 780 L100 330 L188 214 Z" fill="#141414" stroke="#0c0c0c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M300 190 Q400 262 500 190 Q400 238 300 190 Z" fill="#0f0f0f"/>
+      <path d="M58 780 L124 796 L118 830 L54 816 Z M742 780 L676 796 L682 830 L746 816 Z" fill="#101010"/>
+<path d="M222 206 L200 420 M578 206 L600 420 M206 806 Q400 824 594 806" fill="none" stroke="#0c0c0c" stroke-width="2.5" stroke-dasharray="7 6" opacity=".7"/>
+<path d="M300 190 Q400 240 500 190 L612 214 L700 330 L742 780 L676 796 L604 420 L596 832 Q400 850 204 832 L196 420 L124 796 L58 780 L100 330 L188 214 Z" fill="url(#gotzix4)"/>
+<g transform="translate(400 380) skewX(-12)"><text text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="58.18181818181818" letter-spacing="2" fill="#c6ff00">PROATHLETIC</text>
+      <rect x="-120" y="22" width="240" height="8" fill="#c6ff00"/></g>
+</svg>

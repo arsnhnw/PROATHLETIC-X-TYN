@@ -1,0 +1,87 @@
+/* =====================================================================
+   PROATHLETIC DESIGN SYSTEM — performance / black · lime · orange
+   Scoped to [data-brand="proathletic"]; independent from TYN.
+   ===================================================================== */
+[data-brand="proathletic"] {
+  --pa-black: #0b0b0c;
+  --pa-ink: #121214;
+  --pa-char: #1b1c1f;
+  --pa-char-2: #26282c;
+  --pa-steel: #8b8f96;
+  --pa-mute: #a9adb3;
+  --pa-white: #f5f5f3;
+  --pa-lime: #c6ff00;
+  --pa-lime-dim: #a8d900;
+  --pa-orange: #ff5b1f; /* promotions, limited drops, urgent CTAs only */
+  --pa-line: rgba(245, 245, 243, 0.12);
+  --pa-line-strong: rgba(245, 245, 243, 0.28);
+  --pa-tile: #e7e7e5;
+
+  --pa-font-display: var(--font-pa-display), "Barlow Condensed", "Arial Narrow", sans-serif;
+  --pa-font-body: var(--font-pa-body), "Inter", system-ui, sans-serif;
+
+  --pa-gutter: clamp(16px, 3vw, 44px);
+  --pa-max: 1640px;
+  --pa-header-h: 68px;
+  --pa-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  background: var(--pa-black);
+  color: var(--pa-white);
+  font-family: var(--pa-font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+[data-brand="proathletic"] main { flex: 1; }
+[data-brand="proathletic"] ::selection { background: var(--pa-lime); color: var(--pa-black); }
+[data-brand="proathletic"] :focus-visible { outline: 2px solid var(--pa-lime); outline-offset: 2px; }
+
+[data-brand="proathletic"] .pa-display {
+  font-family: var(--pa-font-display);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+[data-brand="proathletic"] .pa-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--pa-lime);
+}
+[data-brand="proathletic"] .pa-mono { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; letter-spacing: 0.04em; }
+[data-brand="proathletic"] .pa-container { width: 100%; max-width: var(--pa-max); margin-inline: auto; padding-inline: var(--pa-gutter); }
+
+[data-brand="proathletic"] .pa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 30px;
+  background: var(--pa-lime);
+  color: var(--pa-black);
+  font-family: var(--pa-font-display);
+  font-weight: 800;
+  font-style: italic;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+[data-brand="proathletic"] .pa-btn:hover { background: var(--pa-white); transform: translateX(2px); }
+[data-brand="proathletic"] .pa-btn:disabled { background: var(--pa-char-2); color: var(--pa-steel); transform: none; }
+[data-brand="proathletic"] .pa-btn--outline { background: transparent; color: var(--pa-white); box-shadow: inset 0 0 0 2px var(--pa-white); clip-path: none; }
+[data-brand="proathletic"] .pa-btn--outline:hover { background: var(--pa-white); color: var(--pa-black); }
+[data-brand="proathletic"] .pa-btn--orange { background: var(--pa-orange); color: var(--pa-black); }
+[data-brand="proathletic"] .pa-btn--orange:hover { background: var(--pa-white); }
+[data-brand="proathletic"] .pa-link { font-family: var(--pa-font-display); font-weight: 700; font-style: italic; font-size: 16px; letter-spacing: 0.06em; text-transform: uppercase; display: inline-flex; gap: 8px; align-items: center; color: var(--pa-white); border-bottom: 2px solid var(--pa-lime); padding-bottom: 2px; }
+[data-brand="proathletic"] .pa-link:hover { color: var(--pa-lime); }
+[data-brand="proathletic"] .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@keyframes pa-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+[data-brand="proathletic"] .pa-skeleton { background: linear-gradient(90deg, var(--pa-char) 0%, var(--pa-char-2) 50%, var(--pa-char) 100%); background-size: 200% 100%; animation: pa-shimmer 1.3s linear infinite; }

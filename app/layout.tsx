@@ -1,0 +1,23 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { CartProvider } from "@/lib/cart/CartContext";
+import "@/styles/shared/base.css";
+
+export const metadata: Metadata = {
+  title: { default: "TYN × PROATHLETIC", template: "%s" },
+  description: "Two brands, one home. TYN — Kazakh heritage streetwear. PROATHLETIC — performance sportswear. Designed in Almaty.",
+  openGraph: { siteName: "TYN × PROATHLETIC", type: "website" },
+  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/favicon.svg` },
+};
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#111111" };
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <CartProvider>{children}</CartProvider>
+      </body>
+    </html>
+  );
+}

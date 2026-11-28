@@ -1,0 +1,28 @@
+.root { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; background: #0b0b0c; font-family: var(--font-platform), system-ui, sans-serif; }
+.half { position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 560px; transition: flex 0.5s; isolation: isolate; }
+.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.6s; }
+.half:hover .bg { transform: scale(1.05); }
+.tyn { background: #f3ede1; color: #1b2524; }
+.tyn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(243, 237, 225, 0.2) 0%, rgba(243, 237, 225, 0.94) 62%); }
+.tynContent { padding: clamp(28px, 5vw, 72px); padding-bottom: clamp(60px, 8vw, 110px); display: grid; gap: 16px; justify-items: start; }
+.seal { width: 64px; height: 64px; color: #0e6c74; }
+.tynLogo { width: clamp(160px, 22vw, 320px); height: auto; }
+.tynKz { font-family: var(--font-tyn-serif), Georgia, serif; font-style: italic; font-size: clamp(20px, 2vw, 28px); }
+.tynCta { margin-top: 10px; background: #1b2524; color: #f3ede1; padding: 15px 26px; font-size: 12px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; transition: background 0.2s; }
+.tyn:hover .tynCta { background: #0e6c74; }
+.tynBand { position: absolute; left: 0; right: 0; bottom: 0; color: #c4953a; }
+.pa { background: #0b0b0c; color: #f5f5f3; }
+.pa::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 30%, rgba(0, 0, 0, 0.92) 85%); }
+.paContent { padding: clamp(28px, 5vw, 72px); padding-bottom: clamp(60px, 8vw, 110px); display: grid; gap: 16px; justify-items: start; --pa-lime: #c6ff00; --pa-white: #f5f5f3; --pa-font-display: var(--font-pa-display), "Arial Narrow", sans-serif; }
+.paLogo { transform: scale(1.6); transform-origin: left center; margin-bottom: 14px; }
+.paTag { font-family: var(--font-pa-display), "Arial Narrow", sans-serif; font-weight: 700; font-style: italic; text-transform: uppercase; font-size: clamp(20px, 2vw, 28px); letter-spacing: 0.04em; }
+.paCta { margin-top: 10px; background: #c6ff00; color: #0b0b0c; padding: 13px 26px; font-family: var(--font-pa-display), "Arial Narrow", sans-serif; font-weight: 800; font-style: italic; text-transform: uppercase; font-size: 18px; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); transition: background 0.2s; }
+.pa:hover .paCta { background: #fff; }
+.foot { grid-column: span 2; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px clamp(16px, 3vw, 44px); color: #a9adb3; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.foot nav { display: flex; gap: 20px; }
+.foot a:hover { color: #c6ff00; }
+@media (max-width: 760px) {
+  .root { grid-template-columns: 1fr; }
+  .half { min-height: 62vh; }
+  .foot { grid-column: auto; }
+}

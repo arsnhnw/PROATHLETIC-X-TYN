@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+<defs><linearGradient id="grid7s7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<radialGradient id="grid7s7s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="1000" fill="#ece5d8"/>
+<rect y="880" width="800" height="120" fill="#e2d9c9" opacity=".5"/>
+<ellipse cx="400" cy="935" rx="300" ry="26" fill="url(#grid7s7s)"/>
+<path d="M285 200 L190 225 L110 330 L66 790 L138 806 L200 430 L204 840 Q400 858 596 840 L600 430 L662 806 L734 790 L690 330 L610 225 L515 200 Z" fill="#1f6f78" stroke="#124046" stroke-width="3" stroke-linejoin="round"/>
+<path d="M285 205 Q276 86 400 74 Q524 86 515 205 Q470 262 400 268 Q330 262 285 205 Z" fill="#28757d"/>
+      <path d="M318 206 Q326 120 400 112 Q474 120 482 206 Q442 242 400 246 Q358 242 318 206 Z" fill="#13454a"/>
+      <path d="M372 244 L366 392 M428 244 L434 392" stroke="#629aa1" stroke-width="7" stroke-linecap="round"/>
+      <path d="M204 800 Q400 818 596 800 L596 842 Q400 860 204 842 Z M66 790 L138 806 L134 846 L60 830 Z M734 790 L662 806 L666 846 L740 830 Z" fill="#195b62"/>
+      <path d="M276 630 L524 630 L566 770 L234 770 Z" fill="none" stroke="#164e54" stroke-width="3"/>
+<path d="M228 216 L200 430 M572 216 L600 430" fill="none" stroke="#124046" stroke-width="2.5" stroke-dasharray="7 6" opacity=".7"/>
+<path d="M285 200 L190 225 L110 330 L66 790 L138 806 L200 430 L204 840 Q400 858 596 840 L600 430 L662 806 L734 790 L690 330 L610 225 L515 200 Z" fill="url(#grid7s7)"/>
+<text x="400" y="360" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" letter-spacing="3" fill="#efe6d4">TYN</text>
+</svg>

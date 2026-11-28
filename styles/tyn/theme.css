@@ -1,0 +1,114 @@
+/* =====================================================================
+   TYN DESIGN SYSTEM — Kazakh heritage × modern streetwear
+   Scoped to [data-brand="tyn"]; never affects PROATHLETIC or admin.
+   ===================================================================== */
+[data-brand="tyn"] {
+  /* palette — steppe neutrals, kök (sky) turquoise, saffron gold, tamga red */
+  --tyn-paper: #faf7f0;
+  --tyn-cream: #f3ede1;
+  --tyn-sand: #e7dcc7;
+  --tyn-stone: #cbbd9f;
+  --tyn-ink: #1b2524;
+  --tyn-ink-2: #3d4847;
+  --tyn-muted: #6f7468;
+  --tyn-turq: #0e6c74;
+  --tyn-turq-deep: #0a4a50;
+  --tyn-sky: #00a7c2; /* Kazakh flag sky blue — accents only */
+  --tyn-gold: #c4953a;
+  --tyn-gold-soft: #e2c58a;
+  --tyn-red: #a8352a;
+  --tyn-line: rgba(27, 37, 36, 0.14);
+  --tyn-line-strong: rgba(27, 37, 36, 0.32);
+
+  --tyn-font-display: var(--font-tyn-display), "Archivo", "Arial Black", sans-serif;
+  --tyn-font-body: var(--font-tyn-body), "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --tyn-font-serif: var(--font-tyn-serif), "Cormorant Garamond", Georgia, serif;
+
+  --tyn-gutter: clamp(16px, 3.2vw, 48px);
+  --tyn-max: 1600px;
+  --tyn-header-h: 64px;
+  --tyn-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  background: var(--tyn-cream);
+  color: var(--tyn-ink);
+  font-family: var(--tyn-font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+[data-brand="tyn"] main { flex: 1; }
+[data-brand="tyn"] ::selection { background: var(--tyn-turq); color: var(--tyn-paper); }
+[data-brand="tyn"] :focus-visible { outline: 2px solid var(--tyn-turq); outline-offset: 3px; }
+
+/* ---- type helpers ---------------------------------------------------- */
+[data-brand="tyn"] .tyn-display {
+  font-family: var(--tyn-font-display);
+  font-stretch: 125%;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+[data-brand="tyn"] .tyn-eyebrow {
+  font-family: var(--tyn-font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--tyn-turq);
+}
+[data-brand="tyn"] .tyn-serif { font-family: var(--tyn-font-serif); font-style: italic; font-weight: 500; }
+
+/* ---- buttons --------------------------------------------------------- */
+[data-brand="tyn"] .tyn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 1px solid var(--tyn-ink);
+  background: var(--tyn-ink);
+  color: var(--tyn-paper);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: background 0.25s var(--tyn-ease), color 0.25s var(--tyn-ease), border-color 0.25s var(--tyn-ease);
+}
+[data-brand="tyn"] .tyn-btn:hover { background: var(--tyn-turq); border-color: var(--tyn-turq); }
+[data-brand="tyn"] .tyn-btn:disabled { background: var(--tyn-stone); border-color: var(--tyn-stone); color: var(--tyn-ink-2); }
+[data-brand="tyn"] .tyn-btn--ghost { background: transparent; color: var(--tyn-ink); }
+[data-brand="tyn"] .tyn-btn--ghost:hover { background: var(--tyn-ink); color: var(--tyn-paper); border-color: var(--tyn-ink); }
+[data-brand="tyn"] .tyn-btn--light { background: var(--tyn-paper); color: var(--tyn-ink); border-color: var(--tyn-paper); }
+[data-brand="tyn"] .tyn-btn--light:hover { background: var(--tyn-gold-soft); border-color: var(--tyn-gold-soft); color: var(--tyn-ink); }
+[data-brand="tyn"] .tyn-link {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 3px;
+  transition: color 0.2s;
+}
+[data-brand="tyn"] .tyn-link:hover { color: var(--tyn-turq); }
+
+[data-brand="tyn"] .tyn-container { width: 100%; max-width: var(--tyn-max); margin-inline: auto; padding-inline: var(--tyn-gutter); }
+
+/* subtle ram's-horn pattern background */
+[data-brand="tyn"] .tyn-pattern {
+  background-color: var(--tyn-cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%231b2524' stroke-opacity='.06' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M60 70V48c0-12 9-20 20-17 9 3 9 15 1 17-5 1-8-4-5-7M60 48c0-12-9-20-20-17-9 3-9 15-1 17 5 1 8-4 5-7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+[data-brand="tyn"] .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* skeletons */
+@keyframes tyn-shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+[data-brand="tyn"] .tyn-skeleton {
+  background: linear-gradient(90deg, var(--tyn-sand) 0%, var(--tyn-paper) 50%, var(--tyn-sand) 100%);
+  background-size: 200% 100%;
+  animation: tyn-shimmer 1.4s linear infinite;
+}
