@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { Img } from "@/components/shared/Img";
 import { cx } from "@/components/shared/types";
 import { uploadImage, validateImage } from "@/lib/admin/api";
+import { useI18n, type Lang, type Translations } from "@/lib/i18n";
 import type { Brand } from "@/lib/types";
 import s from "@/styles/admin/admin.module.css";
 
@@ -30,6 +31,7 @@ export function AdminProviders({ children }: { children: ReactNode }) {
     resolver.current?.(v);
     setDialog(null);
   };
+  const { t } = useI18n();
 
   return (
     <ToastCtx.Provider value={toast}>
@@ -45,8 +47,8 @@ export function AdminProviders({ children }: { children: ReactNode }) {
               <h2 id="dlg-title">{dialog.title}</h2>
               {dialog.body && <p>{dialog.body}</p>}
               <div className={s.dialogActions}>
-                <button type="button" className={s.btnGhost} onClick={() => close(false)} autoFocus>Cancel</button>
-                <button type="button" className={dialog.danger ? s.btnDanger : s.btn} onClick={() => close(true)}>{dialog.confirm ?? "Confirm"}</button>
+                <button type="button" className={s.btnGhost} onClick={() => close(false)} autoFocus>{t("a.cancel")}</button>
+                <button type="button" className={dialog.danger ? s.btnDanger : s.btn} onClick={() => close(true)}>{dialog.confirm ?? t("a.confirm")}</button>
               </div>
             </div>
           </div>
@@ -95,23 +97,29 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
 }
 
 export function BrandBadge({ brand }: { brand: Brand | string | null }) {
-  if (!brand) return <span className={s.badge}>All</span>;
+  const { t } = useI18n();
+  if (!brand) return <span className={s.badge}>{t("common.all")}</span>;
   return <span className={cx(s.badge, brand === "tyn" ? s.badgeTyn : s.badgePa)}>{brand === "tyn" ? "TYN" : "PA"}</span>;
 }
 
-export function StatusBadge({ value }: { value: string }) {
-  return <span className={cx(s.status, s[`st_${value}`])}>{value}</span>;
+export function StatusBadge({ value, kind = "status" }: { value: string; kind?: "status" | "pay" }) {
+  const { t } = useI18n();
+  const key = `${kind}.${value}`;
+  const label = t(key);
+  return <span className={cx(s.status, s[`st_${value}`])}>{label === key ? value : label}</span>;
 }
 
-export function Loading({ label = "Loading…" }: { label?: string }) {
-  return <div className={s.loading} aria-busy="true"><span className={s.spinner} />{label}</div>;
+export function Loading({ label }: { label?: string }) {
+  const { t } = useI18n();
+  return <div className={s.loading} aria-busy="true"><span className={s.spinner} />{label ?? t("common.loading")}</div>;
 }
 
 export function ErrorBox({ error, retry }: { error: string; retry?: () => void }) {
+  const { t } = useI18n();
   return (
     <div className={s.errorBox} role="alert">
-      <b>Something went wrong.</b> {error}
-      {retry && <button type="button" className={s.btnGhost} onClick={retry}>Retry</button>}
+      <b>{t("common.error")}</b> {error}
+      {retry && <button type="button" className={s.btnGhost} onClick={retry}>{t("a.retry")}</button>}
     </div>
   );
 }
@@ -142,8 +150,9 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 /** Single image field with preview, validation and upload to Supabase Storage. */
-export function ImageInput({ url, onChange, folder, label = "Image", aspect = "16 / 9" }: { url: string | null; onChange: (v: { url: string | null; path: string | null }) => void; folder: string; label?: string; aspect?: string }) {
+export function ImageInput({ url, onChange, folder, label, aspect = "16 / 9" }: { url: string | null; onChange: (v: { url: string | null; path: string | null }) => void; folder: string; label?: string; aspect?: string }) {
   const toast = useToast();
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   async function onFile(f: File | undefined) {
@@ -155,9 +164,9 @@ export function ImageInput({ url, onChange, folder, label = "Image", aspect = "1
     try {
       const r = await uploadImage(f, folder);
       onChange({ url: r.url, path: r.path });
-      toast("ok", "Image uploaded");
+      toast("ok", t("a.img.uploaded"));
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "Upload failed");
+      toast("err", e instanceof Error ? e.message : t("a.img.failed"));
     } finally {
       setBusy(false);
       setPreview(null);
@@ -166,23 +175,69 @@ export function ImageInput({ url, onChange, folder, label = "Image", aspect = "1
   const shown = preview ?? url;
   return (
     <div className={s.imageInput}>
-      <span className={s.fieldLabel}>{label}</span>
+      <span className={s.fieldLabel}>{label ?? t("a.img.label")}</span>
       <div className={s.imageBox} style={{ aspectRatio: aspect }}>
-        {shown ? <Img src={shown} alt="" /> : <span className={s.hint}>No image</span>}
-        {busy && <span className={s.imageBusy}>Uploading…</span>}
+        {shown ? <Img src={shown} alt="" /> : <span className={s.hint}>{t("a.img.none")}</span>}
+        {busy && <span className={s.imageBusy}>{t("a.img.uploading")}</span>}
       </div>
       <div className={s.row}>
         <label className={s.btnGhost}>
-          {url ? "Replace" : "Upload"}
+          {url ? t("a.img.replace") : t("a.img.upload")}
           <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         </label>
-        {url && <button type="button" className={s.btnLink} onClick={() => onChange({ url: null, path: null })}>Remove</button>}
+        {url && <button type="button" className={s.btnLink} onClick={() => onChange({ url: null, path: null })}>{t("common.remove")}</button>}
       </div>
-      <input className={s.input} placeholder="…or paste an image URL" value={url ?? ""} onChange={(e) => onChange({ url: e.target.value || null, path: null })} />
+      <input className={s.input} placeholder={t("a.img.paste")} value={url ?? ""} onChange={(e) => onChange({ url: e.target.value || null, path: null })} />
     </div>
   );
 }
 
 export function money(n: number) {
   return `${new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 }).format(n).replace(/ /g, " ")} ₸`;
+}
+
+/**
+ * Editor for the RU / KZ versions of text fields. The base (English) value is
+ * edited in the normal form fields; empty translations fall back to it.
+ */
+export function TranslationFields({ value, onChange, fields }: { value: Translations | null | undefined; onChange: (v: Translations) => void; fields: { key: string; label: string; multiline?: boolean; list?: boolean }[] }) {
+  const { t } = useI18n();
+  const [tab, setTab] = useState<Exclude<Lang, "en">>("ru");
+  const tr = value ?? {};
+  const cur = (tr[tab] ?? {}) as Record<string, unknown>;
+  const set = (key: string, v: unknown) => {
+    const next = { ...cur, [key]: v };
+    if (v === "" || (Array.isArray(v) && v.length === 0)) delete next[key];
+    onChange({ ...tr, [tab]: next });
+  };
+  return (
+    <div className={s.trBox}>
+      <div className={s.trHead}>
+        <span className={s.fieldLabel}>{t("a.tr.title")}</span>
+        <div className={s.segmented}>
+          {(["ru", "kk"] as const).map((l) => (
+            <button key={l} type="button" aria-pressed={tab === l} className={tab === l ? s.segOn : ""} onClick={() => setTab(l)}>
+              {l === "ru" ? "Русский" : "Қазақша"}{Object.keys((tr[l] ?? {}) as object).length ? " ✓" : ""}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className={s.hint}>{t("a.tr.hint")}</p>
+      {fields.map((f) => {
+        const v = cur[f.key];
+        return (
+          <label key={f.key} className={s.field}>
+            <span className={s.fieldLabel}>{f.label} · {tab === "ru" ? "RU" : "KZ"}</span>
+            {f.list ? (
+              <textarea className={s.textarea} rows={4} value={Array.isArray(v) ? (v as string[]).join("\n") : ""} onChange={(e) => set(f.key, e.target.value.split("\n").map((x) => x.trim()).filter(Boolean))} />
+            ) : f.multiline ? (
+              <textarea className={s.textarea} rows={4} value={typeof v === "string" ? v : ""} onChange={(e) => set(f.key, e.target.value)} />
+            ) : (
+              <input className={s.input} value={typeof v === "string" ? v : ""} onChange={(e) => set(f.key, e.target.value)} />
+            )}
+          </label>
+        );
+      })}
+    </div>
+  );
 }

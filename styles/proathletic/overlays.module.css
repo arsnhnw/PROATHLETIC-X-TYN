@@ -93,3 +93,8 @@
 .sizeTable tr:hover td { background: var(--pa-char); }
 .sizeNote { margin-top: 14px; font-size: 13px; color: var(--pa-mute); }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* language switcher (mobile drawer) */
+.lang { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 16px; }
+.langBtn { padding: 10px; background: var(--pa-char); font-weight: 800; font-size: 12px; letter-spacing: 0.1em; }
+.langOn { background: var(--pa-lime); color: var(--pa-black); }

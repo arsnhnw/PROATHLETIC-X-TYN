@@ -19,5 +19,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const catalog = await getCatalog("tyn");
   const cat = catalog.categories.find((c) => c.slug === slug);
   if (!cat) notFound();
-  return <TynShopView catalog={catalog} title={cat.name} intro={cat.description} category={cat.slug} crumbs={[{ href: "/tyn/shop/", label: "Shop" }]} />;
+  return <TynShopView catalog={catalog} entity={cat} category={cat.slug} crumbs={[{ href: "/tyn/shop/", label: "nav.shop" }]} />;
 }

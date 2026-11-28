@@ -8,15 +8,18 @@ import { useCart } from "@/lib/cart/CartContext";
 import { cardPaymentsEnabled, placeOrder, startCardPayment, type PaymentMethod } from "@/lib/checkout";
 import { isSupabaseConfigured } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
+import { colourLabel, useI18n } from "@/lib/i18n";
 import { useShippingSettings } from "./useShipping";
 import s from "@/styles/shared/commerce.module.css";
 
+/** City value is stored in English (for the courier); the label is translated. */
 const CITIES = ["Almaty", "Astana", "Shymkent", "Karaganda", "Aktobe", "Taraz", "Pavlodar", "Ust-Kamenogorsk", "Semey", "Atyrau", "Kostanay", "Kyzylorda", "Aktau", "Oral", "Petropavl", "Turkistan", "Other"];
 
 type Errors = Partial<Record<"email" | "name" | "phone" | "line1" | "city" | "terms", string>>;
 
 export function CheckoutPage() {
   const cart = useCart();
+  const { t, lang } = useI18n();
   const router = useRouter();
   const ship = useShippingSettings(cart.items.map((i) => i.brand), cart.subtotal);
   const [method, setMethod] = useState<PaymentMethod>(cardPaymentsEnabled ? "card" : "cash_on_delivery");
@@ -24,15 +27,15 @@ export function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [fatal, setFatal] = useState<string | null>(null);
 
-  if (!cart.ready) return <p className={s.muted}>Loading…</p>;
+  if (!cart.ready) return <p className={s.muted}>{t("common.loading")}</p>;
   if (cart.items.length === 0)
     return (
       <div className={s.emptyState}>
-        <h1>Nothing to check out</h1>
-        <p>Your bag is empty.</p>
+        <h1>{t("co.nothing")}</h1>
+        <p>{t("cart.emptyTitle")}</p>
         <div className={s.brandBtns}>
-          <Link href="/tyn/shop/" className={s.btnTyn}>Shop TYN</Link>
-          <Link href="/proathletic/shop/" className={s.btnPa}>Shop PROATHLETIC</Link>
+          <Link href="/tyn/shop/" className={s.btnTyn}>{t("cart.shopTyn")}</Link>
+          <Link href="/proathletic/shop/" className={s.btnPa}>{t("cart.shopPa")}</Link>
         </div>
       </div>
     );
@@ -43,12 +46,12 @@ export function CheckoutPage() {
     const fd = new FormData(e.currentTarget);
     const v = (k: string) => String(fd.get(k) ?? "").trim();
     const errs: Errors = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) errs.email = "Enter a valid email.";
-    if (v("name").length < 2) errs.name = "Enter your full name.";
-    if (v("phone").replace(/\D/g, "").length < 10) errs.phone = "Enter a phone number (+7 …).";
-    if (v("line1").length < 4) errs.line1 = "Enter street and house number.";
-    if (!v("city")) errs.city = "Choose a city.";
-    if (!fd.get("terms")) errs.terms = "Please accept the terms.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v("email"))) errs.email = t("co.err.email");
+    if (v("name").length < 2) errs.name = t("co.err.name");
+    if (v("phone").replace(/\D/g, "").length < 10) errs.phone = t("co.err.phone");
+    if (v("line1").length < 4) errs.line1 = t("co.err.line1");
+    if (!v("city")) errs.city = t("co.err.city");
+    if (!fd.get("terms")) errs.terms = t("co.err.terms");
     setErrors(errs);
     if (Object.keys(errs).length) return;
 
@@ -56,7 +59,7 @@ export function CheckoutPage() {
     try {
       const notices = await cart.validate();
       if (notices.length) {
-        setFatal("Your bag changed because stock or prices were updated — please review it before placing the order.");
+        setFatal(t("co.bagChanged"));
         setSubmitting(false);
         return;
       }
@@ -76,7 +79,7 @@ export function CheckoutPage() {
       }
       router.push(`/checkout/confirmation/?order=${order.order_number}&email=${encodeURIComponent(v("email"))}`);
     } catch (err) {
-      setFatal(err instanceof Error ? err.message : "Could not place the order.");
+      setFatal(err instanceof Error ? err.message : t("co.failed"));
       setSubmitting(false);
     }
   }
@@ -86,85 +89,85 @@ export function CheckoutPage() {
   return (
     <form className={s.twoCol} onSubmit={onSubmit} noValidate>
       <section className={s.form}>
-        <h1 className={s.h1}>Checkout</h1>
+        <h1 className={s.h1}>{t("cart.checkout")}</h1>
         {!isSupabaseConfigured && (
-          <p className={s.warn} role="note">Demo mode: the store backend is not connected, so orders cannot be placed. Configure Supabase (see README) to enable checkout.</p>
+          <p className={s.warn} role="note">{t("co.demo")}</p>
         )}
         <fieldset>
-          <legend>1. Contact</legend>
-          <label>Email<input name="email" type="email" autoComplete="email" required />{err("email")}</label>
-          <label>Phone<input name="phone" type="tel" autoComplete="tel" placeholder="+7 7__ ___ __ __" required />{err("phone")}</label>
+          <legend>1. {t("co.contact")}</legend>
+          <label>{t("form.email")}<input name="email" type="email" autoComplete="email" required />{err("email")}</label>
+          <label>{t("form.phone")}<input name="phone" type="tel" autoComplete="tel" placeholder="+7 7__ ___ __ __" required />{err("phone")}</label>
         </fieldset>
         <fieldset>
-          <legend>2. Delivery address</legend>
-          <label className={s.full}>Full name<input name="name" autoComplete="name" required />{err("name")}</label>
-          <label className={s.full}>Street, house, apartment<input name="line1" autoComplete="address-line1" required />{err("line1")}</label>
-          <label className={s.full}>Entrance, floor, landmark (optional)<input name="line2" autoComplete="address-line2" /></label>
-          <label>City
+          <legend>2. {t("co.address")}</legend>
+          <label className={s.full}>{t("co.fullName")}<input name="name" autoComplete="name" required />{err("name")}</label>
+          <label className={s.full}>{t("co.line1")}<input name="line1" autoComplete="address-line1" required />{err("line1")}</label>
+          <label className={s.full}>{t("co.line2")}<input name="line2" autoComplete="address-line2" /></label>
+          <label>{t("co.city")}
             <select name="city" defaultValue="" required>
-              <option value="" disabled>Choose city</option>
-              {CITIES.map((c) => <option key={c}>{c}</option>)}
+              <option value="" disabled>{t("co.chooseCity")}</option>
+              {CITIES.map((c) => <option key={c} value={c}>{t(`city.${c}`)}</option>)}
             </select>
             {err("city")}
           </label>
-          <label>Postal code (optional)<input name="postal" autoComplete="postal-code" inputMode="numeric" /></label>
-          <label className={s.full}>Order notes (optional)<textarea name="notes" rows={3} /></label>
+          <label>{t("co.postal")}<input name="postal" autoComplete="postal-code" inputMode="numeric" /></label>
+          <label className={s.full}>{t("co.notes")}<textarea name="notes" rows={3} /></label>
         </fieldset>
         <fieldset>
-          <legend>3. Delivery</legend>
+          <legend>3. {t("co.delivery")}</legend>
           <div className={s.choice}>
             <input type="radio" checked readOnly id="std" />
-            <label htmlFor="std"><b>Courier delivery</b><span>Almaty & Astana 1–2 days · rest of Kazakhstan 2–5 days</span></label>
-            <strong>{ship.fee === 0 ? "Free" : formatMoney(ship.fee)}</strong>
+            <label htmlFor="std"><b>{t("co.courier")}</b><span>{t("co.courierText")}</span></label>
+            <strong>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</strong>
           </div>
         </fieldset>
         <fieldset>
-          <legend>4. Payment</legend>
+          <legend>4. {t("co.payment")}</legend>
           {cardPaymentsEnabled ? (
             <label className={s.choice}>
               <input type="radio" name="pm" checked={method === "card"} onChange={() => setMethod("card")} />
-              <span><b>Card (Visa / Mastercard)</b><span>Secure hosted payment page. Your card details never touch our servers.</span></span>
+              <span><b>{t("co.card")}</b><span>{t("co.cardText")}</span></span>
             </label>
           ) : (
-            <p className={s.small}>Online card payment is not enabled for this store yet. Choose an offline method below — your order stays <b>unpaid</b> until the team confirms payment.</p>
+            <p className={s.small}>{t("co.noCard")}</p>
           )}
           <label className={s.choice}>
             <input type="radio" name="pm" checked={method === "cash_on_delivery"} onChange={() => setMethod("cash_on_delivery")} />
-            <span><b>Pay on delivery</b><span>Cash or card to the courier.</span></span>
+            <span><b>{t("co.cod")}</b><span>{t("co.codText")}</span></span>
           </label>
           <label className={s.choice}>
             <input type="radio" name="pm" checked={method === "bank_transfer"} onChange={() => setMethod("bank_transfer")} />
-            <span><b>Bank transfer</b><span>We email payment details after you place the order. Items are reserved for 48 hours.</span></span>
+            <span><b>{t("co.bank")}</b><span>{t("co.bankText")}</span></span>
           </label>
         </fieldset>
         <label className={s.terms}>
-          <input type="checkbox" name="terms" /> I agree to the <Link href="/returns/">returns policy</Link> and <Link href="/shipping/">delivery terms</Link>.
+          <input type="checkbox" name="terms" /> {t("co.agree")} <Link href="/returns/">{t("pdp.returnsPolicy")}</Link> · <Link href="/shipping/">{t("co.deliveryTerms")}</Link>
         </label>
         {err("terms")}
-        {fatal && <p className={s.error} role="alert">{fatal} {fatal.includes("review") && <Link href="/cart/">Review bag →</Link>}</p>}
+        {fatal && <p className={s.error} role="alert">{fatal} {fatal === t("co.bagChanged") && <Link href="/cart/">{t("co.review")} →</Link>}</p>}
         <button type="submit" className={s.primary} disabled={submitting || !isSupabaseConfigured}>
-          {submitting ? "Placing order…" : method === "card" ? `Pay ${formatMoney(cart.subtotal + ship.fee)}` : `Place order · ${formatMoney(cart.subtotal + ship.fee)}`}
+          {submitting ? t("co.placing") : method === "card" ? t("co.pay", { amount: formatMoney(cart.subtotal + ship.fee) }) : `${t("co.place")} · ${formatMoney(cart.subtotal + ship.fee)}`}
         </button>
       </section>
 
       <aside className={s.summary}>
-        <h2>Summary</h2>
+        <h2>{t("cart.summary")}</h2>
         <ul className={s.miniList}>
           {cart.items.map((i) => (
             <li key={i.variantId}>
               <span className={s.miniImg}><Img src={i.image} alt="" /><b>{i.quantity}</b></span>
-              <span><strong>{i.name}</strong><small>{i.brand === "tyn" ? "TYN" : "PROATHLETIC"} · {i.color} · {i.size}</small></span>
+              <span><strong>{i.name}</strong><small>{i.brand === "tyn" ? "TYN" : "PROATHLETIC"} · {colourLabel(lang, i.color)} · {i.size}</small></span>
               <span>{formatMoney(i.price * i.quantity)}</span>
             </li>
           ))}
         </ul>
         <dl>
-          <div><dt>Subtotal</dt><dd>{formatMoney(cart.subtotal)}</dd></div>
-          <div><dt>Delivery</dt><dd>{ship.fee === 0 ? "Free" : formatMoney(ship.fee)}</dd></div>
-          <div className={s.total}><dt>Total</dt><dd>{formatMoney(cart.subtotal + ship.fee)}</dd></div>
+          <div><dt>{t("cart.subtotal")}</dt><dd>{formatMoney(cart.subtotal)}</dd></div>
+          <div><dt>{t("co.delivery")}</dt><dd>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</dd></div>
+          <div className={s.total}><dt>{t("cart.total")}</dt><dd>{formatMoney(cart.subtotal + ship.fee)}</dd></div>
         </dl>
-        <p className={s.small}>VAT included. Stock is reserved when the order is placed.</p>
-        <Link href="/cart/" className={s.linkBtn}>Edit bag</Link>
+        <p className={s.small}>{t("co.reserved")}</p>
+        <Link href="/cart/" className={s.linkBtn}>{t("co.editBag")}</Link>
       </aside>
     </form>
   );

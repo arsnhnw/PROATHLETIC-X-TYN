@@ -157,6 +157,10 @@ do $$ declare pid uuid; d jsonb; cat uuid; col uuid; begin
     'variants', jsonb_build_array(jsonb_build_object('id', (select id from public.product_variants where sku = 'TEST-1-M'), 'sku', 'TEST-1-M', 'color', 'Black', 'size', 'M', 'stock', 7))));
   if (select count(*) from public.product_variants where product_id = pid) <> 1 then raise exception 'FAIL: variant not removed'; end if;
   if (select name from public.products where id = pid) <> 'Test Tee 2' then raise exception 'FAIL: product not updated'; end if;
+  perform public.admin_save_product(jsonb_build_object('id', pid, 'brand', 'tyn', 'slug', 'test-tee', 'name', 'Test Tee 2', 'price', 12000, 'is_published', true,
+    'translations', jsonb_build_object('ru', jsonb_build_object('name', 'Тестовая футболка'), 'kk', jsonb_build_object('name', 'Сынақ футболкасы')),
+    'variants', jsonb_build_array(jsonb_build_object('id', (select id from public.product_variants where sku = 'TEST-1-M'), 'sku', 'TEST-1-M', 'color', 'Black', 'size', 'M', 'stock', 7))));
+  if (select translations -> 'ru' ->> 'name' from public.products where id = pid) <> 'Тестовая футболка' then raise exception 'FAIL: translations not saved'; end if;
   begin
     perform public.admin_save_product(jsonb_build_object('brand', 'tyn', 'slug', 'bad-sale', 'name', 'Bad', 'price', 100, 'sale_price', 200, 'variants', jsonb_build_array(jsonb_build_object('sku', 'BAD-1', 'color', 'X', 'size', 'M'))));
     raise exception 'FAIL: sale price above price accepted';
@@ -166,6 +170,12 @@ do $$ declare pid uuid; d jsonb; cat uuid; col uuid; begin
   if (select count(*) from public.orders) < 2 then raise exception 'FAIL: admin cannot see orders'; end if;
   insert into storage.objects (bucket_id, name) values ('media', 'products/test.jpg');
   if (select count(*) from public.admin_customers()) < 2 then raise exception 'FAIL: customers'; end if;
+end $$;
+\echo 'T11 seed translations present'
+do $$ begin
+  if (select translations -> 'ru' ->> 'name' from public.categories where brand = 'tyn' and slug = 't-shirts') <> 'Футболки' then raise exception 'FAIL: category translation'; end if;
+  if (select translations -> 'ru' ->> 'short_description' from public.products where slug = 'teren-tee') is null then raise exception 'FAIL: product translation'; end if;
+  if jsonb_array_length(coalesce((select translations -> 'kk' -> 'announcements' from public.store_settings where brand = 'tyn'), '[]')) = 0 then raise exception 'FAIL: settings translation'; end if;
 end $$;
 \echo 'T10 cancelling an order returns stock exactly once'
 do $$ declare before int; n text := current_setting('test.result')::jsonb ->> 'order_number'; vid uuid; begin

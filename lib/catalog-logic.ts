@@ -5,12 +5,13 @@ import { effectivePrice, imagesForColor, isOnSale, sortSizes, uniqueColors, uniq
 import type { Product, Variant } from "@/lib/types";
 
 export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "name";
+/** `label` is an i18n key. */
 export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
-  { value: "featured", label: "Featured" },
-  { value: "newest", label: "Newest" },
-  { value: "price-asc", label: "Price: low to high" },
-  { value: "price-desc", label: "Price: high to low" },
-  { value: "name", label: "A–Z" },
+  { value: "featured", label: "sort.featured" },
+  { value: "newest", label: "sort.newest" },
+  { value: "price-asc", label: "sort.priceAsc" },
+  { value: "price-desc", label: "sort.priceDesc" },
+  { value: "name", label: "sort.name" },
 ];
 
 export type Preset = "all" | "new" | "bestsellers" | "sale" | "featured";
@@ -140,11 +141,12 @@ export function useVariantSelection(product: Product) {
   const images = useMemo(() => imagesForColor(product, color), [product, color]);
   const price = effectivePrice(product, variant);
 
-  let stockLabel: { tone: "ok" | "low" | "out" | "none"; text: string } = { tone: "none", text: "Select a size" };
+  // `key` is an i18n key, `n` its variable
+  let stockLabel: { tone: "ok" | "low" | "out" | "none"; key: string; n?: number } = { tone: "none", key: "stock.select" };
   if (variant) {
-    if (variant.stock <= 0) stockLabel = { tone: "out", text: "Sold out" };
-    else if (variant.stock <= 3) stockLabel = { tone: "low", text: `Only ${variant.stock} left` };
-    else stockLabel = { tone: "ok", text: "In stock — ships in 1–3 days" };
+    if (variant.stock <= 0) stockLabel = { tone: "out", key: "stock.out" };
+    else if (variant.stock <= 3) stockLabel = { tone: "low", key: "stock.low", n: variant.stock };
+    else stockLabel = { tone: "ok", key: "stock.ok" };
   }
   return { colors, sizes, color, setColor, size, setSize, variant, sizeStock, images, price, stockLabel };
 }

@@ -57,3 +57,10 @@
   .logo { flex: 1; justify-content: center; }
 }
 @media (max-width: 480px) { .icon { width: 36px; } }
+
+/* language switcher */
+.lang { display: flex; margin-right: 6px; border: 1px solid var(--pa-line-strong); }
+.langBtn { padding: 7px 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--pa-steel); transition: color 0.15s, background 0.15s; }
+.langBtn:hover { color: var(--pa-white); }
+.langOn { background: var(--pa-lime); color: var(--pa-black) !important; }
+@media (max-width: 1080px) { .lang { display: none; } }

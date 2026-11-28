@@ -19,5 +19,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const catalog = await getCatalog("proathletic");
   const col = catalog.collections.find((c) => c.slug === slug);
   if (!col) notFound();
-  return <PaShopView catalog={catalog} title={col.name} label={col.subtitle ?? "Collection"} intro={col.description} image={col.image_url} collection={col.slug} hot={col.slug === "neon-protocol"} />;
+  return <PaShopView catalog={catalog} entity={col} collection={col.slug} hot={col.slug === "neon-protocol"} />;
 }

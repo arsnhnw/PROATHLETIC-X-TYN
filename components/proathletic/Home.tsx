@@ -6,6 +6,7 @@ import { Img } from "@/components/shared/Img";
 import { cx } from "@/components/shared/types";
 import { getBrandContent, getCatalog } from "@/lib/data/catalog";
 import { useLive } from "@/lib/hooks";
+import { loc, useI18n } from "@/lib/i18n";
 import type { Banner, BrandContent, Catalog, Product } from "@/lib/types";
 import { PaProductCard } from "./ProductCard";
 import s from "@/styles/proathletic/home.module.css";
@@ -22,7 +23,7 @@ export function PaHome({ catalog: c0, content: k0 }: { catalog: Catalog; content
     <>
       {sec.hero && by("hero").length > 0 && <Hero banners={by("hero")} />}
       {sec.collections && catalog.collections.length > 0 && <Sports catalog={catalog} />}
-      {sec.new_arrivals && newIn.length > 0 && <Rail title="Just dropped" label="New arrivals" href="/proathletic/new-arrivals/" products={newIn} catalog={catalog} />}
+      {sec.new_arrivals && newIn.length > 0 && <Rail title="pa.home.dropped" label="pa.nav.newArrivals" href="/proathletic/new-arrivals/" products={newIn} catalog={catalog} />}
       {sec.campaign && by("campaign")[0] && <Limited banner={by("campaign")[0]} catalog={catalog} />}
       {sec.bestsellers && best.length > 0 && <Best products={best} catalog={catalog} />}
       {sec.marquee && <CategoryIndex catalog={catalog} />}
@@ -34,6 +35,7 @@ export function PaHome({ catalog: c0, content: k0 }: { catalog: Catalog; content
 }
 
 function Hero({ banners }: { banners: Banner[] }) {
+  const { t, lang } = useI18n();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -42,17 +44,17 @@ function Hero({ banners }: { banners: Banner[] }) {
     return () => clearTimeout(t);
   }, [i, banners.length, paused]);
   return (
-    <section className={s.hero} aria-roledescription="carousel" aria-label="Campaigns" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+    <section className={s.hero} aria-roledescription="carousel" aria-label={t("pa.home.campaigns")} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {banners.map((b, k) => (
         <div key={b.id} className={cx(s.slide, k === i && s.slideOn)} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${banners.length}`}>
           <Img src={b.image_url} alt="" className={s.heroImg} priority={k === 0} />
           <div className={cx("pa-container", s.heroContent)}>
-            <p className="pa-label">0{k + 1} / Campaign</p>
-            <h1 className={cx("pa-display", s.heroTitle)}>{b.title}</h1>
-            {b.subtitle && <p className={s.heroSub}>{b.subtitle}</p>}
+            <p className="pa-label">0{k + 1} / {t("pa.home.campaign")}</p>
+            <h1 className={cx("pa-display", s.heroTitle)}>{loc(b, "title", lang)}</h1>
+            {b.subtitle && <p className={s.heroSub}>{loc(b, "subtitle", lang)}</p>}
             <div className={s.heroCtas}>
-              {b.cta_href && <Link href={b.cta_href} className="pa-btn" tabIndex={k === i ? 0 : -1}>{b.cta_label ?? "Shop now"} →</Link>}
-              {b.secondary_href && <Link href={b.secondary_href} className="pa-btn pa-btn--outline" tabIndex={k === i ? 0 : -1}>{b.secondary_label}</Link>}
+              {b.cta_href && <Link href={b.cta_href} className="pa-btn" tabIndex={k === i ? 0 : -1}>{loc(b, "cta_label", lang) || t("common.shopNow")} →</Link>}
+              {b.secondary_href && <Link href={b.secondary_href} className="pa-btn pa-btn--outline" tabIndex={k === i ? 0 : -1}>{loc(b, "secondary_label", lang)}</Link>}
             </div>
           </div>
         </div>
@@ -60,9 +62,9 @@ function Hero({ banners }: { banners: Banner[] }) {
       {banners.length > 1 && (
         <div className={cx("pa-container", s.progress)}>
           {banners.map((b, k) => (
-            <button key={b.id} type="button" onClick={() => setI(k)} aria-label={`Show slide ${k + 1}: ${b.title}`} aria-current={k === i} className={cx(s.bar, k === i && s.barOn, paused && s.barPaused)}>
+            <button key={b.id} type="button" onClick={() => setI(k)} aria-label={`${k + 1}: ${loc(b, "title", lang)}`} aria-current={k === i} className={cx(s.bar, k === i && s.barOn, paused && s.barPaused)}>
               <span />
-              <em>{b.title}</em>
+              <em>{loc(b, "title", lang)}</em>
             </button>
           ))}
         </div>
@@ -71,30 +73,33 @@ function Hero({ banners }: { banners: Banner[] }) {
   );
 }
 
-function Head({ label, title, href, link = "View all" }: { label: string; title: string; href?: string; link?: string }) {
+/** label / title / link are i18n keys. */
+function Head({ label, title, href, link = "common.viewAll" }: { label: string; title: string; href?: string; link?: string }) {
+  const { t } = useI18n();
   return (
     <div className={s.head}>
       <div>
-        <p className="pa-label">{label}</p>
-        <h2 className={cx("pa-display", s.headTitle)}>{title}</h2>
+        <p className="pa-label">{t(label)}</p>
+        <h2 className={cx("pa-display", s.headTitle)}>{t(title)}</h2>
       </div>
-      {href && <Link href={href} className="pa-link">{link} →</Link>}
+      {href && <Link href={href} className="pa-link">{t(link)} →</Link>}
     </div>
   );
 }
 
 function Sports({ catalog }: { catalog: Catalog }) {
+  const { t, lang } = useI18n();
   return (
     <section className={cx("pa-container", s.section)}>
-      <Head label="Shop by sport" title="Choose your discipline" href="/proathletic/collections/" link="All sports" />
+      <Head label="pa.home.bySport" title="pa.home.discipline" href="/proathletic/collections/" link="pa.home.allSports" />
       <div className={s.sports}>
         {catalog.collections.map((c, i) => (
           <Link key={c.id} href={`/proathletic/collections/${c.slug}/`} className={cx(s.sport, c.slug === "neon-protocol" && s.sportHot)}>
-            <Img src={c.image_url} alt={c.name} />
+            <Img src={c.image_url} alt={loc(c, "name", lang)} />
             <span className={s.sportNum}>0{i + 1}</span>
             <div className={s.sportText}>
-              <h3>{c.name}</h3>
-              <span>{c.subtitle} · {catalog.products.filter((p) => p.collections.includes(c.slug)).length} products</span>
+              <h3>{loc(c, "name", lang)}</h3>
+              <span>{loc(c, "subtitle", lang)} · {t("common.products", { n: catalog.products.filter((p) => p.collections.includes(c.slug)).length })}</span>
             </div>
           </Link>
         ))}
@@ -104,6 +109,7 @@ function Sports({ catalog }: { catalog: Catalog }) {
 }
 
 function Rail({ title, label, href, products, catalog }: { title: string; label: string; href: string; products: Product[]; catalog: Catalog }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const go = (d: number) => ref.current?.scrollBy({ left: d * ref.current.clientWidth * 0.75, behavior: "smooth" });
   return (
@@ -112,8 +118,8 @@ function Rail({ title, label, href, products, catalog }: { title: string; label:
         <div className={s.headWrap}>
           <Head label={label} title={title} href={href} />
           <div className={s.arrows}>
-            <button type="button" onClick={() => go(-1)} aria-label="Previous">←</button>
-            <button type="button" onClick={() => go(1)} aria-label="Next">→</button>
+            <button type="button" onClick={() => go(-1)} aria-label={t("common.prev")}>←</button>
+            <button type="button" onClick={() => go(1)} aria-label={t("common.next")}>→</button>
           </div>
         </div>
       </div>
@@ -125,17 +131,18 @@ function Rail({ title, label, href, products, catalog }: { title: string; label:
 }
 
 function Limited({ banner: b, catalog }: { banner: Banner; catalog: Catalog }) {
+  const { t, lang } = useI18n();
   const slug = b.cta_href?.split("/collections/")[1]?.replace(/\/$/, "");
   const items = catalog.products.filter((p) => (slug ? p.collections.includes(slug) : p.is_limited)).slice(0, 3);
   return (
-    <section className={s.limited} aria-label={b.title}>
+    <section className={s.limited} aria-label={loc(b, "title", lang)}>
       <div className={s.limitedMedia}><Img src={b.image_url} alt="" /></div>
       <div className={cx("pa-container", s.limitedInner)}>
         <div className={s.limitedText}>
-          <p className={s.limitedTag}>Limited drop · No restocks</p>
-          <h2 className={cx("pa-display", s.limitedTitle)}>{b.title}</h2>
-          <p>{b.subtitle}</p>
-          {b.cta_href && <Link href={b.cta_href} className="pa-btn pa-btn--orange">{b.cta_label ?? "Shop the drop"} →</Link>}
+          <p className={s.limitedTag}>{t("pa.home.limitedTag")}</p>
+          <h2 className={cx("pa-display", s.limitedTitle)}>{loc(b, "title", lang)}</h2>
+          <p>{loc(b, "subtitle", lang)}</p>
+          {b.cta_href && <Link href={b.cta_href} className="pa-btn pa-btn--orange">{loc(b, "cta_label", lang) || t("pa.home.shopDrop")} →</Link>}
         </div>
         <div className={s.limitedItems}>
           {items.map((p) => <PaProductCard key={p.id} product={p} categories={catalog.categories} />)}
@@ -146,15 +153,16 @@ function Limited({ banner: b, catalog }: { banner: Banner; catalog: Catalog }) {
 }
 
 function Best({ products, catalog }: { products: Product[]; catalog: Catalog }) {
+  const { t, lang } = useI18n();
   const [cat, setCat] = useState("all");
   const cats = catalog.categories.filter((c) => products.some((p) => p.category === c.slug));
   const list = (cat === "all" ? products : products.filter((p) => p.category === cat)).slice(0, 8);
   return (
     <section className={cx("pa-container", s.section)}>
-      <Head label="Most wanted" title="Best sellers" href="/proathletic/best-sellers/" />
+      <Head label="pa.home.mostWanted" title="nav.bestSellers" href="/proathletic/best-sellers/" />
       <div className={s.filters} role="tablist">
-        {[{ slug: "all", name: "All" }, ...cats].map((c) => (
-          <button key={c.slug} type="button" role="tab" aria-selected={cat === c.slug} className={cx(s.filter, cat === c.slug && s.filterOn)} onClick={() => setCat(c.slug)}>{c.name}</button>
+        {[{ slug: "all", name: "" }, ...cats].map((c) => (
+          <button key={c.slug} type="button" role="tab" aria-selected={cat === c.slug} className={cx(s.filter, cat === c.slug && s.filterOn)} onClick={() => setCat(c.slug)}>{c.slug === "all" ? t("common.all") : loc(c as Catalog["categories"][number], "name", lang)}</button>
         ))}
       </div>
       <div className={s.grid}>{list.map((p) => <PaProductCard key={p.id} product={p} categories={catalog.categories} />)}</div>
@@ -163,9 +171,10 @@ function Best({ products, catalog }: { products: Product[]; catalog: Catalog }) 
 }
 
 function CategoryIndex({ catalog }: { catalog: Catalog }) {
+  const { t, lang } = useI18n();
   return (
     <section className={cx("pa-container", s.section)}>
-      <Head label="Index" title="Shop by category" />
+      <Head label="pa.home.index" title="pa.home.byCategory" />
       <ul className={s.index}>
         {catalog.categories.map((c, i) => {
           const n = catalog.products.filter((p) => p.category === c.slug).length;
@@ -173,8 +182,8 @@ function CategoryIndex({ catalog }: { catalog: Catalog }) {
             <li key={c.id}>
               <Link href={`/proathletic/categories/${c.slug}/`}>
                 <span className={s.indexNum}>{String(i + 1).padStart(2, "0")}</span>
-                <span className={s.indexName}>{c.name}</span>
-                <span className={s.indexCount}>{n} items</span>
+                <span className={s.indexName}>{loc(c, "name", lang)}</span>
+                <span className={s.indexCount}>{t("common.items", { n })}</span>
                 <span className={s.indexArrow}>→</span>
               </Link>
             </li>
@@ -186,15 +195,16 @@ function CategoryIndex({ catalog }: { catalog: Catalog }) {
 }
 
 function Promo({ banners }: { banners: Banner[] }) {
+  const { t, lang } = useI18n();
   return (
     <section className={cx("pa-container", s.section, s.promo)}>
       {banners.map((b) => (
         <Link key={b.id} href={b.cta_href ?? "/proathletic/shop/"} className={s.promoCard}>
           <Img src={b.image_url} alt="" />
           <div className={s.promoText}>
-            <p className="pa-label">{b.subtitle}</p>
-            <h3 className="pa-display">{b.title}</h3>
-            <span className="pa-link">{b.cta_label ?? "Shop now"} →</span>
+            <p className="pa-label">{loc(b, "subtitle", lang)}</p>
+            <h3 className="pa-display">{loc(b, "title", lang)}</h3>
+            <span className="pa-link">{loc(b, "cta_label", lang) || t("common.shopNow")} →</span>
           </div>
         </Link>
       ))}
@@ -203,16 +213,17 @@ function Promo({ banners }: { banners: Banner[] }) {
 }
 
 function Tech() {
+  const { t } = useI18n();
   const f = [
-    ["QD", "Quick-dry", "Moisture moves off the skin and evaporates fast — no heavy, wet layers."],
-    ["4W", "4-way stretch", "Full range of motion through squats, sprints and combinations."],
-    ["RF", "Reflective", "High-visibility details for early-morning and night sessions."],
-    ["FL", "Flatlock seams", "Low-profile seams that reduce chafe on long efforts."],
+    ["QD", t("pa.tech.qd"), t("pa.tech.qdText")],
+    ["4W", t("pa.tech.4w"), t("pa.tech.4wText")],
+    ["RF", t("pa.tech.rf"), t("pa.tech.rfText")],
+    ["FL", t("pa.tech.fl"), t("pa.tech.flText")],
   ];
   return (
     <section className={s.tech}>
       <div className={cx("pa-container")}>
-        <Head label="Engineered" title="Built to perform" />
+        <Head label="pa.tech.label" title="pa.tech.title" />
         <div className={s.techGrid}>
           {f.map(([code, t, d]) => (
             <div key={code} className={s.techItem}>
@@ -228,12 +239,13 @@ function Tech() {
 }
 
 function Statement() {
+  const { t } = useI18n();
   return (
     <section className={cx("pa-container", s.statement)}>
       <p className={cx("pa-display", s.statementText)}>
-        Train with <em>intent.</em><br />Recover with <span>purpose.</span>
+        {t("pa.stmt.a")} <em>{t("pa.stmt.b")}</em><br />{t("pa.stmt.c")} <span>{t("pa.stmt.d")}</span>
       </p>
-      <Link href="/proathletic/about/" className="pa-link">Our mission →</Link>
+      <Link href="/proathletic/about/" className="pa-link">{t("pa.stmt.mission")} →</Link>
     </section>
   );
 }

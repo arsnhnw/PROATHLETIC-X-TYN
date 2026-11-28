@@ -7,6 +7,10 @@ One platform, two separate brands, one shared bag and checkout:
 
 The shopping structure follows the BOXRAW pattern: announcement bar, mega menu, editorial hero, product rails, quick add, cart drawer, gallery PDP with sticky buy box, and a rich footer. No BOXRAW assets, copy or branding are used.
 
+📘 **Русские инструкции:** [подключение Supabase и публикация](docs/SUPABASE_SETUP_RU.md) · [руководство по админ-панели](docs/ADMIN_GUIDE_RU.md)
+
+**Languages:** Russian (default), Kazakh and English — interface, catalogue content and admin. See *Languages* below.
+
 **Stack:** Next.js 15 (App Router, static export), React 19, TypeScript, CSS Modules, Supabase (Postgres + RLS, Auth, Storage, Edge Functions).
 
 ---
@@ -52,9 +56,17 @@ The site is static HTML, so it can be hosted on GitHub Pages. Everything dynamic
 - **There is no admin registration.** Roles are granted with SQL, and public sign-ups are disabled in `supabase/config.toml`.
 - **The service-role key is never used in the app.** It exists only inside the Edge Functions.
 
+## Languages
+
+- **Interface.** All interface text lives in `lib/i18n/`: `ru.ts`, `kk.ts`, `en.ts`, plus `admin-ru.ts` and `admin-en.ts`.
+- **Switching.** Visitors switch with RU / KZ / EN in the header. The choice is remembered, and `?lang=kk` in a URL also works.
+- **Fallback.** Kazakh falls back to Russian, then English.
+- **Catalogue content.** Products, collections, categories, banners and store settings have a `translations` column, `{ "ru": {…}, "kk": {…} }`. It is edited in the admin's **Translations** block, and the demo catalogue ships with RU/KZ translations (`scripts/seed-translations.mjs`).
+- **Check.** `node scripts/check-i18n.mjs` (also run in CI) fails if any key used in the code is missing from the English or Russian dictionaries.
+
 ## Connect Supabase (go live)
 
-1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order, then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`.
+1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (5 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`.
 2. In **Auth → Providers → Email**, disable sign-ups. Then create your own user under **Auth → Users** and grant it the owner role:
    ```sql
    insert into public.user_roles (user_id, role)
@@ -100,7 +112,7 @@ The storefront re-reads Supabase on page load, so admin changes appear immediate
 
 ## Tests
 
-- `npm run test:db`: applies all migrations and the seed to a throwaway Postgres, checks the migrations can be re-run, and runs `supabase/tests/tests.sql`. **10 suites, all passing:**
+- `npm run test:db`: applies all migrations and the seed to a throwaway Postgres, checks the migrations can be re-run, and runs `supabase/tests/tests.sql`. **11 suites, all passing** (the 11th checks translations):
   - anonymous visitors see only published data and can't write or read orders,
   - server-side pricing and free-shipping rule,
   - overselling, unpublished items and bad input are rejected,
@@ -108,7 +120,7 @@ The storefront re-reads Supabase on page load, so admin changes appear immediate
   - non-admins have no admin powers, including storage uploads and self-granting roles,
   - admin CRUD and validation,
   - cancellation restores stock once.
-- An end-to-end Playwright run against PostgREST and this schema covered 23 checks, all passing:
+- An end-to-end Playwright run against PostgREST and this schema covered 28 checks, all passing (the last 5 cover Russian default, Kazakh, and admin translation edits showing live):
   - cart across both brands,
   - checkout validation and order creation,
   - inventory decrement and the sold-out guard,

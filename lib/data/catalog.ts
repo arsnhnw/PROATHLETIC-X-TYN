@@ -21,7 +21,7 @@ const SEED = seed as unknown as SeedFile;
 
 export const PRODUCT_SELECT = `
   id, brand, slug, name, short_description, description, details, specs, price, sale_price, currency,
-  is_featured, is_bestseller, is_new, is_limited, is_published, position, created_at,
+  is_featured, is_bestseller, is_new, is_limited, is_published, position, created_at, translations,
   category:categories(slug),
   product_images(id, url, alt, color, position, storage_path),
   product_variants(id, sku, color, color_hex, size, price_override, position, is_active, inventory(quantity)),
@@ -69,6 +69,7 @@ export function mapProduct(r: Row): Product {
     is_published: !!r.is_published,
     position: (r.position as number) ?? 0,
     created_at: r.created_at as string,
+    translations: (r.translations as Product["translations"]) ?? {},
     images: (((r.product_images as Row[]) || []) as unknown as Product["images"]).sort((a, b) => a.position - b.position),
     variants,
   };
@@ -227,14 +228,15 @@ export async function searchAll(query: string): Promise<Product[]> {
     .map(([p]) => p);
 }
 
-export async function subscribeNewsletter(email: string, brand: Brand | null): Promise<{ ok: boolean; message: string }> {
+/** Returns an i18n key (`message`) or a raw server error (`raw`). */
+export async function subscribeNewsletter(email: string, brand: Brand | null): Promise<{ ok: boolean; message: string; raw?: string }> {
   const clean = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return { ok: false, message: "Please enter a valid email address." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return { ok: false, message: "news.invalid" };
   const sb = getSupabase();
-  if (!sb) return { ok: false, message: "Newsletter sign-up is unavailable in demo mode (store backend not connected)." };
+  if (!sb) return { ok: false, message: "news.demo" };
   const { error } = await sb.rpc("subscribe_newsletter", { p_email: clean, p_brand: brand });
-  if (error) return { ok: false, message: error.message };
-  return { ok: true, message: "You're on the list. Welcome." };
+  if (error) return { ok: false, message: "common.error", raw: error.message };
+  return { ok: true, message: "news.ok" };
 }
 
 export const isDemoData = !getSupabase();

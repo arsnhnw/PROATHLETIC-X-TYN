@@ -175,3 +175,8 @@
 .sizeNote { margin-top: 14px; font-size: 13px; color: var(--tyn-ink-2); }
 
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* language switcher (mobile drawer) */
+.lang { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 4px 0 10px; }
+.langBtn { padding: 9px; border: 1px solid var(--tyn-line-strong); font-size: 11px; font-weight: 800; letter-spacing: 0.14em; }
+.langOn { background: var(--tyn-turq); color: var(--tyn-paper); border-color: var(--tyn-turq); }

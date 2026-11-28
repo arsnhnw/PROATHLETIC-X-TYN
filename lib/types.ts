@@ -1,4 +1,7 @@
 export type Brand = "tyn" | "proathletic";
+
+/** Per-language overrides of text fields: { ru: { name, description, … }, kk: { … } }. Base fields are English. */
+export type Translations = Partial<Record<"ru" | "kk" | "en", Record<string, unknown>>>;
 export const BRANDS: Brand[] = ["tyn", "proathletic"];
 
 export interface ProductImage {
@@ -23,6 +26,7 @@ export interface Variant {
 }
 
 export interface Product {
+  translations?: Translations | null;
   id: string;
   brand: Brand;
   slug: string;
@@ -48,6 +52,7 @@ export interface Product {
 }
 
 export interface Category {
+  translations?: Translations | null;
   id: string;
   brand: Brand;
   slug: string;
@@ -59,6 +64,7 @@ export interface Category {
 }
 
 export interface Collection {
+  translations?: Translations | null;
   id: string;
   brand: Brand;
   slug: string;
@@ -73,6 +79,7 @@ export interface Collection {
 export type BannerPlacement = "hero" | "campaign" | "promo" | "story";
 
 export interface Banner {
+  translations?: Translations | null;
   id: string;
   brand: Brand;
   placement: BannerPlacement;
@@ -101,6 +108,7 @@ export interface HomeSections {
 }
 
 export interface StoreSettings {
+  translations?: Translations | null;
   brand: Brand;
   store_name: string;
   tagline: string | null;

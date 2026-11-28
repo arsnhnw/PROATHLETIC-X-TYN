@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Shop all", description: "All PROATHL
 
 export default async function Page() {
   const catalog = await getCatalog("proathletic");
-  return <PaShopView catalog={catalog} preset="all" title="Shop all" label="Shop all" intro="All PROATHLETIC performance apparel — training, running, fight and recovery." />;
+  return <PaShopView catalog={catalog} preset="all" titleKey="nav.allProducts" labelKey="nav.allProducts" introKey="pa.shop.intro" />;
 }

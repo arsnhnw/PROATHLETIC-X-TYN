@@ -169,3 +169,10 @@
   .announceMsg { font-size: 10px; letter-spacing: 0.1em; }
   .icon { width: 36px; height: 36px; }
 }
+
+/* language switcher */
+.lang { display: flex; gap: 2px; margin-right: 8px; }
+.langBtn { padding: 5px 7px; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--tyn-muted); border-bottom: 1.5px solid transparent; transition: color 0.2s, border-color 0.2s; }
+.langBtn:hover { color: var(--tyn-ink); }
+.langOn { color: var(--tyn-turq); border-bottom-color: var(--tyn-turq); }
+@media (max-width: 1024px) { .lang { display: none; } }

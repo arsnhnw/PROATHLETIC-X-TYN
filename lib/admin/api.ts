@@ -91,6 +91,7 @@ export interface ProductPayload {
   seo_title: string;
   seo_description: string;
   collection_ids: string[];
+  translations: import("@/lib/types").Translations;
   images: { id?: string; url: string; storage_path?: string | null; alt: string; color: string | null; position: number }[];
   variants: { id?: string; sku: string; color: string; color_hex: string | null; size: string; price_override: number | null; position: number; is_active: boolean; stock: number }[];
 }

@@ -10,6 +10,7 @@ import { useVariantSelection } from "@/lib/catalog-logic";
 import { getCatalog, getProduct } from "@/lib/data/catalog";
 import { discountPercent, formatMoney, isOnSale } from "@/lib/format";
 import { pushRecentlyViewed, useLive, useRecentlyViewed } from "@/lib/hooks";
+import { colourLabel, loc, locList, useI18n } from "@/lib/i18n";
 import type { Catalog, Product } from "@/lib/types";
 import { OrnamentDivider, QoshqarMuiz, TumarBorder } from "./Ornaments";
 import { TynProductCard } from "./ProductCard";
@@ -26,6 +27,9 @@ export function TynProductView({ product: p0, catalog: c0 }: { product: Product;
 function Inner({ product: p, catalog, unavailable }: { product: Product; catalog: Catalog; unavailable: boolean }) {
   const sel = useVariantSelection(p);
   const cart = useCart();
+  const { t, lang } = useI18n();
+  const name = loc(p, "name", lang);
+  const details = locList(p, "details", lang);
   const [qty, setQty] = useState(1);
   const [guide, setGuide] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
@@ -50,15 +54,15 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
 
   function add() {
     if (!sel.size) {
-      setMsg({ tone: "err", text: "Please select a size." });
+      setMsg({ tone: "err", text: t("pdp.selectSize") });
       return;
     }
     if (!sel.variant) {
-      setMsg({ tone: "err", text: "This combination is unavailable." });
+      setMsg({ tone: "err", text: t("pdp.unavailableCombo") });
       return;
     }
     const r = cart.add(p, sel.variant, qty);
-    setMsg(r.ok ? { tone: "ok", text: "Added to your bag." } : { tone: "err", text: r.message ?? "Could not add." });
+    setMsg(r.ok ? { tone: "ok", text: t("pdp.added") } : { tone: "err", text: t(r.key ?? "cart.err.unavailable", r.vars) });
   }
 
   const onScroll = () => {
@@ -74,10 +78,10 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
           <div className={s.galleryTrack} ref={track} onScroll={onScroll}>
             {sel.images.map((im, i) => (
               <figure key={im.id} className={cx(s.shot, i === 0 && s.shotLead)}>
-                <Img src={im.url} alt={im.alt || `${p.name} image ${i + 1}`} priority={i === 0} />
+                <Img src={im.url} alt={im.alt || `${name} ${i + 1}`} priority={i === 0} />
               </figure>
             ))}
-            {sel.images.length === 0 && <div className={s.shot} aria-label="No image available" />}
+            {sel.images.length === 0 && <div className={s.shot} aria-label={t("pdp.noImage")} />}
           </div>
           {sel.images.length > 1 && (
             <div className={s.dots} aria-hidden>
@@ -89,16 +93,16 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
         {/* ---- buy box ---- */}
         <div className={s.info}>
           <div className={s.sticky}>
-            <nav className={s.crumbs} aria-label="Breadcrumb">
-              <Link href="/tyn/">TYN</Link> / <Link href="/tyn/shop/">Shop</Link>
-              {category && <> / <Link href={`/tyn/categories/${category.slug}/`}>{category.name}</Link></>}
+            <nav className={s.crumbs} aria-label={t("common.breadcrumb")}>
+              <Link href="/tyn/">TYN</Link> / <Link href="/tyn/shop/">{t("nav.shop")}</Link>
+              {category && <> / <Link href={`/tyn/categories/${category.slug}/`}>{loc(category, "name", lang)}</Link></>}
             </nav>
             {collection && (
               <Link href={`/tyn/collections/${collection.slug}/`} className={s.collection}>
-                <QoshqarMuiz className={s.collectionIcon} /> {collection.name} · {collection.subtitle}
+                <QoshqarMuiz className={s.collectionIcon} /> {loc(collection, "name", lang)} · {loc(collection, "subtitle", lang)}
               </Link>
             )}
-            <h1 className={cx("tyn-display", s.name)}>{p.name}</h1>
+            <h1 className={cx("tyn-display", s.name)}>{name}</h1>
             <p className={s.price}>
               {isOnSale(p) ? (
                 <>
@@ -110,23 +114,23 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
                 formatMoney(sel.price, p.currency)
               )}
             </p>
-            {p.short_description && <p className={s.short}>{p.short_description}</p>}
+            {p.short_description && <p className={s.short}>{loc(p, "short_description", lang)}</p>}
 
             {unavailable ? (
-              <p className={s.unavailable}>This product is no longer available.</p>
+              <p className={s.unavailable}>{t("pdp.noLonger")}</p>
             ) : (
               <>
                 <div className={s.option}>
-                  <p className={s.optionLabel}>Colour — <b>{sel.color}</b></p>
-                  <div className={s.colors} role="radiogroup" aria-label="Colour">
+                  <p className={s.optionLabel}>{t("filter.colour")} — <b>{sel.color ? colourLabel(lang, sel.color) : ""}</b></p>
+                  <div className={s.colors} role="radiogroup" aria-label={t("filter.colour")}>
                     {sel.colors.map((c) => (
                       <button
                         key={c.name}
                         type="button"
                         role="radio"
                         aria-checked={sel.color === c.name}
-                        aria-label={`${c.name}${c.inStock ? "" : " (sold out)"}`}
-                        title={c.name}
+                        aria-label={`${colourLabel(lang, c.name)}${c.inStock ? "" : ` (${t("badge.soldOut")})`}`}
+                        title={colourLabel(lang, c.name)}
                         className={cx(s.color, sel.color === c.name && s.colorOn, !c.inStock && s.colorOut)}
                         onClick={() => {
                           sel.setColor(c.name);
@@ -141,10 +145,10 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
 
                 <div className={s.option}>
                   <div className={s.optionRow}>
-                    <p className={s.optionLabel}>Size{sel.size ? <> — <b>{sel.size}</b></> : ""}</p>
-                    {kind !== "one" && <button type="button" className={s.guideBtn} onClick={() => setGuide(true)}>Size guide</button>}
+                    <p className={s.optionLabel}>{t("filter.size")}{sel.size ? <> — <b>{sel.size}</b></> : ""}</p>
+                    {kind !== "one" && <button type="button" className={s.guideBtn} onClick={() => setGuide(true)}>{t("size.guide")}</button>}
                   </div>
-                  <div className={s.sizes} role="radiogroup" aria-label="Size">
+                  <div className={s.sizes} role="radiogroup" aria-label={t("filter.size")}>
                     {sel.sizes.map((sz) => {
                       const st = sel.sizeStock(sz);
                       return (
@@ -154,7 +158,7 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
                           role="radio"
                           aria-checked={sel.size === sz}
                           disabled={st <= 0}
-                          aria-label={`${sz}${st <= 0 ? " sold out" : st <= 3 ? `, only ${st} left` : ""}`}
+                          aria-label={`${sz}${st <= 0 ? ` — ${t("badge.soldOut")}` : st <= 3 ? ` — ${t("stock.low", { n: st })}` : ""}`}
                           className={cx(s.size, sel.size === sz && s.sizeOn)}
                           onClick={() => {
                             sel.setSize(sz);
@@ -167,52 +171,52 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
                       );
                     })}
                   </div>
-                  <p className={cx(s.stock, s[`stock_${sel.stockLabel.tone}`])} aria-live="polite">{sel.stockLabel.text}</p>
+                  <p className={cx(s.stock, s[`stock_${sel.stockLabel.tone}`])} aria-live="polite">{t(sel.stockLabel.key, { n: sel.stockLabel.n ?? 0 })}</p>
                 </div>
 
                 <div className={s.buy}>
                   <div className={s.qty}>
-                    <button type="button" aria-label="Decrease quantity" onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>−</button>
+                    <button type="button" aria-label={t("common.decrease")} onClick={() => setQty((q) => Math.max(1, q - 1))} disabled={qty <= 1}>−</button>
                     <span aria-live="polite">{qty}</span>
-                    <button type="button" aria-label="Increase quantity" onClick={() => setQty((q) => Math.min(maxQty || 1, q + 1))} disabled={!sel.variant || qty >= maxQty}>+</button>
+                    <button type="button" aria-label={t("common.increase")} onClick={() => setQty((q) => Math.min(maxQty || 1, q + 1))} disabled={!sel.variant || qty >= maxQty}>+</button>
                   </div>
                   <button type="button" className={cx("tyn-btn", s.addBtn)} onClick={add} disabled={!!sel.variant && sel.variant.stock <= 0}>
-                    {sel.variant && sel.variant.stock <= 0 ? "Sold out" : `Add to bag — ${formatMoney(sel.price * qty, p.currency)}`}
+                    {sel.variant && sel.variant.stock <= 0 ? t("badge.soldOut") : `${t("pdp.addToBag")} — ${formatMoney(sel.price * qty, p.currency)}`}
                   </button>
                 </div>
                 {msg && (
                   <p className={cx(s.msg, msg.tone === "ok" ? s.msgOk : s.msgErr)} role="status">
-                    {msg.text} {msg.tone === "ok" && <Link href="/checkout/">Checkout →</Link>}
+                    {msg.text} {msg.tone === "ok" && <Link href="/checkout/">{t("cart.checkout")} →</Link>}
                   </p>
                 )}
               </>
             )}
 
             <ul className={s.perks}>
-              <li>Free delivery across Kazakhstan over 30 000 ₸</li>
-              <li>14-day returns on unworn items</li>
-              <li>Designed in Almaty</li>
+              <li>{t("pdp.perk.delivery")}</li>
+              <li>{t("tyn.pdp.perk.returns")}</li>
+              <li>{t("tyn.val1.t")}</li>
             </ul>
 
             <div className={s.accordions}>
               <details open>
-                <summary>Description</summary>
-                <p>{p.description}</p>
+                <summary>{t("pdp.description")}</summary>
+                <p>{loc(p, "description", lang)}</p>
               </details>
-              {p.details.length > 0 && (
+              {details.length > 0 && (
                 <details>
-                  <summary>Details & care</summary>
-                  <ul>{p.details.map((d) => <li key={d}>{d}</li>)}</ul>
-                  <p className={s.care}>Wash cold, inside out. Do not tumble dry. Iron on reverse.</p>
+                  <summary>{t("pdp.detailsCare")}</summary>
+                  <ul>{details.map((d) => <li key={d}>{d}</li>)}</ul>
+                  <p className={s.care}>{t("pdp.care")}</p>
                 </details>
               )}
               <details>
-                <summary>Delivery & returns</summary>
-                <p>Almaty & Astana: 1–2 working days. Rest of Kazakhstan: 2–5 working days. Free over 30 000 ₸, otherwise 2 000 ₸. Returns within 14 days — see <Link href="/returns/">returns policy</Link>.</p>
+                <summary>{t("pdp.deliveryReturns")}</summary>
+                <p>{t("tyn.pdp.deliveryText")} <Link href="/returns/">{t("pdp.returnsPolicy")}</Link>.</p>
               </details>
               <details>
                 <summary>SKU</summary>
-                <p>{sel.variant?.sku ?? "Select a size to see the SKU"}</p>
+                <p>{sel.variant?.sku ?? t("pdp.skuHint")}</p>
               </details>
             </div>
           </div>
@@ -223,18 +227,18 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
 
       {related.length > 0 && (
         <section className={cx("tyn-container", s.more)}>
-          <OrnamentDivider className={s.divider} label="Complete the look" />
+          <OrnamentDivider className={s.divider} label={t("pdp.completeLook")} />
           <div className={s.grid}>{related.map((x) => <TynProductCard key={x.id} product={x} />)}</div>
         </section>
       )}
       {recent.length > 0 && (
         <section className={cx("tyn-container", s.more)}>
-          <OrnamentDivider className={s.divider} label="Recently viewed" />
+          <OrnamentDivider className={s.divider} label={t("pdp.recent")} />
           <div className={s.grid}>{recent.map((x) => <TynProductCard key={x.id} product={x} />)}</div>
         </section>
       )}
 
-      <SizeGuide open={guide} onClose={() => setGuide(false)} styles={o} kind={kind} fitNote="TYN tees are cut oversized. For a classic fit, take one size down." />
+      <SizeGuide open={guide} onClose={() => setGuide(false)} styles={o} kind={kind} fitNote="tyn.size.note" />
     </article>
   );
 }

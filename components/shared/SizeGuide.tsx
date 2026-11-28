@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useEscape, useLockBody } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 import { cx, type Styles } from "./types";
 
 const APPAREL = [
@@ -21,30 +22,31 @@ const GLOVES = [
 
 export function SizeGuide({ open, onClose, styles: s, kind = "apparel", fitNote }: { open: boolean; onClose: () => void; styles: Styles; kind?: "apparel" | "gloves" | "one"; fitNote?: string }) {
   const close = useCallback(() => onClose(), [onClose]);
+  const { t } = useI18n();
   useLockBody(open);
   useEscape(close, open);
   return (
     <div className={cx(s.modalRoot, open && s.modalOpen)} aria-hidden={!open}>
       <div className={s.modalOverlay} onClick={close} />
-      <div className={s.modal} role="dialog" aria-modal="true" aria-label="Size guide">
+      <div className={s.modal} role="dialog" aria-modal="true" aria-label={t("size.guide")}>
         <div className={s.modalHead}>
-          <h2>Size guide</h2>
-          <button type="button" onClick={close} aria-label="Close size guide">✕</button>
+          <h2>{t("size.guide")}</h2>
+          <button type="button" onClick={close} aria-label={t("common.close")}>✕</button>
         </div>
         {kind === "gloves" ? (
           <table className={s.sizeTable}>
-            <thead><tr><th>Weight</th><th>Body weight</th><th>Use</th></tr></thead>
-            <tbody>{GLOVES.map((r) => <tr key={r[0]}>{r.map((c) => <td key={c}>{c}</td>)}</tr>)}</tbody>
+            <thead><tr><th>{t("size.gloveWeight")}</th><th>{t("size.bodyWeight")}</th><th>{t("size.use")}</th></tr></thead>
+            <tbody>{GLOVES.map((r, i) => <tr key={r[0]}><td>{r[0]}</td><td>{r[1]}</td><td>{t(`size.glove${i}`)}</td></tr>)}</tbody>
           </table>
         ) : kind === "one" ? (
-          <p>One size, adjustable fit.</p>
+          <p>{t("size.oneSize")}</p>
         ) : (
           <>
             <table className={s.sizeTable}>
-              <thead><tr><th>Size</th><th>Chest, cm</th><th>Waist, cm</th><th>Height, cm</th></tr></thead>
+              <thead><tr><th>{t("size.size")}</th><th>{t("size.chest")}</th><th>{t("size.waist")}</th><th>{t("size.height")}</th></tr></thead>
               <tbody>{APPAREL.map((r) => <tr key={r[0]}>{r.map((c) => <td key={c}>{c}</td>)}</tr>)}</tbody>
             </table>
-            <p className={s.sizeNote}>{fitNote ?? "Measure around the fullest part of the chest. Between sizes? Size up for a relaxed fit."}</p>
+            <p className={s.sizeNote}>{t(fitNote ?? "size.note")}</p>
           </>
         )}
       </div>

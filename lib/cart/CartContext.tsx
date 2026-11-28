@@ -21,9 +21,16 @@ export interface CartItem {
   maxQuantity: number;
 }
 
+/** `key` is an i18n key; vars are interpolated by the UI. */
 export interface CartNotice {
   variantId: string;
-  message: string;
+  key: string;
+  vars: Record<string, string | number>;
+}
+export interface AddResult {
+  ok: boolean;
+  key?: string;
+  vars?: Record<string, string | number>;
 }
 
 interface CartState {
@@ -36,7 +43,7 @@ interface CartState {
   notices: CartNotice[];
   open: () => void;
   close: () => void;
-  add: (product: Product, variant: Variant, quantity?: number) => { ok: boolean; message?: string };
+  add: (product: Product, variant: Variant, quantity?: number) => AddResult;
   setQuantity: (variantId: string, quantity: number) => void;
   remove: (variantId: string) => void;
   clear: () => void;
@@ -87,12 +94,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, ready]);
 
   const add = useCallback<CartState["add"]>((product, variant, quantity = 1) => {
-    if (!product.is_published || !variant.is_active) return { ok: false, message: "This item is no longer available." };
-    if (variant.stock <= 0) return { ok: false, message: "This size is sold out." };
+    if (!product.is_published || !variant.is_active) return { ok: false, key: "cart.err.unavailable" };
+    if (variant.stock <= 0) return { ok: false, key: "cart.err.soldout" };
     const existing = itemsRef.current.find((i) => i.variantId === variant.id);
     const max = Math.min(variant.stock, MAX_PER_LINE);
     const nextQty = Math.min((existing?.quantity ?? 0) + quantity, max);
-    if (existing && existing.quantity >= max) return { ok: false, message: `Only ${max} available for this size.` };
+    if (existing && existing.quantity >= max) return { ok: false, key: "cart.err.max", vars: { n: max } };
     const imgs = [...product.images].sort((a, b) => a.position - b.position);
     const image = imgs.find((i) => i.color === variant.color)?.url ?? imgs[0]?.url ?? null;
     const item: CartItem = {
@@ -138,20 +145,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const next = current.flatMap((i) => {
       const l = live.get(i.variantId);
       if (!l || !l.available) {
-        found.push({ variantId: i.variantId, message: `${i.name} (${i.color} / ${i.size}) is no longer available and was removed.` });
+        found.push({ variantId: i.variantId, key: "cart.notice.removed", vars: { name: i.name, color: i.color, size: i.size } });
         return [];
       }
       if (l.stock <= 0) {
-        found.push({ variantId: i.variantId, message: `${i.name} (${i.color} / ${i.size}) sold out and was removed.` });
+        found.push({ variantId: i.variantId, key: "cart.notice.soldout", vars: { name: i.name, color: i.color, size: i.size } });
         return [];
       }
       const max = Math.min(l.stock, MAX_PER_LINE);
       let q = i.quantity;
       if (q > max) {
-        found.push({ variantId: i.variantId, message: `Only ${max} left of ${i.name} (${i.size}) — quantity updated.` });
+        found.push({ variantId: i.variantId, key: "cart.notice.qty", vars: { n: max, name: i.name, size: i.size } });
         q = max;
       }
-      if (l.price !== i.price) found.push({ variantId: i.variantId, message: `The price of ${i.name} changed.` });
+      if (l.price !== i.price) found.push({ variantId: i.variantId, key: "cart.notice.price", vars: { name: i.name } });
       return [{ ...i, quantity: q, maxQuantity: max, price: l.price }];
     });
     setItems(next);

@@ -77,6 +77,6 @@ export function slugify(s: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+export function formatDate(iso: string, locale = "ru-RU"): string {
+  return new Date(iso).toLocaleString(locale, { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }

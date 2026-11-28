@@ -26,3 +26,7 @@
   .half { min-height: 62vh; }
   .foot { grid-column: auto; }
 }
+
+.lang { display: flex; gap: 4px; }
+.langBtn { padding: 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: #a9adb3; border: 1px solid rgba(255, 255, 255, 0.15); }
+.langOn { color: #0b0b0c; background: #c6ff00; border-color: #c6ff00; }

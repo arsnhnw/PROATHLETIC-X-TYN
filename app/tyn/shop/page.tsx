@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Shop all", description: "Shop every 
 
 export default async function Page() {
   const catalog = await getCatalog("tyn");
-  return <TynShopView catalog={catalog} title="Shop all" kazakh="Барлық өнімдер" intro="Every TYN piece in one place — from the BELGI graphic tees to the ASYQPA slow-life drop." />;
+  return <TynShopView catalog={catalog} titleKey="nav.allProducts" kazakh="Барлық өнімдер" introKey="tyn.shop.intro" />;
 }

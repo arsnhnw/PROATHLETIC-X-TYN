@@ -50,6 +50,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Check translations (RU / EN complete, KZ falls back to RU)
+        run: node scripts/check-i18n.mjs
       - name: Build static site
         env:
           # Set these in Settings → Secrets and variables → Actions (Variables tab is fine: both are public values).

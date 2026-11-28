@@ -6,12 +6,14 @@ import { Img } from "@/components/shared/Img";
 import { deleteProduct, listCategories, listProducts, setProductFlags } from "@/lib/admin/api";
 import { useAsync } from "@/lib/admin/useAsync";
 import { effectivePrice, isOnSale, totalStock } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import type { Product } from "@/lib/types";
 import { BrandBadge, Empty, ErrorBox, Loading, money, PageHeader, useBrandFilter, useConfirm, useToast } from "./ui";
 import s from "@/styles/admin/admin.module.css";
 
 export function ProductsList() {
   const { brand } = useBrandFilter();
+  const { t } = useI18n();
   const toast = useToast();
   const confirm = useConfirm();
   const products = useAsync(listProducts, []);
@@ -39,49 +41,49 @@ export function ProductsList() {
     products.setData((list) => (list ?? []).map((x) => (x.id === p.id ? { ...x, [key]: next } : x)));
     try {
       await setProductFlags(p.id, { [key]: next });
-      toast("ok", `${p.name}: ${key.replace("is_", "")} ${next ? "on" : "off"}`);
+      toast("ok", `${p.name}: ${t(`a.flag.${key}`)} — ${next ? t("a.on") : t("a.off")}`);
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "Update failed");
+      toast("err", e instanceof Error ? e.message : t("a.updateFailed"));
       products.reload();
     }
   }
   async function remove(p: Product) {
-    if (!(await confirm({ title: `Delete “${p.name}”?`, body: "The product, its variants, stock and uploaded images will be permanently deleted. Past orders keep their line items.", confirm: "Delete product", danger: true }))) return;
+    if (!(await confirm({ title: t("a.prod.delTitle", { name: p.name }), body: t("a.prod.delBody"), confirm: t("a.prod.delBtn"), danger: true }))) return;
     try {
       await deleteProduct(p.id);
-      toast("ok", "Product deleted");
+      toast("ok", t("a.prod.deleted"));
       products.setData((list) => (list ?? []).filter((x) => x.id !== p.id));
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : "Delete failed");
+      toast("err", e instanceof Error ? e.message : t("a.deleteFailed"));
     }
   }
 
   return (
     <>
-      <PageHeader title="Products" sub={`${rows.length} of ${products.data?.length ?? 0} products`}>
-        <Link href="/admin/products/edit/" className={s.btn}>+ New product</Link>
+      <PageHeader title={t("a.nav.products")} sub={t("shop.count", { n: rows.length, total: products.data?.length ?? 0 })}>
+        <Link href="/admin/products/edit/" className={s.btn}>+ {t("a.prod.new")}</Link>
       </PageHeader>
       <div className={s.filters}>
-        <input className={s.input} type="search" placeholder="Search name, slug or SKU" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
-        <select className={s.select} value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label="Status filter">
-          <option value="all">All statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Drafts</option>
-          <option value="low">Low stock</option>
-          <option value="sale">On sale</option>
+        <input className={s.input} type="search" placeholder={t("a.prod.search")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("search.title")} />
+        <select className={s.select} value={status} onChange={(e) => setStatus(e.target.value as typeof status)} aria-label={t("a.status")}>
+          <option value="all">{t("a.allStatuses")}</option>
+          <option value="published">{t("a.prod.published")}</option>
+          <option value="draft">{t("a.prod.drafts")}</option>
+          <option value="low">{t("a.dash.lowTitle")}</option>
+          <option value="sale">{t("filter.onSale")}</option>
         </select>
-        <select className={s.select} value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Category filter">
-          <option value="all">All categories</option>
+        <select className={s.select} value={cat} onChange={(e) => setCat(e.target.value)} aria-label={t("filter.category")}>
+          <option value="all">{t("a.allCategories")}</option>
           {(cats.data ?? []).filter((c) => brand === "all" || c.brand === brand).map((c) => <option key={c.id} value={c.slug}>{c.brand === "tyn" ? "TYN" : "PA"} · {c.name}</option>)}
         </select>
       </div>
       {products.error ? <ErrorBox error={products.error} retry={products.reload} /> : products.loading ? <Loading /> : rows.length === 0 ? (
-        <Empty title="No products match."><Link href="/admin/products/edit/" className={s.btn}>Create a product</Link></Empty>
+        <Empty title={t("a.prod.none")}><Link href="/admin/products/edit/" className={s.btn}>{t("a.prod.create")}</Link></Empty>
       ) : (
         <div className={s.tableWrap}>
           <table className={s.table}>
             <thead>
-              <tr><th /><th>Product</th><th>Brand</th><th>Price</th><th>Stock</th><th>Published</th><th>Featured</th><th>Best</th><th>New</th><th /></tr>
+              <tr><th /><th>{t("a.col.product")}</th><th>{t("a.col.brand")}</th><th>{t("filter.price")}</th><th>{t("a.col.stock")}</th><th>{t("a.flag.is_published")}</th><th>{t("a.flag.is_featured")}</th><th>{t("a.flag.is_bestseller")}</th><th>{t("a.flag.is_new")}</th><th /></tr>
             </thead>
             <tbody>
               {rows.map((p) => {
@@ -91,20 +93,20 @@ export function ProductsList() {
                     <td><Img src={p.images[0]?.url} alt="" className={s.thumb} /></td>
                     <td>
                       <Link href={`/admin/products/edit/?id=${p.id}`} className={s.strong}>{p.name}</Link>
-                      <br /><small className={s.muted}>/{p.slug} · {p.variants.length} variants</small>
+                      <br /><small className={s.muted}>/{p.slug} · {t("a.prod.variantsN", { n: p.variants.length })}</small>
                     </td>
                     <td><BrandBadge brand={p.brand} /></td>
                     <td className={s.num}>{money(effectivePrice(p))}{isOnSale(p) && <><br /><s className={s.muted}>{money(p.price)}</s></>}</td>
                     <td className={s.num}><b className={stock === 0 ? s.errText : stock <= 5 ? s.warnText : ""}>{stock}</b></td>
                     {(["is_published", "is_featured", "is_bestseller", "is_new"] as const).map((k) => (
                       <td key={k}>
-                        <button type="button" className={p[k] ? s.pillOn : s.pill} onClick={() => flag(p, k)} aria-pressed={p[k]} aria-label={`${k.replace("is_", "")} ${p.name}`}>{p[k] ? "Yes" : "No"}</button>
+                        <button type="button" className={p[k] ? s.pillOn : s.pill} onClick={() => flag(p, k)} aria-pressed={p[k]} aria-label={`${t(`a.flag.${k}`)}: ${p.name}`}>{p[k] ? t("a.yes") : t("a.no")}</button>
                       </td>
                     ))}
                     <td className={s.actionsCell}>
-                      <Link href={`/admin/products/edit/?id=${p.id}`} className={s.btnLink}>Edit</Link>
-                      <Link prefetch={false} href={`/${p.brand}/products/${p.slug}/`} target="_blank" className={s.btnLink}>View</Link>
-                      <button type="button" className={s.btnLinkDanger} onClick={() => remove(p)}>Delete</button>
+                      <Link href={`/admin/products/edit/?id=${p.id}`} className={s.btnLink}>{t("a.edit")}</Link>
+                      <Link prefetch={false} href={`/${p.brand}/products/${p.slug}/`} target="_blank" className={s.btnLink}>{t("a.view")}</Link>
+                      <button type="button" className={s.btnLinkDanger} onClick={() => remove(p)}>{t("a.delete")}</button>
                     </td>
                   </tr>
                 );
