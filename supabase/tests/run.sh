@@ -19,3 +19,9 @@ $P -d tp_setup -f supabase/tests/supabase_stubs.sql >/dev/null
 $P -d tp_setup -f supabase/setup-all.sql >/dev/null 2>&1 || { echo "FAILED: supabase/setup-all.sql"; exit 1; }
 [ "$($P -At -d tp_setup -c "select count(*) from public.products")" -gt 0 ] || { echo "FAILED: setup-all.sql loaded no products"; exit 1; }
 echo "setup-all.sql OK"
+# …and so must the same setup split into parts (supabase/setup/1-…, 2-…, …), run in order
+$P -c "drop database if exists tp_setup" -c "create database tp_setup" >/dev/null
+$P -d tp_setup -f supabase/tests/supabase_stubs.sql >/dev/null
+for f in $(ls supabase/setup/*.sql | sort -V); do $P -d tp_setup -f "$f" >/dev/null 2>&1 || { echo "FAILED: $f"; exit 1; }; done
+[ "$($P -At -d tp_setup -c "select count(*) from public.products")" = "$($P -At -d tp_test -c "select count(*) from public.products where slug not like 'test-%'")" ] || { echo "FAILED: split setup product count"; exit 1; }
+echo "supabase/setup parts OK"
