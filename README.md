@@ -84,10 +84,15 @@ The site is static HTML, so it can be hosted on GitHub Pages. Everything dynamic
   - **Mobile:** below 768 px the optional vertical `mobile_video_url` cut is used.
   - **Fallback:** the poster `<img>` sits underneath and stays visible if the video can't load.
 - **Replacing footage.** In **/admin → Homepage**, upload an MP4 or WebM (up to 50 MB) or paste a URL, then set a poster image. No code changes are needed.
-- **Seed films.** `public/media/video/*` holds six loops (1080p plus a 720×1280 mobile cut each).
-  - They are rendered by `node scripts/render-brand-films.mjs` from the brands' own assets: TYN's AW26 model photography, garment details and Kazakh ornament; PROATHLETIC's campaign art and kit. **No stock footage is used.**
-  - They are motion edits, meant as placeholders until real campaign footage is shot.
-  - Each scene is a pure function of time, so every film loops seamlessly.
+- **BOXRAW-style first screen.** When the hero banner has a video, the TYN hero becomes a full-screen film with the headline and buttons over it, and the PROATHLETIC hero carousel fills the screen.
+- **Partners background.** A banner placement `partners` (migration 007) puts a quiet looping film behind the partner logos.
+- **Seed films.** `public/media/video/*` holds eight loops (1080p plus a 720×1280 mobile cut each).
+  - **TYN:** a person walking at golden hour past the mountains and poplars (hero), a walk through Almaty at night, and Kazakh ornament with brand words.
+  - **PROATHLETIC:** a sprinter on a night track (hero), shadowboxing under a spotlight, and a sprint on neon lime.
+  - **Partners backgrounds:** one per brand.
+  - They are rendered by `node scripts/render-brand-films.mjs` from `scripts/films/people.html`: original motion graphics with stylised human silhouettes driven by procedural walk, run and boxing cycles. **No stock footage and no photos are used.**
+  - Each scene is a pure function of time, so every film loops seamlessly. They are placeholders until real campaign footage is shot.
+- **Photos.** All product, collection and banner photos are currently "Тут может быть ваша фотография" placeholders (`scripts/make-photo-placeholders.mjs`), at the original paths and sizes.
 
 ## Partners
 
@@ -111,7 +116,7 @@ The flow:
 
 ## Connect Supabase (go live)
 
-1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (6 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only migration `…006_video_partners_whatsapp.sql`, then `supabase/seed-media.sql` (adds the demo films and placeholder partners without touching products).
+1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (7 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only migrations `…006_video_partners_whatsapp.sql` and `…007_partners_background.sql`, then `supabase/seed-media.sql` (adds the demo films and placeholder partners without touching products).
 2. In **Auth → Providers → Email**, disable sign-ups. Then create your own user under **Auth → Users** and grant it the owner role:
    ```sql
    insert into public.user_roles (user_id, role)
@@ -181,7 +186,7 @@ The storefront re-reads Supabase on page load, so admin changes appear immediate
 ## Content notes
 
 - **TYN product photos are seed images** cropped from the AW26 concept book (`scripts/prepare_tyn_assets.py`). They are low resolution, so replace them with real photography in the admin.
-- **Brand films are placeholders** built from the existing brand artwork; swap in real campaign footage from /admin.
+- **Brand films are placeholders** (original motion graphics with stylised people); swap in real campaign footage from /admin.
 - **Partners are placeholders** and are labelled as such on the site.
 - **PROATHLETIC has no photography yet.** Its catalogue uses generated technical garment flats and campaign art (`scripts/generate-product-art.mjs`) as seed images.
 - **The moodboard pages of the concept deck are not published.** They are third-party photos, used for reference only.

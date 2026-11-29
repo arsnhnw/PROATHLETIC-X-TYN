@@ -869,7 +869,7 @@ alter table public.banners add column if not exists mobile_video_url text;
 alter table public.banners add column if not exists mobile_video_path text;
 
 alter table public.banners drop constraint if exists banners_placement_check;
-alter table public.banners add constraint banners_placement_check check (placement in ('hero', 'campaign', 'promo', 'story', 'video'));
+alter table public.banners add constraint banners_placement_check check (placement in ('hero', 'campaign', 'promo', 'story', 'video', 'partners'));
 alter table public.banners drop constraint if exists banners_video_url_check;
 alter table public.banners add constraint banners_video_url_check check (video_url is null or video_url ~ '^(/|https://)');
 alter table public.banners drop constraint if exists banners_mobile_video_url_check;
@@ -1042,3 +1042,13 @@ update storage.buckets
 set file_size_limit = 52428800,
     allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/svg+xml', 'image/gif', 'video/mp4', 'video/webm']
 where id = 'media';
+
+
+-- ===== 20261129000007_partners_background.sql =====
+-- =====================================================================
+-- Video background for the Partners section: a banner placement 'partners'
+-- (one per brand; video_url + poster image, managed in /admin → Homepage).
+-- Re-runnable.
+-- =====================================================================
+alter table public.banners drop constraint if exists banners_placement_check;
+alter table public.banners add constraint banners_placement_check check (placement in ('hero', 'campaign', 'promo', 'story', 'video', 'partners'));

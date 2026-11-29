@@ -1,0 +1,449 @@
+<!doctype html>
+<!--
+  Brand films with people (hero, film sections, partners background), rendered
+  by scripts/render-brand-films.mjs. Original motion graphics: stylised human
+  silhouettes driven by procedural walk / run / boxing cycles — no stock footage,
+  no photos. Every scene is a pure function of time and loops seamlessly.
+  Preview: people.html?film=tyn-walk&w=1280&h=720&play=1
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Archivo"; src: url("../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const P = new URLSearchParams(location.search);
+const W = +P.get("w") || 1920, H = +P.get("h") || 1080, FILM = P.get("film") || "tyn-walk";
+const portrait = H > W;
+const cv = document.getElementById("c");
+cv.width = W; cv.height = H;
+const ctx = cv.getContext("2d");
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mod = (a, n) => ((a % n) + n) % n;
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+/* ------------------------------------------------------------ figure */
+// Proportions as a fraction of standing height.
+const B = { head: 0.062, neck: 0.035, torso: 0.29, thigh: 0.245, shin: 0.245, foot: 0.075, upper: 0.17, fore: 0.165 };
+const v = (a, l) => [Math.sin(a) * l, Math.cos(a) * l]; // angle from straight down, + = forward (to the right)
+
+/** pose: { lean, legs:[{hip, knee}×2], arms:[{sh, el}×2], bob } — angles in radians */
+function joints(pose, s) {
+  const L = (k) => B[k] * s;
+  const legs = pose.legs.map((g) => {
+    const [kx, ky] = v(g.hip, L("thigh"));
+    const sa = g.hip - g.knee; // shin swings back when the knee bends
+    const [ax, ay] = v(sa, L("shin"));
+    const knee = [kx, ky], ankle = [kx + ax, ky + ay];
+    const fa = sa + Math.PI / 2 - (g.toe || 0);
+    const toe = [ankle[0] + Math.sin(fa) * L("foot"), ankle[1] + Math.cos(fa) * L("foot")];
+    return { knee, ankle, toe };
+  });
+  // lowest point of either foot touches the ground
+  const low = Math.max(...legs.flatMap((g) => [g.ankle[1] + s * 0.012, g.toe[1] + s * 0.006]));
+  return { legs, low };
+}
+
+function figure(c, x, ground, s, pose, st) {
+  const { legs, low } = joints(pose, s);
+  const hip = [x, ground - low - (pose.lift || 0) * s];
+  const lean = pose.lean || 0;
+  const sh = [hip[0] + Math.sin(lean) * B.torso * s, hip[1] - Math.cos(lean) * B.torso * s];
+  const headC = [sh[0] + Math.sin(lean + (pose.headTilt || 0)) * (B.neck + B.head) * s, sh[1] - Math.cos(lean) * (B.neck + B.head) * s];
+  const arm = (a) => {
+    const [ex, ey] = v(a.sh, B.upper * s);
+    const fa = a.sh + a.el; // elbow bends forward
+    const [hx, hy] = v(fa, B.fore * s);
+    const elbow = [sh[0] + ex, sh[1] + ey];
+    return { elbow, hand: [elbow[0] + hx, elbow[1] + hy] };
+  };
+  const arms = pose.arms.map(arm);
+  const seg = (a, b, w, col) => { c.strokeStyle = col; c.lineWidth = w * s; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); };
+  /** tapered limb: width w1 at a, w2 at b, rounded ends */
+  const taper = (a, b, w1, w2, col) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const r1 = (w1 * s) / 2, r2 = (w2 * s) / 2;
+    c.fillStyle = col; c.beginPath();
+    c.moveTo(a[0] + nx * r1, a[1] + ny * r1); c.lineTo(b[0] + nx * r2, b[1] + ny * r2); c.lineTo(b[0] - nx * r2, b[1] - ny * r2); c.lineTo(a[0] - nx * r1, a[1] - ny * r1); c.closePath(); c.fill();
+    c.beginPath(); c.arc(a[0], a[1], r1, 0, TAU); c.arc(b[0], b[1], r2, 0, TAU); c.fill();
+  };
+  const P2 = (o) => [hip[0] + o[0], hip[1] + o[1]];
+  const leg = (g, col) => {
+    const k = P2(g.knee), an = P2(g.ankle), to = P2(g.toe);
+    taper(hip, k, st.thighW * 1.25, st.thighW * 0.8, col); taper(k, an, st.shinW, st.shinW * 0.62, col);
+    taper(an, to, st.footW, st.footW * 0.8, col);
+    if (st.wide) { // wide trousers: a soft panel hanging from hip to ankle
+      c.fillStyle = col; c.beginPath(); c.moveTo(hip[0] - 0.05 * s, hip[1]); c.lineTo(k[0] + 0.06 * s * Math.sign(k[0] - hip[0] || 1), k[1]);
+      c.lineTo(an[0] + 0.05 * s, an[1] - 0.01 * s); c.lineTo(an[0] - 0.05 * s, an[1] - 0.01 * s); c.lineTo(k[0] - 0.05 * s, k[1]); c.closePath(); c.fill();
+    }
+  };
+  const armDraw = (a, col) => {
+    taper(sh, a.elbow, st.upperW * 1.2, st.upperW * 0.85, col); taper(a.elbow, a.hand, st.foreW, st.foreW * 0.7, col);
+    if (st.tee) { // short sleeve over the upper arm
+      const m = [sh[0] + (a.elbow[0] - sh[0]) * 0.55, sh[1] + (a.elbow[1] - sh[1]) * 0.55]; taper(sh, m, st.upperW * 1.9, st.upperW * 1.6, col);
+    }
+    if (st.glove) { c.fillStyle = col; c.beginPath(); c.arc(a.hand[0], a.hand[1], st.glove * s, 0, TAU); c.fill(); }
+  };
+  /** torso: hips → waist → chest (pushed forward) → shoulders, as one filled shape */
+  const torso = (col) => {
+    c.save(); c.translate(hip[0], hip[1]); c.rotate(lean); c.fillStyle = col;
+    const T = B.torso * s, hw = (st.hipW || 0.075) * s, ch = (st.chestW || 0.095) * s, tee = st.tee ? st.tee * s * 0.5 : 0;
+    c.beginPath();
+    c.moveTo(-hw, 0.02 * s); c.quadraticCurveTo(-hw * 0.9, -T * 0.5, -ch * 0.85, -T * 0.86); // back
+    c.quadraticCurveTo(-ch * 0.6, -T * 1.04, 0, -T * 1.02);                                   // shoulder top
+    c.quadraticCurveTo(ch * 1.15, -T * 0.92, ch * 1.05, -T * 0.62);                           // chest
+    c.quadraticCurveTo(hw * 1.05, -T * 0.3, hw, 0.02 * s); c.closePath(); c.fill();
+    if (tee) { // oversized boxy tee: wider, drops below the hip
+      c.beginPath(); c.moveTo(-tee, 0.07 * s); c.lineTo(-tee * 0.98, -T * 0.86); c.quadraticCurveTo(-tee * 0.7, -T * 1.04, 0, -T * 1.03);
+      c.quadraticCurveTo(tee * 0.75, -T * 1.0, tee, -T * 0.82); c.lineTo(tee * 1.02, 0.07 * s); c.closePath(); c.fill();
+    }
+    c.restore();
+  };
+  c.lineCap = "round"; c.lineJoin = "round";
+  // far side first, slightly lighter
+  leg(legs[1], st.far); armDraw(arms[1], st.far);
+  torso(st.color);
+  taper([sh[0], sh[1] + 0.01 * s], [headC[0] - 0.005 * s, headC[1] + B.head * s * 0.7], 0.055, 0.045, st.color); // neck
+  c.fillStyle = st.color; c.beginPath(); c.ellipse(headC[0] + B.head * s * 0.08, headC[1], B.head * s * 0.92, B.head * s, 0, 0, TAU); c.fill();
+  if (st.cap) { c.beginPath(); c.ellipse(headC[0] + B.head * s * 1.0, headC[1] - B.head * s * 0.38, B.head * s * 0.8, B.head * s * 0.16, -0.06, 0, TAU); c.fill();
+    c.beginPath(); c.arc(headC[0], headC[1] - B.head * s * 0.15, B.head * s * 1.02, Math.PI, TAU); c.fill(); }
+  leg(legs[0], st.color); armDraw(arms[0], st.color);
+  return { hip, sh, headC, arms, legs };
+}
+
+/** Draw a figure as ONE solid silhouette on an offscreen layer, then composite it
+ *  (so glow and transparency apply to the whole body, not to each limb). */
+const OFF = document.createElement("canvas"); OFF.width = W; OFF.height = H; const octx = OFF.getContext("2d");
+function silhouette(x, ground, s, pose, st, { alpha = 1, glow = null, blur = 0 } = {}) {
+  octx.clearRect(0, 0, W, H);
+  const j = figure(octx, x, ground, s, pose, { ...st, far: st.color });
+  ctx.save(); ctx.globalAlpha = alpha;
+  if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = blur; }
+  ctx.drawImage(OFF, 0, 0); ctx.restore();
+  return j;
+}
+
+/* cycles — phase in radians */
+function walk(ph, sway = 1) {
+  const leg = (p) => ({ hip: 0.05 + 0.4 * Math.sin(p), knee: 0.1 + 0.85 * Math.pow(Math.max(0, Math.cos(p + 0.45)), 2), toe: 0.25 * Math.max(0, -Math.sin(p)) });
+  const arm = (p) => ({ sh: -0.38 * Math.sin(p) * sway, el: 0.25 + 0.2 * Math.max(0, -Math.sin(p)) });
+  return { lean: 0.05, legs: [leg(ph), leg(ph + Math.PI)], arms: [arm(ph + Math.PI) , arm(ph)] };
+}
+function run(ph) {
+  const leg = (p) => ({ hip: 0.28 + 0.75 * Math.sin(p), knee: 0.25 + 1.75 * Math.pow(Math.max(0, Math.cos(p + 0.75)), 1.3), toe: 0.4 * Math.max(0, -Math.sin(p)) });
+  const arm = (p) => ({ sh: -0.85 * Math.sin(p) + 0.1, el: 1.45 + 0.25 * Math.sin(p) });
+  return { lean: 0.2, lift: 0.025 * Math.max(0, Math.sin(2 * ph)), legs: [leg(ph), leg(ph + Math.PI)], arms: [arm(ph + Math.PI), arm(ph)] };
+}
+/** boxing: guard + punches. punch = {arm: 0 lead / 1 rear, k: 0..1 extension} */
+function box(t, combos) {
+  const bounce = Math.sin(t * TAU * 2.25);
+  let ext = [0, 0];
+  for (const c of combos) { const d = t - c.t; if (d > -0.02 && d < 0.32) ext[c.arm] = Math.max(ext[c.arm], Math.sin(clamp(d / 0.3) * Math.PI)); }
+  const guard = (e, rear) => ({ sh: (rear ? 0.55 : 0.75) + e * (Math.PI / 2 - (rear ? 0.55 : 0.75)), el: (rear ? 2.25 : 2.0) * (1 - e) });
+  const twist = ext[1] * 0.12;
+  return {
+    lean: 0.12 + twist + ext[0] * 0.05,
+    lift: 0.008 * (bounce + 1),
+    legs: [{ hip: 0.32 + twist * 0.5, knee: 0.38 }, { hip: -0.28, knee: 0.3 }],
+    arms: [guard(ext[0], false), guard(ext[1], true)],
+    ext,
+  };
+}
+
+/* ------------------------------------------------------------ helpers */
+function grainFrames(n = 4) {
+  return Array.from({ length: n }, () => {
+    const g = document.createElement("canvas"); g.width = g.height = 256;
+    const x = g.getContext("2d"), d = x.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0); return x.createPattern(g, "repeat");
+  });
+}
+const GRAIN = grainFrames();
+function grain(f, a) { ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = "overlay"; ctx.translate((f * 37) % 97, (f * 53) % 89); ctx.fillStyle = GRAIN[f % 4]; ctx.fillRect(-100, -100, W + 200, H + 200); ctx.restore(); }
+function vignette(a, col = "0,0,0") { const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},${a})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+/** periodic ridge: sum of sines whose periods divide `period` → tiles seamlessly */
+function ridge(period, harmonics, s) { const sd = s; return (x) => harmonics.reduce((y, [k, a, ph]) => y + a * Math.sin((TAU * k * x) / period + ph + sd), 0); }
+function drawRidge(f, period, offset, base, amp, col) {
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W + 8; x += 6) ctx.lineTo(x, base - amp * f(x + offset));
+  ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+}
+function hornPath(c, x, y, s) { // qoshqar müiz motif, 120×64 units
+  c.save(); c.translate(x, y); c.scale(s / 120, s / 120); c.beginPath();
+  c.moveTo(60, 62); c.lineTo(60, 30);
+  c.moveTo(60, 32); c.bezierCurveTo(60, 12, 78, 3, 93, 7); c.bezierCurveTo(107, 11, 111, 28, 101, 35); c.bezierCurveTo(93, 41, 82, 35, 86, 26);
+  c.moveTo(60, 32); c.bezierCurveTo(60, 12, 42, 3, 27, 7); c.bezierCurveTo(13, 11, 9, 28, 19, 35); c.bezierCurveTo(27, 41, 38, 35, 34, 26);
+  c.restore();
+}
+
+const TYN = { cream: "#f3ede1", paper: "#faf7f0", sand: "#e7dcc7", stone: "#cbbd9f", ink: "#1b2524", ink2: "#3d4847", turq: "#0e6c74", turqDeep: "#0a4a50", gold: "#c4953a", goldSoft: "#e2c58a" };
+const PA = { black: "#0b0b0c", char: "#1b1c1f", char2: "#26282c", white: "#f5f5f3", lime: "#c6ff00", steel: "#8b8f96" };
+const S = Math.min(W, H);
+
+/* ------------------------------------------------------------ scenes */
+const films = {
+  /* TYN hero — a person walking at golden hour along the foothills of Ile-Alatau, Almaty poplars passing by. */
+  "tyn-walk": { T: 16, build() {
+    const cycle = 1.1, T = this.T; // seconds per two steps; T / cycle need not be integer (phase is periodic per cycle)
+    const steps = Math.round(T / cycle), cyc = T / steps;
+    // composition: copy sits bottom-left (desktop) / bottom (mobile), so the walker keeps right / upper half
+    const fh = portrait ? H * 0.27 : H * 0.46;                 // figure height
+    const ground = portrait ? H * 0.5 : H * 0.84;
+    const fx = portrait ? W * 0.56 : W * 0.79;
+    const speed = (fh * 0.82) / cyc;                            // ≈ stride × 2 per cycle
+    const travel = speed * T;
+    const groundP = travel / Math.max(1, Math.round(travel / (fh * 0.9)));
+    const midP = (travel * 0.38) / Math.max(1, Math.round((travel * 0.38) / W));
+    const farP = (travel * 0.08) / Math.max(1, Math.round((travel * 0.08) / (W * 0.5)) || 1);
+    const far = ridge(farP, [[1, 0.5, 0.3], [2, 0.3, 1.1], [3, 0.2, 2.2], [5, 0.12, 0.7]], 0);
+    const far2 = ridge(farP, [[1, 0.45, 2.1], [2, 0.35, 0.2], [4, 0.18, 1.7]], 1.3);
+    // poplars: positions inside one mid period
+    seed = 21; const poplars = Array.from({ length: 7 }, (_, i) => ({ x: (i + rnd() * 0.6) * (midP / 7), h: 0.5 + rnd() * 0.5, w: 0.8 + rnd() * 0.4 }));
+    return (t, f) => {
+      const ph = TAU * (t / cyc);
+      // sky
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#efe2c7"); g.addColorStop(0.55, "#f3e6cf"); g.addColorStop(1, "#e9d6b4");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // sun (TEPE-TEŇDIK: sun over the steppe)
+      const sunR = S * 0.17, sx = portrait ? W * 0.3 : W * 0.62, sy = ground - fh * 0.95;
+      const sg = ctx.createRadialGradient(sx, sy, sunR * 0.2, sx, sy, sunR * 3.2); sg.addColorStop(0, "rgba(226,197,138,.55)"); sg.addColorStop(1, "rgba(226,197,138,0)");
+      ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#e9c98f"; ctx.beginPath(); ctx.arc(sx, sy, sunR, 0, TAU); ctx.fill();
+      // mountains (two ranges, far → slow)
+      const fo = (t / T) * travel * 0.08;
+      drawRidge(far2, farP, fo * 0.6, ground - fh * 0.55, fh * 0.32, "rgba(14,108,116,.22)");
+      drawRidge(far, farP, fo, ground - fh * 0.38, fh * 0.28, "rgba(10,74,80,.35)");
+      // snow caps hint
+      // poplars + low city (mid layer)
+      const mo = mod((t / T) * travel * 0.38, midP);
+      for (let rep = -1; rep <= Math.ceil(W / midP) + 1; rep++) for (const p of poplars) {
+        const x = rep * midP + p.x - mo; if (x < -100 || x > W + 100) continue;
+        const ph2 = fh * 0.95 * p.h, pw = fh * 0.09 * p.w;
+        ctx.fillStyle = "rgba(61,72,71,.55)"; ctx.beginPath(); ctx.ellipse(x, ground - fh * 0.06 - ph2 / 2, pw / 2, ph2 / 2, 0, 0, TAU); ctx.fill();
+        ctx.fillRect(x - pw * 0.06, ground - fh * 0.08, pw * 0.12, fh * 0.08);
+      }
+      // ground
+      ctx.fillStyle = TYN.sand; ctx.fillRect(0, ground, W, H - ground);
+      ctx.fillStyle = "rgba(27,37,36,.12)"; ctx.fillRect(0, ground, W, Math.max(2, S * 0.003));
+      // ornament line on the pavement, moving with the walker
+      const go = mod((t / T) * travel, groundP);
+      ctx.strokeStyle = "rgba(14,108,116,.55)"; ctx.lineWidth = Math.max(2, S * 0.004); ctx.lineCap = "round";
+      for (let x = -groundP - go; x < W + groundP; x += groundP) { hornPath(ctx, x, ground + (H - ground) * 0.35, fh * 0.16); ctx.stroke(); }
+      // shadow
+      ctx.fillStyle = "rgba(27,37,36,.18)"; ctx.beginPath(); ctx.ellipse(fx + fh * 0.18, ground + fh * 0.012, fh * 0.32, fh * 0.03, 0, 0, TAU); ctx.fill();
+      // walker (oversized tee, wide pants, cap)
+      figure(ctx, fx, ground, fh, walk(ph), { color: TYN.ink, far: "#34403f", thighW: 0.085, shinW: 0.07, footW: 0.05, upperW: 0.055, foreW: 0.045, tee: 0.22, cap: true, wide: true });
+      vignette(0.18, "120,90,40"); grain(f, 0.08);
+    };
+  } },
+
+  /* TYN film — Almaty at night: Kok-Tobe tower on the skyline, street lights passing, a walker in the city. */
+  "tyn-night": { T: 16, build() {
+    const T = this.T, steps = Math.round(T / 1.15), cyc = T / steps;
+    const fh = portrait ? H * 0.27 : H * 0.44, ground = portrait ? H * 0.52 : H * 0.83, fx = portrait ? W * 0.56 : W * 0.78;
+    const travel = ((fh * 0.8) / cyc) * T;
+    const lampP = travel / Math.max(1, Math.round(travel / (W * 0.45)));
+    const cityP = (travel * 0.2) / Math.max(1, Math.round((travel * 0.2) / W));
+    seed = 5;
+    const blocks = []; for (let x = 0; x < cityP; ) { const w = S * (0.05 + rnd() * 0.08); blocks.push({ x, w, h: 0.25 + rnd() * 0.55, win: Math.floor(rnd() * 1000) }); x += w + S * 0.005; }
+    return (t, f) => {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#071d20"); g.addColorStop(0.7, TYN.turqDeep); g.addColorStop(1, "#0e3b3f");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // mountains silhouette
+      const mr = ridge(W, [[1, 0.5, 0.4], [2, 0.3, 1.3], [3, 0.15, 2.0]], 0);
+      drawRidge(mr, W, 0, ground - fh * 0.75, fh * 0.25, "#0b2e32");
+      // Kok-Tobe TV tower (static, far)
+      const tx = portrait ? W * 0.22 : W * 0.55, tb = ground - fh * 0.62;
+      ctx.strokeStyle = "#123c41"; ctx.lineWidth = S * 0.006; ctx.beginPath(); ctx.moveTo(tx, tb); ctx.lineTo(tx, tb - fh * 1.05); ctx.stroke();
+      ctx.lineWidth = S * 0.003; ctx.beginPath(); ctx.moveTo(tx - fh * 0.12, tb); ctx.lineTo(tx, tb - fh * 0.8); ctx.lineTo(tx + fh * 0.12, tb); ctx.stroke();
+      const blink = 0.5 + 0.5 * Math.sin(TAU * t / 2); ctx.fillStyle = `rgba(226,80,60,${0.4 + blink * 0.6})`; ctx.beginPath(); ctx.arc(tx, tb - fh * 1.05, S * 0.006, 0, TAU); ctx.fill();
+      // city blocks with windows (slow parallax)
+      const co = mod((t / T) * travel * 0.2, cityP);
+      for (let rep = -1; rep <= Math.ceil(W / cityP) + 1; rep++) for (const b of blocks) {
+        const x = rep * cityP + b.x - co; if (x + b.w < 0 || x > W) continue;
+        const bh = fh * 0.9 * b.h, by = ground - fh * 0.04 - bh;
+        ctx.fillStyle = "#0f2a2d"; ctx.fillRect(x, by, b.w, bh + fh * 0.04);
+        const cols = Math.max(1, Math.floor(b.w / (S * 0.016))), rows = Math.max(1, Math.floor(bh / (S * 0.022)));
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const k = (b.win + r * 7 + c * 13) % 23; if (k > 6) continue;
+          const tw = 0.55 + 0.45 * Math.sin(TAU * (t / T) * (1 + (k % 3)) + k); // periodic twinkle
+          ctx.fillStyle = `rgba(226,197,138,${0.25 + 0.5 * tw})`;
+          ctx.fillRect(x + (c + 0.3) * (b.w / cols), by + (r + 0.35) * (bh / rows), (b.w / cols) * 0.4, (bh / rows) * 0.35);
+        }
+      }
+      // street
+      ctx.fillStyle = "#0a1f22"; ctx.fillRect(0, ground, W, H - ground);
+      // lamps (foreground, with glow pools)
+      const lo = mod((t / T) * travel, lampP);
+      for (let x = -lampP - lo; x < W + lampP; x += lampP) {
+        const lx = x + lampP * 0.5, top = ground - fh * 1.25;
+        const glow = ctx.createRadialGradient(lx, top, 0, lx, top, fh * 0.9); glow.addColorStop(0, "rgba(226,197,138,.55)"); glow.addColorStop(1, "rgba(226,197,138,0)");
+        ctx.fillStyle = glow; ctx.fillRect(lx - fh, top - fh, fh * 2, fh * 2);
+        const pool = ctx.createRadialGradient(lx, ground + fh * 0.03, 0, lx, ground + fh * 0.03, fh * 0.6); pool.addColorStop(0, "rgba(226,197,138,.28)"); pool.addColorStop(1, "rgba(226,197,138,0)");
+        ctx.fillStyle = pool; ctx.fillRect(lx - fh * 0.6, ground - fh * 0.1, fh * 1.2, fh * 0.4);
+        ctx.strokeStyle = "#061416"; ctx.lineWidth = S * 0.007; ctx.beginPath(); ctx.moveTo(lx, ground); ctx.lineTo(lx, top); ctx.lineTo(lx - fh * 0.08, top); ctx.stroke();
+      }
+      // walker, rim-lit gold
+      const pose = walk(TAU * (t / cyc));
+      silhouette(fx, ground, fh, pose, { color: "#05100f", thighW: 0.085, shinW: 0.07, footW: 0.05, upperW: 0.055, foreW: 0.045, tee: 0.22, wide: true }, { glow: "rgba(226,197,138,.6)", blur: S * 0.014 });
+      vignette(0.45); grain(f, 0.09);
+    };
+  } },
+
+  /* TYN film — ornament: rotating shaňyraq, drifting ram's horns, Kazakh brand words (no photos). */
+  "tyn-oyu": { T: 12, build() {
+    const T = this.T, words = ["TYNYSHTYQ", "ERKIN", "ÖZ JOLYM"];
+    const tile = Math.round(S * 0.16);
+    return (t, f) => {
+      const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.7); g.addColorStop(0, TYN.turq); g.addColorStop(0.6, TYN.turqDeep); g.addColorStop(1, "#062f33");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const p = t / T;
+      ctx.strokeStyle = "rgba(226,197,138,.12)"; ctx.lineWidth = Math.max(1.5, S * 0.003);
+      const off = p * tile;
+      for (let y = -tile; y < H + tile; y += tile) for (let x = -tile; x < W + tile; x += tile) { hornPath(ctx, x + off + tile * 0.1, y + off + tile * 0.3, tile * 0.8); ctx.stroke(); }
+      // shaňyraq (4-fold symmetric → 90° per loop is seamless)
+      const d = S * (portrait ? 0.95 : 0.9), cx = W / 2, cy = H / 2;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(p * Math.PI / 2); ctx.strokeStyle = "rgba(226,197,138,.6)";
+      ctx.lineWidth = S * 0.004; for (let i = 0; i < 32; i++) { ctx.save(); ctx.rotate((i * TAU) / 32); ctx.beginPath(); ctx.moveTo(0, -d * 0.35); ctx.lineTo(0, -d * 0.49); ctx.stroke(); ctx.restore(); }
+      ctx.lineWidth = S * 0.007; ctx.beginPath(); ctx.arc(0, 0, d * 0.33, 0, TAU); ctx.stroke();
+      ctx.lineWidth = S * 0.003; ctx.save(); ctx.beginPath(); ctx.arc(0, 0, d * 0.31, 0, TAU); ctx.clip();
+      for (const k of [-0.11, -0.08, 0.08, 0.11]) { ctx.beginPath(); ctx.moveTo(k * d, -d); ctx.lineTo(k * d, d); ctx.moveTo(-d, k * d); ctx.lineTo(d, k * d); ctx.stroke(); }
+      ctx.restore(); ctx.restore();
+      // words cross-fade in the centre
+      const seg = T / words.length, k = Math.floor(t / seg) % words.length, local = t - Math.floor(t / seg) * seg;
+      const fade = ease(clamp((local - (seg - 1.1)) / 1.1));
+      const fs = Math.min(d * 0.13, (W * 0.8) / 7);
+      ctx.font = `800 ${fs}px Archivo, Arial Black, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = `rgba(250,247,240,${1 - fade})`; ctx.fillText(words[k], cx, cy);
+      ctx.fillStyle = `rgba(250,247,240,${fade})`; ctx.fillText(words[(k + 1) % words.length], cx, cy);
+      vignette(0.4); grain(f, 0.07);
+    };
+  } },
+
+  /* TYN partners background — quiet paper with a slowly drifting ornament field. */
+  "tyn-partners": { T: 20, build() {
+    const T = this.T, tile = Math.round(S * 0.22);
+    return (t, f) => {
+      ctx.fillStyle = TYN.paper; ctx.fillRect(0, 0, W, H);
+      const off = (t / T) * tile;
+      ctx.strokeStyle = "rgba(14,108,116,.10)"; ctx.lineWidth = Math.max(1.5, S * 0.003);
+      for (let y = -tile; y < H + tile; y += tile) for (let x = -tile * 2; x < W + tile; x += tile) { hornPath(ctx, x + off + ((y / tile) % 2 ? tile / 2 : 0), y + tile * 0.3, tile * 0.7); ctx.stroke(); }
+      const r = Math.max(W, H) * 0.42; ctx.save(); ctx.translate(W * 0.82, H * 0.5); ctx.rotate((t / T) * Math.PI / 2);
+      ctx.strokeStyle = "rgba(196,149,58,.16)"; ctx.lineWidth = S * 0.004; for (let i = 0; i < 32; i++) { ctx.rotate(TAU / 32); ctx.beginPath(); ctx.moveTo(0, r * 0.7); ctx.lineTo(0, r); ctx.stroke(); }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.66, 0, TAU); ctx.stroke(); ctx.restore();
+      grain(f, 0.04);
+    };
+  } },
+
+  /* PROATHLETIC hero — a sprinter on a night track, lanes rushing under, lime rim light and motion trails. */
+  "pa-run": { T: 8, build() {
+    const T = this.T, steps = Math.round(T / 0.72), cyc = T / steps;
+    const fh = portrait ? H * 0.3 : H * 0.55, ground = portrait ? H * 0.52 : H * 0.86, fx = portrait ? W * 0.58 : W * 0.76;
+    seed = 9; const lines = Array.from({ length: 46 }, () => ({ y: rnd() * H * 0.95, len: 80 + rnd() * W * 0.4, k: 1 + Math.floor(rnd() * 3), x0: rnd(), o: 0.06 + rnd() * 0.3, th: 1 + Math.round(rnd() * 2) }));
+    return (t, f) => {
+      ctx.fillStyle = PA.black; ctx.fillRect(0, 0, W, H);
+      // stadium light bloom
+      const bl = ctx.createRadialGradient(W * 0.85, -H * 0.1, 0, W * 0.85, -H * 0.1, Math.max(W, H) * 0.9); bl.addColorStop(0, "rgba(198,255,0,.16)"); bl.addColorStop(1, "rgba(198,255,0,0)");
+      ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H);
+      // track in perspective: lane lines converge to a vanishing point, dashes rush toward the viewer
+      const vx = W * 0.5, vy = ground - fh * 0.55;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, vy, W, H - vy); ctx.clip();
+      const tg = ctx.createLinearGradient(0, vy, 0, H); tg.addColorStop(0, "#111"); tg.addColorStop(1, "#1d1f22"); ctx.fillStyle = tg; ctx.fillRect(0, vy, W, H - vy);
+      ctx.strokeStyle = "rgba(198,255,0,.55)"; ctx.lineWidth = Math.max(1.5, S * 0.003);
+      for (let i = -8; i <= 8; i++) { ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx + i * W * 0.32, H); ctx.stroke(); }
+      for (let j = 0; j < 14; j++) { // cross-lines moving toward camera, one spacing per beat
+        const z = mod(j / 14 + (t / T) * 4, 1), y = vy + (H - vy) * Math.pow(z, 2.2);
+        ctx.strokeStyle = `rgba(255,255,255,${0.04 + z * 0.16})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.restore();
+      // speed lines
+      for (const l of lines) { const span = W + l.len, x = mod(l.x0 * span - (t / T) * l.k * span, span) - l.len;
+        const lg = ctx.createLinearGradient(x, 0, x + l.len, 0); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(1, `rgba(255,255,255,${l.o})`); ctx.fillStyle = lg; ctx.fillRect(x, l.y, l.len, l.th); }
+      // motion trail + runner
+      const st = { color: "#0e0f10", far: "#18191b", thighW: 0.085, shinW: 0.068, footW: 0.045, upperW: 0.055, foreW: 0.045, hipW: 0.07, chestW: 0.1 };
+      for (let k = 3; k >= 1; k--) silhouette(fx - k * fh * 0.09, ground, fh, run(TAU * ((t - k * 0.035) / cyc)), { ...st, color: PA.lime }, { alpha: 0.11 * (4 - k) });
+      silhouette(fx, ground, fh, run(TAU * (t / cyc)), st, { glow: "rgba(198,255,0,.85)", blur: S * 0.016 });
+      vignette(0.5); grain(f, 0.05);
+    };
+  } },
+
+  /* PROATHLETIC film — shadowboxing under a single spotlight, ring ropes, impact flashes on every punch. */
+  "pa-box": { T: 8, build() {
+    const T = this.T, fh = portrait ? H * 0.34 : H * 0.62, ground = portrait ? H * 0.55 : H * 0.9, fx = portrait ? W * 0.45 : W * 0.72;
+    const combos = []; for (const base of [0.6, 4.6]) combos.push({ t: base, arm: 0 }, { t: base + 0.38, arm: 0 }, { t: base + 0.78, arm: 1 }, { t: base + 1.6, arm: 0 }, { t: base + 2.0, arm: 1 });
+    return (t, f) => {
+      ctx.fillStyle = PA.black; ctx.fillRect(0, 0, W, H);
+      const pose = box(t, combos);
+      let hit = 0; for (const c of combos) { const d = mod(t - c.t - 0.15, T); if (d < 0.25) hit = Math.max(hit, Math.exp(-d * 14)); }
+      // spotlight cone
+      const sl = ctx.createRadialGradient(fx, ground, 0, fx, ground, fh * 1.4); sl.addColorStop(0, `rgba(255,255,255,${0.16 + hit * 0.08})`); sl.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = sl; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "rgba(255,255,255,.035)"; ctx.beginPath(); ctx.moveTo(fx - fh * 0.08, -10); ctx.lineTo(fx + fh * 0.08, -10); ctx.lineTo(fx + fh * 0.9, ground); ctx.lineTo(fx - fh * 0.9, ground); ctx.closePath(); ctx.fill();
+      // ropes
+      for (const [k, col] of [[0.48, PA.lime], [0.66, "#3a3d42"], [0.84, "#3a3d42"]]) { ctx.fillStyle = col; ctx.globalAlpha = col === PA.lime ? 0.75 : 1; ctx.fillRect(0, ground - fh * k, W, Math.max(3, S * 0.006)); ctx.globalAlpha = 1; }
+      // canvas floor
+      ctx.fillStyle = "#141518"; ctx.fillRect(0, ground, W, H - ground);
+      ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.beginPath(); ctx.ellipse(fx, ground + 4, fh * 0.32, fh * 0.03, 0, 0, TAU); ctx.fill();
+      const shake = hit * S * 0.004 * Math.sin(t * 90);
+      const j = silhouette(fx + shake, ground, fh, pose, { color: "#0e0f10", thighW: 0.09, shinW: 0.07, footW: 0.05, upperW: 0.065, foreW: 0.05, hipW: 0.075, chestW: 0.11, glove: 0.055 }, { glow: "rgba(198,255,0,.75)", blur: S * 0.014 });
+      // impact burst at the extended glove
+      if (hit > 0.05) { const a = pose.ext[1] > pose.ext[0] ? j.arms[1] : j.arms[0]; const r = S * (0.03 + (1 - hit) * 0.08);
+        ctx.strokeStyle = `rgba(198,255,0,${hit})`; ctx.lineWidth = S * 0.004; for (let i = 0; i < 8; i++) { const an = (i / 8) * TAU; ctx.beginPath(); ctx.moveTo(a.hand[0] + Math.cos(an) * r * 0.5, a.hand[1] + Math.sin(an) * r * 0.5); ctx.lineTo(a.hand[0] + Math.cos(an) * r, a.hand[1] + Math.sin(an) * r); ctx.stroke(); } }
+      ctx.fillStyle = `rgba(255,255,255,${hit * 0.08})`; ctx.fillRect(0, 0, W, H);
+      vignette(0.6); grain(f, 0.05);
+    };
+  } },
+
+  /* PROATHLETIC film — inverted palette: black runner on neon lime, bold streaks. */
+  "pa-sprint": { T: 8, build() {
+    const T = this.T, steps = Math.round(T / 0.7), cyc = T / steps;
+    const fh = portrait ? H * 0.3 : H * 0.58, ground = portrait ? H * 0.52 : H * 0.88, fx = portrait ? W * 0.6 : W * 0.78;
+    seed = 3; const bars = Array.from({ length: 22 }, () => ({ y: rnd() * H, h: S * (0.004 + rnd() * 0.03), len: W * (0.2 + rnd() * 0.6), k: 1 + Math.floor(rnd() * 2), x0: rnd(), o: 0.08 + rnd() * 0.2 }));
+    return (t, f) => {
+      ctx.fillStyle = PA.lime; ctx.fillRect(0, 0, W, H);
+      for (const b of bars) { const span = W + b.len, x = mod(b.x0 * span - (t / T) * b.k * span, span) - b.len; ctx.fillStyle = `rgba(11,11,12,${b.o})`; ctx.fillRect(x, b.y, b.len, b.h); }
+      ctx.fillStyle = PA.black; ctx.fillRect(0, ground, W, H - ground);
+      const dashP = W / 4, off = mod((t / T) * W * 6, dashP);
+      ctx.fillStyle = PA.lime; for (let x = -dashP - off; x < W + dashP; x += dashP) ctx.fillRect(x, ground + (H - ground) * 0.45, dashP * 0.5, Math.max(4, S * 0.008));
+      const st = { color: PA.black, far: "#2a2c10", thighW: 0.085, shinW: 0.068, footW: 0.045, upperW: 0.055, foreW: 0.045, hipW: 0.07, chestW: 0.1 };
+      for (let k = 4; k >= 1; k--) silhouette(fx - k * fh * 0.12, ground, fh, run(TAU * ((t - k * 0.03) / cyc)), st, { alpha: 0.08 * (5 - k) });
+      silhouette(fx, ground, fh, run(TAU * (t / cyc)), st);
+      grain(f, 0.06);
+    };
+  } },
+
+  /* PROATHLETIC partners background — slow perspective grid on black. */
+  "pa-partners": { T: 12, build() {
+    const T = this.T;
+    return (t, f) => {
+      ctx.fillStyle = PA.black; ctx.fillRect(0, 0, W, H);
+      const vy = H * 0.35, vx = W / 2;
+      ctx.strokeStyle = "rgba(198,255,0,.12)"; ctx.lineWidth = Math.max(1, S * 0.002);
+      for (let i = -14; i <= 14; i++) { ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(vx + i * W * 0.18, H); ctx.stroke(); }
+      for (let j = 0; j < 12; j++) { const z = mod(j / 12 + t / T, 1), y = vy + (H - vy) * Math.pow(z, 2); ctx.strokeStyle = `rgba(198,255,0,${0.03 + z * 0.12})`; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      const fade = ctx.createLinearGradient(0, 0, 0, H); fade.addColorStop(0, "rgba(11,11,12,1)"); fade.addColorStop(0.45, "rgba(11,11,12,.3)"); fade.addColorStop(1, "rgba(11,11,12,.6)");
+      ctx.fillStyle = fade; ctx.fillRect(0, 0, W, H);
+      grain(f, 0.04);
+    };
+  } },
+};
+
+const film = films[FILM];
+let frameFn = null;
+window.__ready = (async () => { await document.fonts.load("800 40px Archivo").catch(() => {}); frameFn = film.build(); })();
+window.__T = film.T;
+window.__frame = async (t, f) => frameFn(t, f);
+if (P.get("play")) { const t0 = performance.now(); window.__ready.then(() => { const loop = () => { const t = ((performance.now() - t0) / 1000) % film.T; frameFn(t, Math.floor(t * 25)); requestAnimationFrame(loop); }; loop(); }); }
+</script>
+</body>
+</html>

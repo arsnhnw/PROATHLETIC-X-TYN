@@ -17,9 +17,10 @@ const PLACEMENTS: { value: Banner["placement"]; label: string; hint: string }[] 
   { value: "promo", label: "a.hp.promo", hint: "a.hp.promoHint" },
   { value: "story", label: "a.hp.story", hint: "a.hp.storyHint" },
   { value: "video", label: "a.hp.video", hint: "a.hp.videoHint" },
+  { value: "partners", label: "a.hp.partnersBg", hint: "a.hp.partnersBgHint" },
 ];
 /** Placements that can play a video (with the image as poster / fallback). */
-const VIDEO_PLACEMENTS: Banner["placement"][] = ["hero", "video"];
+const VIDEO_PLACEMENTS: Banner["placement"][] = ["hero", "video", "partners"];
 const SECTION_KEYS: (keyof HomeSections)[] = ["hero", "marquee", "collections", "new_arrivals", "video", "campaign", "bestsellers", "story", "promo", "partners", "newsletter"];
 
 export function HomepageAdmin() {
@@ -168,7 +169,7 @@ function BannerDrawer({ value, onClose, onSaved }: { value: Partial<Banner>; onC
     for (const h of [x.cta_href, x.secondary_href]) if (h && !/^(\/|https:\/\/)/.test(h)) return toast("err", t("a.hp.badLink"));
     for (const h of [x.video_url, x.mobile_video_url]) if (h && !/^(\/|https:\/\/)/.test(h)) return toast("err", t("a.vid.badLink"));
     if (!x.image_url) return toast("err", t(canVideo ? "a.vid.needPoster" : "a.hp.needImage"));
-    if (x.placement === "video" && !x.video_url) return toast("err", t("a.vid.need"));
+    if ((x.placement === "video" || x.placement === "partners") && !x.video_url) return toast("err", t("a.vid.need"));
     setSaving(true);
     try {
       // Video fields only apply to hero / video placements.

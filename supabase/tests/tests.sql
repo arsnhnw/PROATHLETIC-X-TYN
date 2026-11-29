@@ -241,6 +241,7 @@ commit;
 do $$ begin
   if (select count(*) from public.banners where placement = 'video') < 4 then raise exception 'FAIL: seed video banners missing'; end if;
   if exists (select 1 from public.banners where placement = 'hero' and brand = 'tyn' and video_url is null) then raise exception 'FAIL: TYN hero film missing'; end if;
+  if (select count(*) from public.banners where placement = 'partners' and video_url is not null) <> 2 then raise exception 'FAIL: partners background films missing'; end if;
 end $$;
 
 \echo 'T13 WhatsApp checkout creates a real order and the summary carries everything the message needs'

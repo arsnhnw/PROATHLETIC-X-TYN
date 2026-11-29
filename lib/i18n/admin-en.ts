@@ -359,4 +359,6 @@ export const adminEn: Record<string, string> = {
   "a.set.waOff": "Off: no number is set, so checkout uses the standard payment options.",
   "a.set.waBad": "Enter a valid WhatsApp number (8–15 digits, international format).",
   "a.pm.whatsapp": "WhatsApp",
+  "a.hp.partnersBg": "Partners section — video background",
+  "a.hp.partnersBgHint": "A quiet looping video behind the partner logos (the first active one is used). The title is only for your reference.",
 };

@@ -76,7 +76,7 @@ export interface Collection {
   is_visible: boolean;
 }
 
-export type BannerPlacement = "hero" | "campaign" | "promo" | "story" | "video";
+export type BannerPlacement = "hero" | "campaign" | "promo" | "story" | "video" | "partners";
 
 export interface Banner {
   translations?: Translations | null;

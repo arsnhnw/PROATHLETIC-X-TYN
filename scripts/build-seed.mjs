@@ -99,7 +99,7 @@ writeFileSync(`${root}supabase/seed.sql`, L.join("\n") + "\n");
 // Adds the brand films (video banners), gives the untouched seed hero banners their films
 // and adds the placeholder partners — without touching products, settings or anything else.
 const M = ["-- Brand films + placeholder partners for an EXISTING project (needs migration 006). Safe to re-run.", "begin;"];
-const isMedia = (l) => /placement, title, subtitle.*video_url/.test(l) && /'video'/.test(l) || l.startsWith("update public.banners set video_url") || l.startsWith("insert into public.partners");
+const isMedia = (l) => /placement, title, subtitle.*video_url/.test(l) && /'(video|partners)'/.test(l) || l.startsWith("update public.banners set video_url") || l.startsWith("insert into public.partners");
 for (const l of L) if (isMedia(l)) M.push(l);
 M.push("commit;");
 writeFileSync(`${root}supabase/seed-media.sql`, M.join("\n") + "\n");

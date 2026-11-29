@@ -34,7 +34,7 @@ export function PaHome({ catalog: c0, content: k0 }: { catalog: Catalog; content
       {sec.marquee && <CategoryIndex catalog={catalog} />}
       {sec.promo && by("promo").length > 0 && <Promo banners={by("promo").slice(0, 2)} />}
       <Tech />
-      {sec.partners !== false && content.partners.length > 0 && <Partners partners={content.partners} />}
+      {sec.partners !== false && content.partners.length > 0 && <Partners partners={content.partners} background={by("partners")[0]} />}
       {sec.story && <Statement />}
     </>
   );
@@ -118,12 +118,19 @@ function Film({ banner: b, index, total, onTop }: { banner: Banner; index: numbe
   );
 }
 
-function Partners({ partners }: { partners: Partner[] }) {
+function Partners({ partners, background: bg }: { partners: Partner[]; background?: Banner }) {
   const { t } = useI18n();
-  return (
-    <section className={cx("pa-container", s.section)} aria-label={t("partners.title")}>
+  const body = (
+    <>
       <Head label="partners.eyebrow" title="partners.title" />
       <PartnersStrip partners={partners} styles={pt} />
+    </>
+  );
+  if (!bg?.video_url) return <section className={cx("pa-container", s.section)} aria-label={t("partners.title")}>{body}</section>;
+  return (
+    <section className={pt.band} aria-label={t("partners.title")}>
+      <BrandVideo src={bg.video_url} mobileSrc={bg.mobile_video_url} poster={bg.image_url} styles={v} className={v.fill} />
+      <div className={cx("pa-container", pt.bandInner)}>{body}</div>
     </section>
   );
 }

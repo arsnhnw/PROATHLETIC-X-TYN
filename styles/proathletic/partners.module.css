@@ -25,3 +25,8 @@
   .list, .list[data-count="1"], .list[data-count="2"], .list[data-count="3"] { grid-template-columns: 1fr 1fr; }
   .logoBox { height: 60px; }
 }
+
+/* full-bleed band with a video background */
+.band { position: relative; overflow: hidden; margin-top: clamp(64px, 8vw, 120px); padding: clamp(64px, 8vw, 120px) 0; background: var(--pa-black); border-block: 1px solid var(--pa-line); }
+.bandInner { position: relative; z-index: 2; }
+.band .item { background: rgba(231, 231, 229, 0.92); }

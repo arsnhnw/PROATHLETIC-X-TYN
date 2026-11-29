@@ -14913,9 +14913,9 @@
    "cta_label": "Shop new in",
    "cta_href": "/tyn/new-arrivals",
    "position": 0,
-   "image_url": "/media/video/tyn-aw26.jpg",
-   "video_url": "/media/video/tyn-aw26.mp4",
-   "mobile_video_url": "/media/video/tyn-aw26-mobile.mp4",
+   "image_url": "/media/video/tyn-walk.jpg",
+   "video_url": "/media/video/tyn-walk.mp4",
+   "mobile_video_url": "/media/video/tyn-walk-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {
@@ -15058,9 +15058,9 @@
    "cta_label": "Shop KÜNDELIKTI",
    "cta_href": "/tyn/collections/kundelikti",
    "position": 0,
-   "image_url": "/media/video/tyn-streets.jpg",
-   "video_url": "/media/video/tyn-streets.mp4",
-   "mobile_video_url": "/media/video/tyn-streets-mobile.mp4",
+   "image_url": "/media/video/tyn-night.jpg",
+   "video_url": "/media/video/tyn-night.mp4",
+   "mobile_video_url": "/media/video/tyn-night-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {
@@ -15077,6 +15077,24 @@
   },
   {
    "id": "seed-banner-6",
+   "secondary_label": null,
+   "secondary_href": null,
+   "mobile_image_url": null,
+   "brand": "tyn",
+   "placement": "partners",
+   "title": "Partners background",
+   "subtitle": null,
+   "cta_label": null,
+   "cta_href": null,
+   "position": 0,
+   "image_url": "/media/video/tyn-partners.jpg",
+   "video_url": "/media/video/tyn-partners.mp4",
+   "mobile_video_url": "/media/video/tyn-partners-mobile.mp4",
+   "is_active": true,
+   "translations": {}
+  },
+  {
+   "id": "seed-banner-7",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15105,7 +15123,7 @@
    }
   },
   {
-   "id": "seed-banner-7",
+   "id": "seed-banner-8",
    "secondary_label": "Shop new",
    "secondary_href": "/proathletic/new-arrivals",
    "mobile_image_url": null,
@@ -15116,9 +15134,9 @@
    "cta_label": "Shop Fight Camp",
    "cta_href": "/proathletic/collections/fight-camp",
    "position": 0,
-   "image_url": "/media/video/pa-fight.jpg",
-   "video_url": "/media/video/pa-fight.mp4",
-   "mobile_video_url": "/media/video/pa-fight-mobile.mp4",
+   "image_url": "/media/video/pa-run.jpg",
+   "video_url": "/media/video/pa-run.mp4",
+   "mobile_video_url": "/media/video/pa-run-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {
@@ -15136,7 +15154,7 @@
    }
   },
   {
-   "id": "seed-banner-8",
+   "id": "seed-banner-9",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15165,7 +15183,7 @@
    }
   },
   {
-   "id": "seed-banner-9",
+   "id": "seed-banner-10",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15192,7 +15210,7 @@
    }
   },
   {
-   "id": "seed-banner-10",
+   "id": "seed-banner-11",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15221,7 +15239,7 @@
    }
   },
   {
-   "id": "seed-banner-11",
+   "id": "seed-banner-12",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15250,7 +15268,7 @@
    }
   },
   {
-   "id": "seed-banner-12",
+   "id": "seed-banner-13",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15261,9 +15279,9 @@
    "cta_label": "Shop Iron",
    "cta_href": "/proathletic/collections/iron",
    "position": 0,
-   "image_url": "/media/video/pa-discipline.jpg",
-   "video_url": "/media/video/pa-discipline.mp4",
-   "mobile_video_url": "/media/video/pa-discipline-mobile.mp4",
+   "image_url": "/media/video/pa-box.jpg",
+   "video_url": "/media/video/pa-box.mp4",
+   "mobile_video_url": "/media/video/pa-box-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {
@@ -15279,7 +15297,25 @@
    }
   },
   {
-   "id": "seed-banner-13",
+   "id": "seed-banner-14",
+   "secondary_label": null,
+   "secondary_href": null,
+   "mobile_image_url": null,
+   "brand": "proathletic",
+   "placement": "partners",
+   "title": "Partners background",
+   "subtitle": null,
+   "cta_label": null,
+   "cta_href": null,
+   "position": 0,
+   "image_url": "/media/video/pa-partners.jpg",
+   "video_url": "/media/video/pa-partners.mp4",
+   "mobile_video_url": "/media/video/pa-partners-mobile.mp4",
+   "is_active": true,
+   "translations": {}
+  },
+  {
+   "id": "seed-banner-15",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15290,9 +15326,9 @@
    "cta_label": "Shop Velocity",
    "cta_href": "/proathletic/collections/velocity",
    "position": 1,
-   "image_url": "/media/video/pa-velocity.jpg",
-   "video_url": "/media/video/pa-velocity.mp4",
-   "mobile_video_url": "/media/video/pa-velocity-mobile.mp4",
+   "image_url": "/media/video/pa-sprint.jpg",
+   "video_url": "/media/video/pa-sprint.mp4",
+   "mobile_video_url": "/media/video/pa-sprint-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {

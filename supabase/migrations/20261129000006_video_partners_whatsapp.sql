@@ -15,7 +15,7 @@ alter table public.banners add column if not exists mobile_video_url text;
 alter table public.banners add column if not exists mobile_video_path text;
 
 alter table public.banners drop constraint if exists banners_placement_check;
-alter table public.banners add constraint banners_placement_check check (placement in ('hero', 'campaign', 'promo', 'story', 'video'));
+alter table public.banners add constraint banners_placement_check check (placement in ('hero', 'campaign', 'promo', 'story', 'video', 'partners'));
 alter table public.banners drop constraint if exists banners_video_url_check;
 alter table public.banners add constraint banners_video_url_check check (video_url is null or video_url ~ '^(/|https://)');
 alter table public.banners drop constraint if exists banners_mobile_video_url_check;

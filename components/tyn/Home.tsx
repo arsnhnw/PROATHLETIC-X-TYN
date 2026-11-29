@@ -52,14 +52,35 @@ export function TynHome({ catalog: c0, content: k0 }: { catalog: Catalog; conten
       {sec.promo && by("promo").length > 0 && <PromoDuo banners={by("promo").slice(0, 2)} />}
       {featured.length > 0 && <Rail title="tyn.home.editors" kazakh="Таңдаулы" href="/tyn/shop/" products={featured} tone="paper" />}
       <Values settings={content.settings.free_shipping_threshold} />
-      {sec.partners !== false && content.partners.length > 0 && <Partners partners={content.partners} />}
+      {sec.partners !== false && content.partners.length > 0 && <Partners partners={content.partners} background={by("partners")[0]} />}
       <Instagram />
     </>
   );
 }
 
+/** BOXRAW-style first screen: full-bleed film, copy over it, ornament band at the foot. */
+function CinematicHero({ banner: b }: { banner: Banner }) {
+  const { t, lang } = useI18n();
+  return (
+    <section className={v.cine} aria-label="Campaign">
+      <BrandVideo src={b.video_url} mobileSrc={b.mobile_video_url} poster={b.image_url} alt={loc(b, "title", lang)} styles={v} className={v.fill} priority />
+      <div className={cx("tyn-container", v.cineCopy)}>
+        <p className={v.eyebrow}><QoshqarMuiz className={v.horn} /> {t("tyn.hero.eyebrow")}</p>
+        <h1 className={cx("tyn-display", v.cineTitle)}>{loc(b, "title", lang)}</h1>
+        {b.subtitle && <p className={v.lead}>{loc(b, "subtitle", lang)}</p>}
+        <div className={v.ctas}>
+          {b.cta_label && b.cta_href && <Link href={b.cta_href} className="tyn-btn tyn-btn--light">{loc(b, "cta_label", lang)}</Link>}
+          {b.secondary_label && b.secondary_href && <Link href={b.secondary_href} className={v.ghost}>{loc(b, "secondary_label", lang)}</Link>}
+        </div>
+      </div>
+      <OrnamentBand className={v.cineBand} height={20} />
+    </section>
+  );
+}
+
 function Hero({ banner: b }: { banner: Banner }) {
   const { t, lang } = useI18n();
+  if (b.video_url) return <CinematicHero banner={b} />;
   return (
     <section className={s.hero} aria-label="Campaign">
       <div className="tyn-container">
@@ -133,12 +154,20 @@ function Film({ banner: b, index, total, onTop }: { banner: Banner; index: numbe
   );
 }
 
-function Partners({ partners }: { partners: Partner[] }) {
+function Partners({ partners, background: bg }: { partners: Partner[]; background?: Banner }) {
   const { t } = useI18n();
-  return (
-    <section className={cx(s.section, "tyn-container")} aria-label={t("partners.title")}>
+  const body = (
+    <>
       <SectionHead kazakh="Серіктестер" title="partners.title" />
       <PartnersStrip partners={partners} styles={pt} />
+    </>
+  );
+  if (!bg?.video_url) return <section className={cx(s.section, "tyn-container")} aria-label={t("partners.title")}>{body}</section>;
+  // full-bleed band with a quiet looping film behind the logos
+  return (
+    <section className={pt.band} aria-label={t("partners.title")}>
+      <BrandVideo src={bg.video_url} mobileSrc={bg.mobile_video_url} poster={bg.image_url} styles={v} className={v.fill} />
+      <div className={cx("tyn-container", pt.bandInner)}>{body}</div>
     </section>
   );
 }

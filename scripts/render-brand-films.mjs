@@ -1,5 +1,6 @@
-// Renders the seed brand films (looping, muted MP4 + poster JPG) from the brands'
-// own artwork in public/media. Scenes live in scripts/films/films.html.
+// Renders the seed brand films (looping, muted MP4 + poster JPG). Scenes live in
+// scripts/films/people.html: original motion graphics in each brand's visual
+// language with stylised people walking / running / boxing (no photos, no stock).
 //
 //   node scripts/render-brand-films.mjs            # all films
 //   node scripts/render-brand-films.mjs tyn-oyu    # one film (add --mobile or --desktop for one cut)
@@ -19,7 +20,11 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const root = new URL("../", import.meta.url).pathname;
 const out = join(root, "public/media/video");
-const FILMS = ["tyn-aw26", "tyn-streets", "tyn-oyu", "pa-fight", "pa-velocity", "pa-discipline"];
+// film → scene page. people.html: original motion graphics with stylised people (no photos, no stock).
+const FILMS = {
+  "tyn-walk": "people.html", "tyn-night": "people.html", "tyn-oyu": "people.html", "tyn-partners": "people.html",
+  "pa-run": "people.html", "pa-box": "people.html", "pa-sprint": "people.html", "pa-partners": "people.html",
+};
 const FPS = 25;
 const CUTS = [
   { suffix: "", w: 1920, h: 1080, crf: 25 },
@@ -32,10 +37,10 @@ const desktopOnly = args.includes("--desktop");
 const only = args.filter((a) => !a.startsWith("--"));
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
-for (const film of FILMS.filter((f) => !only.length || only.includes(f))) {
+for (const film of Object.keys(FILMS).filter((f) => !only.length || only.includes(f))) {
   for (const cut of CUTS.filter((c) => (mobileOnly ? c.suffix : desktopOnly ? !c.suffix : true))) {
     const page = await browser.newPage({ viewport: { width: cut.w, height: cut.h }, deviceScaleFactor: 1 });
-    await page.goto(`file://${join(root, "scripts/films/films.html")}?film=${film}&w=${cut.w}&h=${cut.h}`);
+    await page.goto(`file://${join(root, "scripts/films", FILMS[film])}?film=${film}&w=${cut.w}&h=${cut.h}`);
     await page.evaluate(() => window.__ready);
     const T = await page.evaluate(() => window.__T);
     const frames = Math.round(T * FPS);
