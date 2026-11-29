@@ -1,13 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
-<defs><linearGradient id="guzo0w5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
-<radialGradient id="guzo0w5s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-<rect width="800" height="1000" fill="#ece5d8"/>
-<rect y="880" width="800" height="120" fill="#e2d9c9" opacity=".5"/>
-<ellipse cx="400" cy="935" rx="300" ry="26" fill="url(#guzo0w5s)"/>
-<path d="M232 140 L568 140 L604 860 L452 868 L405 372 L395 372 L348 868 L196 860 Z" fill="#3b3c3e" stroke="#222324" stroke-width="3" stroke-linejoin="round"/>
-<path d="M232 140 L568 140 L572 206 L228 206 Z M196 860 L348 868 L346 912 L194 904 Z M604 860 L452 868 L454 912 L606 904 Z" fill="#2f3032"/>
-      <path d="M384 206 L376 270 M416 206 L424 270" stroke="#898a8b" stroke-width="6" stroke-linecap="round"/>
-<path d="M400 206 L400 372 M240 260 Q280 330 250 400 M560 260 Q520 330 550 400" fill="none" stroke="#222324" stroke-width="2.5" stroke-dasharray="7 6" opacity=".7"/>
-<path d="M232 140 L568 140 L604 860 L452 868 L405 372 L395 372 L348 868 L196 860 Z" fill="url(#guzo0w5)"/>
-<text x="270" y="300" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="22" letter-spacing="3" fill="#efe6d4">TYN</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Тут может быть ваша фотография">
+<!-- PHOTO PLACEHOLDER (scripts/make-photo-placeholders.mjs). Upload the real photo in /admin. -->
+<rect width="800" height="1000" fill="#f3ede1"/>
+<rect x="40" y="40" width="720" height="920" fill="#faf7f0" stroke="#0e6c74" stroke-opacity=".35" stroke-width="3.2" stroke-dasharray="19.200000000000003 12.8"/>
+<g transform="translate(336 338.4) scale(2.6666666666666665)" fill="none" stroke="#0e6c74" stroke-width="1.6800000000000002" stroke-linejoin="round">
+    <path d="M6 14h8l3-5h14l3 5h8a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2z"/>
+    <circle cx="24" cy="26" r="8"/><circle cx="37" cy="19" r="1.2" fill="#0e6c74"/></g>
+<text x="400" y="525.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" fill="#1b2524">Тут может быть</text>
+  <text x="400" y="592.4000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" fill="#1b2524">ваша фотография</text>
+<rect x="352" y="631.6000000000001" width="96" height="4.8" fill="#c4953a"/>
+<text x="400" y="940.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="6.6" fill="#6f7468">TYN</text>
 </svg>

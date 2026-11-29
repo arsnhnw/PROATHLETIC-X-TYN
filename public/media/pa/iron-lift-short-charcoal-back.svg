@@ -1,14 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
-<defs><linearGradient id="gfoz8x7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
-<radialGradient id="gfoz8x7s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Тут может быть ваша фотография">
+<!-- PHOTO PLACEHOLDER (scripts/make-photo-placeholders.mjs). Upload the real photo in /admin. -->
 <rect width="800" height="1000" fill="#e7e7e5"/>
-<rect y="880" width="800" height="120" fill="#d9d9d6" opacity=".5"/>
-<ellipse cx="400" cy="935" rx="300" ry="26" fill="url(#gfoz8x7s)"/>
-<path d="M198 240 L602 240 L648 712 L432 732 L400 430 L368 732 L152 712 Z" fill="#2e3033" stroke="#1b1c1e" stroke-width="3" stroke-linejoin="round"/>
-<path d="M198 240 L602 240 L606 300 L194 300 Z" fill="#252629"/>
-      <path d="M380 300 L372 360 M420 300 L428 360" stroke="#828385" stroke-width="6" stroke-linecap="round"/>
-<path d="M170 690 L640 690 M400 300 L400 430" fill="none" stroke="#1b1c1e" stroke-width="2.5" stroke-dasharray="7 6" opacity=".7"/>
-<path d="M198 240 L602 240 L648 712 L432 732 L400 430 L368 732 L152 712 Z" fill="url(#gfoz8x7)"/>
-<g transform="translate(400 420) skewX(-12)"><text text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="58.18181818181818" letter-spacing="2" fill="#c6ff00">PROATHLETIC</text>
-      <rect x="-120" y="22" width="240" height="8" fill="#c6ff00"/></g>
+<rect x="40" y="40" width="720" height="920" fill="#efefed" stroke="#0b0b0c" stroke-opacity=".35" stroke-width="3.2" stroke-dasharray="19.200000000000003 12.8"/>
+<g transform="translate(336 338.4) scale(2.6666666666666665)" fill="none" stroke="#0b0b0c" stroke-width="1.6800000000000002" stroke-linejoin="round">
+    <path d="M6 14h8l3-5h14l3 5h8a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2z"/>
+    <circle cx="24" cy="26" r="8"/><circle cx="37" cy="19" r="1.2" fill="#0b0b0c"/></g>
+<text x="400" y="525.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" fill="#0b0b0c">Тут может быть</text>
+  <text x="400" y="592.4000000000001" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="700" fill="#0b0b0c">ваша фотография</text>
+<rect x="352" y="631.6000000000001" width="96" height="4.8" fill="#c6ff00"/>
+<text x="400" y="940.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="6.6" fill="#5b5f66">PROATHLETIC</text>
 </svg>
