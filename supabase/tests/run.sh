@@ -13,3 +13,9 @@ $P -d tp_test -f supabase/seed-media.sql >/dev/null
 # migrations must be re-runnable
 for f in supabase/migrations/*.sql; do $P -d tp_test -f "$f" >/dev/null 2>&1 || { echo "NOT IDEMPOTENT: $f"; exit 1; }; done
 $P -d tp_test -f supabase/tests/tests.sql
+# the one-file setup (supabase/setup-all.sql) must work on a brand-new database too
+$P -c "drop database if exists tp_setup" -c "create database tp_setup" >/dev/null
+$P -d tp_setup -f supabase/tests/supabase_stubs.sql >/dev/null
+$P -d tp_setup -f supabase/setup-all.sql >/dev/null 2>&1 || { echo "FAILED: supabase/setup-all.sql"; exit 1; }
+[ "$($P -At -d tp_setup -c "select count(*) from public.products")" -gt 0 ] || { echo "FAILED: setup-all.sql loaded no products"; exit 1; }
+echo "setup-all.sql OK"
