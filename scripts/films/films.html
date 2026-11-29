@@ -1,0 +1,279 @@
+<!doctype html>
+<!--
+  Brand film scenes for scripts/render-brand-films.mjs.
+  Each scene is a pure function of time (frame(t)), so frames are deterministic
+  and every film loops seamlessly (state at t = 0 equals state at t = T).
+  Only the brands' own assets from /public/media are used — no stock footage.
+  Open directly to preview: films.html?film=tyn-aw26&w=1280&h=720&play=1
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  .abs { position: absolute; }
+  .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #grain { position: absolute; inset: -50%; width: 200%; height: 200%; pointer-events: none; mix-blend-mode: overlay; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const P = new URLSearchParams(location.search);
+const W = +P.get("w") || 1920, H = +P.get("h") || 1080, FILM = P.get("film") || "tyn-aw26";
+const M = "../../public/media/";
+const stage = document.getElementById("stage");
+const portrait = H > W;
+const TAU = Math.PI * 2;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const mod = (a, n) => ((a % n) + n) % n;
+function el(tag, css = {}, parent = stage, attrs = {}) {
+  const e = document.createElement(tag);
+  Object.assign(e.style, css);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+}
+function img(src, css = {}, parent = stage) {
+  const i = el("img", { position: "absolute", objectFit: "cover", ...css }, parent);
+  i.src = M + src;
+  return i;
+}
+// deterministic pseudo-random
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+// film grain: 4 pre-rendered noise tiles, cycled per frame
+const grainFrames = [];
+function makeGrain(opacity) {
+  for (let g = 0; g < 4; g++) {
+    const c = document.createElement("canvas");
+    c.width = 256; c.height = 256;
+    const x = c.getContext("2d"), d = x.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) { const v = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0);
+    grainFrames.push(c.toDataURL());
+  }
+  const g = el("div", { opacity: String(opacity), backgroundSize: "256px 256px" });
+  g.id = "grain";
+  return g;
+}
+let grainEl = null;
+function grain(frameIndex) {
+  if (!grainEl) return;
+  grainEl.style.backgroundImage = `url(${grainFrames[frameIndex % 4]})`;
+  grainEl.style.transform = `translate(${(frameIndex * 37) % 97}px, ${(frameIndex * 53) % 89}px)`;
+}
+
+/* ------------------------------------------------------------------ TYN */
+const TYN = { cream: "#f3ede1", paper: "#faf7f0", ink: "#1b2524", turq: "#0e6c74", turqDeep: "#0a4a50", gold: "#c4953a", goldSoft: "#e2c58a" };
+
+/** Wipe sequence: photos[k] is covered by photos[k+1] (wiping upward) at the end of each segment. */
+function wipeSeq(parent, photos, segment, trans) {
+  const a = img(photos[0], { inset: "0", width: "100%", height: "100%" }, parent);
+  const b = img(photos[1], { inset: "0", width: "100%", height: "100%" }, parent);
+  return (t, drift) => {
+    const n = photos.length, k = Math.floor(t / segment) % n, local = t - Math.floor(t / segment) * segment;
+    const p = ease(clamp((local - (segment - trans)) / trans));
+    if (a.dataset.k !== String(k)) { a.src = M + photos[k]; b.src = M + photos[(k + 1) % n]; a.dataset.k = String(k); }
+    a.style.transform = `scale(${1.06 + drift}) translateY(${-p * 4}%)`;
+    b.style.transform = `scale(${1.12 - p * 0.06 + drift})`;
+    b.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`;
+  };
+}
+
+const films = {
+  /* AW26 campaign: editorial triptych (desktop) / single frame (mobile) of the model shots. */
+  "tyn-aw26": { T: 10, build() {
+    stage.style.background = TYN.cream;
+    const sets = portrait
+      ? [["graphic-own-pace-model.jpg", "graphic-quiet-energy-model.jpg", "graphic-teren-model.jpg", "graphic-tepe-tendik-model.jpg"]]
+      : [["graphic-own-pace-model.jpg", "graphic-teren-model.jpg"], ["graphic-quiet-energy-model.jpg", "graphic-tepe-tendik-model.jpg"], ["graphic-tynyshtyq-model.jpg", "graphic-social-club-model.jpg"]];
+    const gap = portrait ? 0 : Math.round(W * 0.006);
+    const pw = (W - gap * (sets.length - 1)) / sets.length;
+    const panels = sets.map((ph, i) => {
+      const box = el("div", { position: "absolute", top: "0", height: H + "px", left: i * (pw + gap) + "px", width: pw + "px", overflow: "hidden", background: "#e7dcc7" });
+      return { run: wipeSeq(box, ph.map((p) => "tyn/" + p), portrait ? 2.5 : 5, 1.1), off: i * 0.45 };
+    });
+    // warm grade + gold hairlines
+    el("div", { inset: "0", position: "absolute", background: "linear-gradient(180deg, rgba(27,37,36,.18), transparent 30%, transparent 60%, rgba(27,37,36,.35))" });
+    el("div", { inset: "0", position: "absolute", background: "#e9c98f", mixBlendMode: "soft-light", opacity: ".22" });
+    if (!portrait) for (let i = 1; i < sets.length; i++) el("div", { position: "absolute", top: "0", bottom: "0", width: "1px", left: i * (pw + gap) - gap / 2 + "px", background: TYN.goldSoft, opacity: ".7" });
+    grainEl = makeGrain(0.07);
+    return (t) => panels.forEach((p, i) => p.run((t + this.T - p.off) % this.T, 0.025 * Math.sin(TAU * t / this.T + i)));
+  } },
+
+  /* Streets: city uniform — columns of garment details drifting in opposite directions. */
+  "tyn-streets": { T: 16, build() {
+    stage.style.background = TYN.ink;
+    const all = ["basic-detail-1", "construction-rugby-detail", "graphic-own-pace-detail", "basic-detail-3", "construction-qalyp-zip-detail", "graphic-social-club-detail",
+      "basic-detail-5", "construction-polo-detail", "graphic-quiet-energy-detail", "construction-two-tone-detail", "graphic-teren-detail", "basic-detail-2"].map((n) => `tyn/${n}.jpg`);
+    const cols = portrait ? 2 : 4, gap = Math.round(Math.min(W, H) * 0.012);
+    const cw = (W - gap * (cols + 1)) / cols, th = cw * 1.25, per = 3, period = per * (th + gap);
+    const columns = [];
+    for (let c = 0; c < cols; c++) {
+      const col = el("div", { position: "absolute", top: "0", left: gap + c * (cw + gap) + "px", width: cw + "px", height: period * 2 + "px" });
+      for (let r = 0; r < per * 2; r++) img(all[(c * per + (r % per)) % all.length], { left: "0", top: r * (th + gap) + "px", width: cw + "px", height: th + "px" }, col);
+      columns.push(col);
+    }
+    el("div", { inset: "0", position: "absolute", background: `radial-gradient(ellipse at center, transparent 40%, rgba(14,20,19,.55))` });
+    el("div", { inset: "0", position: "absolute", background: TYN.turq, mixBlendMode: "color", opacity: ".08" });
+    grainEl = makeGrain(0.06);
+    return (t) => columns.forEach((col, c) => {
+      const p = t / this.T;
+      const y = c % 2 === 0 ? -p * period : -period + p * period;
+      col.style.transform = `translateY(${y - (c % 2 ? 0 : period * 0.33)}px)`;
+    });
+  } },
+
+  /* Oyu-örnek: cultural identity — rotating shanyraq, drifting ram's-horn pattern, graphic back prints. */
+  "tyn-oyu": { T: 12, build() {
+    stage.style.background = `radial-gradient(circle at 50% 50%, ${TYN.turq} 0%, ${TYN.turqDeep} 55%, #062f33 100%)`;
+    const S = Math.min(W, H);
+    // pattern of qoshqar müiz (ram's horn) motifs
+    const tile = Math.round(S * 0.16);
+    const horn = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><g fill='none' stroke='%23e2c58a' stroke-width='4' stroke-linecap='round'><path d='M60 92V60'/><path d='M60 62C60 42 78 33 93 37c14 4 18 21 8 28-8 6-19 0-15-9 2-5 8-5 10-2'/><path d='M60 62C60 42 42 33 27 37 13 41 9 58 19 65c8 6 19 0 15-9-2-5-8-5-10-2'/></g></svg>`;
+    const pattern = el("div", { position: "absolute", left: -tile + "px", top: -tile + "px", width: W + tile * 2 + "px", height: H + tile * 2 + "px", backgroundImage: `url("data:image/svg+xml,${horn}")`, backgroundSize: `${tile}px ${tile}px`, opacity: ".09" });
+    // shanyraq (4-fold symmetric → a 90° turn per loop is seamless)
+    const d = S * (portrait ? 0.98 : 0.92);
+    const rays = Array.from({ length: 32 }, (_, i) => `<line x1='100' y1='30' x2='100' y2='3' stroke-width='2' transform='rotate(${i * 11.25} 100 100)'/>`).join("");
+    const shan = el("div", { position: "absolute", width: d + "px", height: d + "px", left: (W - d) / 2 + "px", top: (H - d) / 2 + "px", opacity: ".55" });
+    shan.innerHTML = `<svg viewBox='0 0 200 200' width='100%' height='100%' fill='none' stroke='${TYN.goldSoft}' stroke-linecap='round'>${rays}<circle cx='100' cy='100' r='66' stroke-width='3'/><circle cx='100' cy='100' r='72' stroke-width='.8'/></svg>`;
+    // porthole with the graphic back prints
+    const pd = S * 0.58;
+    const port = el("div", { position: "absolute", width: pd + "px", height: pd + "px", left: (W - pd) / 2 + "px", top: (H - pd) / 2 + "px", borderRadius: "50%", overflow: "hidden", boxShadow: `0 0 0 ${Math.round(S * 0.008)}px ${TYN.goldSoft}, 0 30px 80px rgba(0,0,0,.35)`, background: TYN.cream });
+    const prints = ["graphic-back-3.jpg", "graphic-back-1.jpg", "graphic-back-6.jpg"].map((p) => img("tyn/" + p, { inset: "0", width: "100%", height: "100%", objectPosition: "50% 45%" }, port));
+    // crossing bars of the shanyraq crown over the porthole
+    const bars = el("div", { position: "absolute", width: pd + "px", height: pd + "px", left: (W - pd) / 2 + "px", top: (H - pd) / 2 + "px", opacity: ".35" });
+    bars.innerHTML = `<svg viewBox='0 0 100 100' width='100%' height='100%' fill='none' stroke='${TYN.goldSoft}' stroke-width='.7'><path d='M36 0v100M40 0v100M60 0v100M64 0v100M0 36h100M0 40h100M0 60h100M0 64h100'/></svg>`;
+    el("div", { inset: "0", position: "absolute", background: "radial-gradient(circle at center, transparent 45%, rgba(3,25,28,.6))" });
+    grainEl = makeGrain(0.06);
+    return (t) => {
+      const p = t / this.T;
+      shan.style.transform = `rotate(${p * 90}deg)`;
+      bars.style.transform = `rotate(${-p * 90}deg)`;
+      pattern.style.transform = `translate(${p * tile}px, ${p * tile}px)`;
+      // each print holds, then the next one fades in over it at the end of its segment
+      const n = prints.length, seg = this.T / n, k = Math.floor(t / seg) % n, local = t - Math.floor(t / seg) * seg;
+      const fade = ease(clamp((local - (seg - 1.2)) / 1.2));
+      prints.forEach((im, i) => {
+        const isCur = i === k, isNext = i === (k + 1) % n;
+        im.style.zIndex = isNext ? "2" : isCur ? "1" : "0";
+        im.style.opacity = isCur ? "1" : isNext ? String(fade) : "0";
+        im.style.transform = `scale(${1.1 + 0.05 * Math.sin(TAU * t / this.T + i * 2)})`;
+      });
+    };
+  } },
+
+  /* ------------------------------------------------------------------ PROATHLETIC */
+  /* Fight camp: punch rhythm — impacts bump the frame, flash, shake; speed lines stream past. */
+  "pa-fight": { T: 8, build() {
+    stage.style.background = "#0b0b0c";
+    const camWrap = el("div", { position: "absolute", inset: "0" });
+    const art = img("pa/campaign-hero.svg", { inset: "0", width: "100%", height: "100%", objectPosition: portrait ? "24% 50%" : "50% 50%" }, camWrap);
+    const lines = speedLines(camWrap, 42, "#ffffff", this.T);
+    const slash = el("div", { position: "absolute", top: "-20%", height: "140%", width: Math.max(W, H) * 0.16 + "px", background: "#c6ff00", transform: "skewX(-24deg)", mixBlendMode: "screen", opacity: ".9" }, camWrap);
+    const flash = el("div", { position: "absolute", inset: "0", background: "#fff", opacity: "0" });
+    el("div", { inset: "0", position: "absolute", background: "radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.55))" });
+    grainEl = makeGrain(0.05);
+    const hits = [0.7, 0.95, 1.5, 4.7, 4.95, 5.5]; // jab, jab, cross ×2
+    return (t, f) => {
+      let k = 0, sx = 0;
+      for (const h of hits) { const dt = mod(t - h, this.T); if (dt < 0.35) { const e = Math.exp(-dt * 14); k += e; sx += Math.sin(dt * 90) * e; } }
+      const base = 1.04 + 0.02 * Math.sin(TAU * t / this.T);
+      camWrap.style.transform = `translate(${sx * 7}px, ${sx * -3}px) scale(${base + k * 0.025})`;
+      flash.style.opacity = String(Math.min(0.22, k * 0.2));
+      art.style.filter = `contrast(${1 + k * 0.15}) brightness(${1 + k * 0.1})`;
+      lines(t);
+      // lime slash crosses the frame twice per loop
+      const sp = mod(t, this.T / 2) / (this.T / 2), sweep = ease(clamp((sp - 0.62) / 0.16));
+      slash.style.left = (-0.4 + sweep * 1.8) * W + "px";
+      slash.style.opacity = sweep > 0 && sweep < 1 ? ".85" : "0";
+    };
+  } },
+
+  /* Velocity: run — track lanes rushing under, streaks, pulse rings around the kit. */
+  "pa-velocity": { T: 8, build() {
+    stage.style.background = "#121214";
+    const art = img("pa/campaign-velocity.svg", { inset: "0", width: "100%", height: "100%", objectPosition: portrait ? "78% 50%" : "50% 50%" });
+    const track = el("div", { position: "absolute", left: "-50%", width: "200%", bottom: "-6%", height: "42%", transformOrigin: "50% 100%", transform: "perspective(600px) rotateX(68deg)", opacity: ".55",
+      backgroundImage: "repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 3px), rgba(198,255,0,.75) calc(12.5% - 3px) 12.5%), repeating-linear-gradient(0deg, rgba(255,255,255,.18) 0 4px, transparent 4px 90px)" });
+    const lines = speedLines(stage, 36, "#c6ff00", this.T);
+    const cx = portrait ? W * 0.62 : W * 0.75, cy = H * 0.42, R = Math.min(W, H) * 0.36;
+    const rings = [0, 1, 2].map(() => el("div", { position: "absolute", width: R * 2 + "px", height: R * 2 + "px", left: cx - R + "px", top: cy - R + "px", borderRadius: "50%", border: "2px solid #c6ff00" }));
+    el("div", { inset: "0", position: "absolute", background: "linear-gradient(90deg, rgba(0,0,0,.35), transparent 50%)" });
+    grainEl = makeGrain(0.045);
+    return (t) => {
+      track.style.backgroundPosition = `0 0, 0 ${(t / this.T) * 90 * 16}px`;
+      lines(t);
+      rings.forEach((r, i) => { const p = mod(t / (this.T / 3) + i / 3, 1); r.style.transform = `scale(${0.55 + p * 0.9})`; r.style.opacity = String((1 - p) * 0.6); });
+      art.style.transform = `translateX(${Math.sin(TAU * t / this.T) * 10}px) scale(1.05)`;
+    };
+  } },
+
+  /* Discipline: training — the kit as a rep grid, one tile lit per beat, hard flash on every 4th. */
+  "pa-discipline": { T: 8, build() {
+    stage.style.background = "#0b0b0c";
+    const items = ["apex-training-tee-black-front", "vent-muscle-tank-black-front", "iron-lift-short-black-front", "sculpt-legging-black-front",
+      "impact-sports-bra-black-front", "tech-track-pant-black-front", "aero-long-sleeve-black-front", "core-sports-bra-black-front"].map((n) => `pa/${n}.svg`);
+    const cols = portrait ? 2 : 4, rows = portrait ? 4 : 2, gap = Math.round(Math.min(W, H) * 0.008);
+    const grid = el("div", { position: "absolute", inset: "0" });
+    const cw = (W - gap * (cols + 1)) / cols, ch = (H - gap * (rows + 1)) / rows;
+    const tiles = items.slice(0, cols * rows).map((src, i) => {
+      const box = el("div", { position: "absolute", left: gap + (i % cols) * (cw + gap) + "px", top: gap + Math.floor(i / cols) * (ch + gap) + "px", width: cw + "px", height: ch + "px", overflow: "hidden", background: "#e7e7e5" }, grid);
+      const im = img(src, { inset: "0", width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 40%" }, box);
+      const bar = el("div", { position: "absolute", left: "0", right: "0", bottom: "0", height: "6px", background: "#c6ff00", transformOrigin: "left" }, box);
+      const shade = el("div", { position: "absolute", inset: "0", background: "#0b0b0c" }, box);
+      return { box, im, bar, shade };
+    });
+    const flash = el("div", { position: "absolute", inset: "0", background: "#c6ff00", mixBlendMode: "multiply", opacity: "0" });
+    el("div", { inset: "0", position: "absolute", background: "radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.5))" });
+    grainEl = makeGrain(0.05);
+    const beat = 0.5, order = portrait ? [0, 3, 4, 7, 1, 2, 5, 6] : [0, 5, 2, 7, 4, 1, 6, 3];
+    return (t) => {
+      const b = Math.floor(t / beat), local = (t - b * beat) / beat, on = order[b % tiles.length];
+      tiles.forEach((tl, i) => {
+        const lit = i === on;
+        const recent = mod(b - order.indexOf(i), tiles.length); // beats since this tile was lit
+        tl.shade.style.opacity = String(lit ? 0 : Math.min(0.62, 0.25 + recent * 0.06));
+        tl.im.style.transform = `scale(${lit ? 1.08 - 0.05 * ease(local) : 1.03})`;
+        tl.bar.style.transform = `scaleX(${lit ? ease(clamp(local * 1.6)) : 0})`;
+      });
+      const accent = b % 4 === 0 ? Math.exp(-local * 6) : 0;
+      flash.style.opacity = String(accent * 0.35);
+      grid.style.transform = `scale(${1.015 + 0.012 * Math.sin(TAU * t / this.T) + accent * 0.01})`;
+    };
+  } },
+};
+
+/** Horizontal speed lines; each travels a whole number of screen widths per loop, so the loop is seamless. */
+function speedLines(parent, n, color, T) {
+  const ls = Array.from({ length: n }, () => {
+    const len = 80 + rnd() * Math.max(W, H) * 0.35, k = 1 + Math.floor(rnd() * 3), y = rnd() * H, x0 = rnd() * (W + len), th = 1 + Math.round(rnd() * 2), o = 0.08 + rnd() * 0.32;
+    const e = el("div", { position: "absolute", top: y + "px", height: th + "px", width: len + "px", background: `linear-gradient(90deg, transparent, ${color})`, opacity: String(o) }, parent);
+    return { e, len, k, x0 };
+  });
+  return (t) => ls.forEach((l) => { const span = W + l.len; l.e.style.transform = `translateX(${mod(l.x0 - (t / T) * l.k * span, span) - l.len}px)`; });
+}
+
+const film = films[FILM];
+let frameFn = null;
+window.__ready = (async () => {
+  frameFn = film.build();
+  await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
+  await document.fonts.ready;
+})();
+window.__T = film.T;
+window.__frame = async (t, f) => {
+  frameFn(t, f);
+  grain(f);
+  // let freshly swapped image sources decode before the screenshot
+  await Promise.all([...document.images].map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; }))));
+};
+if (P.get("play")) { const t0 = performance.now(); window.__ready.then(() => { const loop = () => { const t = ((performance.now() - t0) / 1000) % film.T; window.__frame(t, Math.floor(t * 25)); requestAnimationFrame(loop); }; loop(); }); }
+</script>
+</body>
+</html>

@@ -74,6 +74,22 @@ export const collectionsTr = {
 
 // keyed by brand:placement:position
 export const bannersTr = {
+  "tyn:video:0": {
+    ru: { title: "УЛИЦЫ АЛМАТЫ", subtitle: "Повседневная униформа для города — плотный хлопок, свободные силуэты, цвета степи.", cta_label: "Смотреть KÜNDELIKTI" },
+    kk: { title: "АЛМАТЫ КӨШЕЛЕРІ", subtitle: "Қалаға арналған күнделікті киім — тығыз мақта, еркін пішім, дала түстері.", cta_label: "KÜNDELIKTI қарау" },
+  },
+  "tyn:video:1": {
+    ru: { title: "НОСИТЬ СО СМЫСЛОМ", subtitle: "Қошқар мүйіз, шаңырақ, тұмар — казахский орнамент как живой язык дизайна.", cta_label: "Наша история" },
+    kk: { title: "МАҒЫНАСЫ БАР КИІМ", subtitle: "Қошқар мүйіз, шаңырақ, тұмар — қазақ ою-өрнегі дизайнның тірі тілі ретінде.", cta_label: "Біздің тарих" },
+  },
+  "proathletic:video:0": {
+    ru: { title: "ДИСЦИПЛИНА — КАЖДЫЙ ДЕНЬ", subtitle: "IRON — экипировка для силовых, для повторений, которых никто не видит.", cta_label: "Смотреть Iron" },
+    kk: { title: "ТӘРТІП — КҮН САЙЫН", subtitle: "IRON — ешкім көрмейтін қайталауларға арналған күш жабдығы.", cta_label: "Iron қарау" },
+  },
+  "proathletic:video:1": {
+    ru: { title: "ДВИГАЙСЯ С ЦЕЛЬЮ", subtitle: "VELOCITY — сверхлёгкая беговая экипировка, созданная для скорости.", cta_label: "Смотреть Velocity" },
+    kk: { title: "МАҚСАТПЕН ҚОЗҒАЛ", subtitle: "VELOCITY — жылдамдыққа арналған өте жеңіл жүгіру жабдығы.", cta_label: "Velocity қарау" },
+  },
   "tyn:hero:0": {
     ru: { subtitle: "Мой путь — коллекция TYN AW26. Казахские слова, плотный хлопок, цвета степи.", cta_label: "Смотреть новинки", secondary_label: "Коллекция BELGI" },
     kk: { subtitle: "Өз жолым — TYN AW26 коллекциясы. Қазақ сөздері, тығыз мақта, дала түстері.", cta_label: "Жаңалықтарды қарау", secondary_label: "BELGI коллекциясы" },
@@ -248,3 +264,9 @@ export function productTr(slug) {
   if (kk) tr.kk = { short_description: kk };
   return tr;
 }
+
+/** Placeholder partners share one description. */
+export const partnerTr = {
+  ru: { description: "Заглушка — добавьте партнёра в /admin → Партнёры." },
+  kk: { description: "Үлгі — серіктесті /admin → Серіктестер бөлімінде қосыңыз." },
+};

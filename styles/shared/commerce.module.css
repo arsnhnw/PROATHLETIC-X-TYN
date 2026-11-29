@@ -76,6 +76,20 @@
 .tracking { margin-bottom: 16px; }
 .tracking a { text-decoration: underline; }
 
+/* WhatsApp checkout */
+.waNote { grid-column: span 2; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 16px; border: 1px solid var(--pl-line); background: var(--pl-paper); }
+.waNote b { display: block; font-size: 14px; color: var(--pl-ink); margin-bottom: 2px; }
+.waNote span span { display: block; font-size: 13px; color: var(--pl-ink-2); }
+.waIcon { width: 28px; height: 28px; color: #128c4a; }
+.waBtn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #128c4a; text-decoration: none; }
+.waBtn:disabled { background: #b9b8b2; }
+.waBtnIcon { width: 20px; height: 20px; flex: none; }
+.waPanel { display: grid; gap: 12px; max-width: 520px; margin-bottom: 28px; }
+.waPanel .waBtn { margin-top: 0; }
+.waPreview { border: 1px solid var(--pl-line); background: var(--pl-paper); padding: 0 14px; font-size: 13px; }
+.waPreview summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
+.waPreview pre { white-space: pre-wrap; word-break: break-word; font: 13px/1.5 ui-monospace, Menlo, monospace; padding-bottom: 14px; color: var(--pl-ink-2); }
+
 /* search */
 .searchBar input { width: 100%; height: 60px; border: 0; border-bottom: 2px solid var(--pl-ink); background: transparent; font-size: 24px; font-weight: 700; outline: none; }
 .segments { display: flex; gap: 6px; margin: 18px 0 24px; flex-wrap: wrap; }
@@ -115,5 +129,5 @@
   .qty, .lineTotal { grid-column: 2; }
   .lineTotal { text-align: left; }
   .form fieldset { grid-template-columns: 1fr; }
-  .full, .choice, .form legend, .form .small { grid-column: auto; }
+  .full, .choice, .waNote, .form legend, .form .small { grid-column: auto; }
 }

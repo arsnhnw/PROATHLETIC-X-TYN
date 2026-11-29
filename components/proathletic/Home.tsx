@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BrandVideo, useReveal, useTopPanel } from "@/components/shared/BrandVideo";
 import { Img } from "@/components/shared/Img";
+import { PartnersStrip } from "@/components/shared/PartnersStrip";
 import { cx } from "@/components/shared/types";
 import { getBrandContent, getCatalog } from "@/lib/data/catalog";
 import { useLive } from "@/lib/hooks";
 import { loc, useI18n } from "@/lib/i18n";
-import type { Banner, BrandContent, Catalog, Product } from "@/lib/types";
+import type { Banner, BrandContent, Catalog, Partner, Product } from "@/lib/types";
 import { PaProductCard } from "./ProductCard";
 import s from "@/styles/proathletic/home.module.css";
+import v from "@/styles/proathletic/video.module.css";
+import pt from "@/styles/proathletic/partners.module.css";
 
 export function PaHome({ catalog: c0, content: k0 }: { catalog: Catalog; content: BrandContent }) {
   const { data: catalog } = useLive(c0, () => getCatalog("proathletic"));
@@ -24,11 +28,13 @@ export function PaHome({ catalog: c0, content: k0 }: { catalog: Catalog; content
       {sec.hero && by("hero").length > 0 && <Hero banners={by("hero")} />}
       {sec.collections && catalog.collections.length > 0 && <Sports catalog={catalog} />}
       {sec.new_arrivals && newIn.length > 0 && <Rail title="pa.home.dropped" label="pa.nav.newArrivals" href="/proathletic/new-arrivals/" products={newIn} catalog={catalog} />}
+      {sec.video !== false && by("video").length > 0 && <Films banners={by("video")} />}
       {sec.campaign && by("campaign")[0] && <Limited banner={by("campaign")[0]} catalog={catalog} />}
       {sec.bestsellers && best.length > 0 && <Best products={best} catalog={catalog} />}
       {sec.marquee && <CategoryIndex catalog={catalog} />}
       {sec.promo && by("promo").length > 0 && <Promo banners={by("promo").slice(0, 2)} />}
       <Tech />
+      {sec.partners !== false && content.partners.length > 0 && <Partners partners={content.partners} />}
       {sec.story && <Statement />}
     </>
   );
@@ -47,7 +53,11 @@ function Hero({ banners }: { banners: Banner[] }) {
     <section className={s.hero} aria-roledescription="carousel" aria-label={t("pa.home.campaigns")} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
       {banners.map((b, k) => (
         <div key={b.id} className={cx(s.slide, k === i && s.slideOn)} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${banners.length}`}>
-          <Img src={b.image_url} alt="" className={s.heroImg} priority={k === 0} />
+          {b.video_url ? (
+            <BrandVideo src={b.video_url} mobileSrc={b.mobile_video_url} poster={b.image_url} styles={v} className={cx(v.fill, v.heroFill)} priority={k === 0} active={k === i} controls={k === i} />
+          ) : (
+            <Img src={b.image_url} alt="" className={s.heroImg} priority={k === 0} />
+          )}
           <div className={cx("pa-container", s.heroContent)}>
             <p className="pa-label">0{k + 1} / {t("pa.home.campaign")}</p>
             <h1 className={cx("pa-display", s.heroTitle)}>{loc(b, "title", lang)}</h1>
@@ -69,6 +79,51 @@ function Hero({ banners }: { banners: Banner[] }) {
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+/** Full-bleed training films; sticky panels so each one slides over the last. */
+function Films({ banners }: { banners: Banner[] }) {
+  const { t } = useI18n();
+  const { ref, top } = useTopPanel(banners.length);
+  return (
+    <section className={v.films} aria-label={t("video.films")} ref={ref}>
+      {banners.map((b, i) => <Film key={b.id} banner={b} index={i} total={banners.length} onTop={i === top} />)}
+    </section>
+  );
+}
+
+function Film({ banner: b, index, total, onTop }: { banner: Banner; index: number; total: number; onTop: boolean }) {
+  const { t, lang } = useI18n();
+  const { ref, shown } = useReveal<HTMLDivElement>();
+  return (
+    <div className={v.panel} ref={ref}>
+      {b.video_url ? (
+        <BrandVideo src={b.video_url} mobileSrc={b.mobile_video_url} poster={b.image_url} alt={loc(b, "title", lang)} styles={v} className={v.fill} active={onTop} />
+      ) : (
+        <Img src={b.image_url} alt="" className={v.fillImg} />
+      )}
+      <div className={cx("pa-container", v.copy, shown && v.copyOn)}>
+        <p className="pa-label">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} — {t("pa.video.eyebrow")}</p>
+        <h2 className={cx("pa-display", v.title)}>{loc(b, "title", lang)}</h2>
+        {b.subtitle && <p className={v.lead}>{loc(b, "subtitle", lang)}</p>}
+        <div className={v.ctas}>
+          {b.cta_label && b.cta_href && <Link href={b.cta_href} className="pa-btn">{loc(b, "cta_label", lang)} →</Link>}
+          {b.secondary_label && b.secondary_href && <Link href={b.secondary_href} className="pa-btn pa-btn--outline">{loc(b, "secondary_label", lang)}</Link>}
+        </div>
+      </div>
+      <span className={v.stripe} aria-hidden />
+    </div>
+  );
+}
+
+function Partners({ partners }: { partners: Partner[] }) {
+  const { t } = useI18n();
+  return (
+    <section className={cx("pa-container", s.section)} aria-label={t("partners.title")}>
+      <Head label="partners.eyebrow" title="partners.title" />
+      <PartnersStrip partners={partners} styles={pt} />
     </section>
   );
 }

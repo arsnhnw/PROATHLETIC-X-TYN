@@ -1,0 +1,29 @@
+/* TYN partners — quiet paper tiles, logos in ink, colour on hover. */
+.list { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--tyn-line); border: 1px solid var(--tyn-line); }
+.list[data-count="1"], .list[data-count="2"], .list[data-count="3"] { grid-template-columns: repeat(auto-fit, minmax(220px, 280px)); justify-content: center; background: transparent; border: 0; gap: 14px; }
+.item { background: var(--tyn-paper); }
+.list[data-count="1"] .item, .list[data-count="2"] .item, .list[data-count="3"] .item { border: 1px solid var(--tyn-line); }
+.item > a, .item > div { position: relative; display: grid; justify-items: center; align-content: start; gap: 10px; height: 100%; padding: 30px 22px 24px; text-align: center; transition: background 0.4s var(--tyn-ease); }
+.item > a:hover { background: var(--tyn-cream); }
+.logoBox { display: grid; place-items: center; width: 100%; height: 72px; }
+.logo { max-width: min(170px, 100%); max-height: 64px; width: auto; height: auto; object-fit: contain; filter: grayscale(1) contrast(1.05); opacity: 0.78; transition: filter 0.5s var(--tyn-ease), opacity 0.5s var(--tyn-ease), transform 0.5s var(--tyn-ease); }
+.item > a:hover .logo, .item > a:focus-visible .logo { filter: none; opacity: 1; transform: translateY(-2px); }
+.name { font-family: var(--tyn-font-display); font-stretch: 125%; font-weight: 850; font-size: 18px; text-transform: uppercase; color: var(--tyn-ink); }
+.desc { font-size: 12px; line-height: 1.45; color: var(--tyn-muted); max-width: 30ch; }
+.tag { position: absolute; top: 10px; right: 10px; font-size: 9px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--tyn-red); border: 1px dashed currentColor; padding: 3px 6px; }
+
+/* carousel (7+ partners) */
+.marquee { overflow: hidden; border-block: 1px solid var(--tyn-line); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.track { display: flex; width: max-content; gap: 0; background: transparent; border: 0; animation: tynPartners 60s linear infinite; }
+.track .item { width: 220px; flex: none; background: transparent; border-right: 1px solid var(--tyn-line); }
+.marquee:hover .track, .marquee:focus-within .track { animation-play-state: paused; }
+@keyframes tynPartners { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; mask-image: none; }
+  .track { animation: none; }
+}
+@media (max-width: 600px) {
+  .list { grid-template-columns: 1fr 1fr; }
+  .list[data-count="1"], .list[data-count="2"], .list[data-count="3"] { grid-template-columns: 1fr 1fr; }
+  .logoBox { height: 60px; }
+}

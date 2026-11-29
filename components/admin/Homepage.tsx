@@ -7,7 +7,7 @@ import { deleteBanner, getSettings, listBanners, listProducts, reorder, saveBann
 import { useAsync } from "@/lib/admin/useAsync";
 import { loc, useI18n } from "@/lib/i18n";
 import type { Banner, Brand, HomeSections } from "@/lib/types";
-import { BrandBadge, Empty, ErrorBox, Field, ImageInput, Loading, PageHeader, Toggle, TranslationFields, useBrandFilter, useConfirm, useToast } from "./ui";
+import { BrandBadge, Empty, ErrorBox, Field, ImageInput, Loading, PageHeader, Toggle, TranslationFields, useBrandFilter, useConfirm, useToast, VideoInput } from "./ui";
 import s from "@/styles/admin/admin.module.css";
 
 /** label / hint are i18n keys. */
@@ -16,8 +16,11 @@ const PLACEMENTS: { value: Banner["placement"]; label: string; hint: string }[] 
   { value: "campaign", label: "a.hp.campaign", hint: "a.hp.campaignHint" },
   { value: "promo", label: "a.hp.promo", hint: "a.hp.promoHint" },
   { value: "story", label: "a.hp.story", hint: "a.hp.storyHint" },
+  { value: "video", label: "a.hp.video", hint: "a.hp.videoHint" },
 ];
-const SECTION_KEYS: (keyof HomeSections)[] = ["hero", "marquee", "collections", "new_arrivals", "campaign", "bestsellers", "story", "promo", "newsletter"];
+/** Placements that can play a video (with the image as poster / fallback). */
+const VIDEO_PLACEMENTS: Banner["placement"][] = ["hero", "video"];
+const SECTION_KEYS: (keyof HomeSections)[] = ["hero", "marquee", "collections", "new_arrivals", "video", "campaign", "bestsellers", "story", "promo", "partners", "newsletter"];
 
 export function HomepageAdmin() {
   const { brand: filter } = useBrandFilter();
@@ -108,7 +111,7 @@ export function HomepageAdmin() {
                 {list.map((x) => (
                   <li key={x.id} className={!x.is_active ? s.rowMuted : ""}>
                     <Img src={x.image_url} alt="" className={s.bannerThumb} />
-                    <div><b>{loc(x, "title", lang)}</b><p className={s.muted}>{loc(x, "subtitle", lang)}</p><small className={s.muted}>{loc(x, "cta_label", lang)} → {x.cta_href}</small></div>
+                    <div><b>{x.video_url && <span className={s.badge} title={t("a.vid.has")}>▶ {t("a.vid.badge")}</span>} {loc(x, "title", lang)}</b><p className={s.muted}>{loc(x, "subtitle", lang)}</p><small className={s.muted}>{loc(x, "cta_label", lang)} → {x.cta_href}</small></div>
                     <div className={s.row}>
                       <button type="button" className={s.iconBtn} onClick={() => move(x, -1)} aria-label={t("a.up")}>↑</button>
                       <button type="button" className={s.iconBtn} onClick={() => move(x, 1)} aria-label={t("a.down")}>↓</button>
@@ -157,15 +160,20 @@ export function HomepageAdmin() {
 function BannerDrawer({ value, onClose, onSaved }: { value: Partial<Banner>; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
   const { t } = useI18n();
-  const [x, setX] = useState<Partial<Banner> & { image_path?: string | null; starts_at?: string | null; ends_at?: string | null }>(value);
+  const [x, setX] = useState<Partial<Banner> & { image_path?: string | null; video_path?: string | null; mobile_video_path?: string | null; starts_at?: string | null; ends_at?: string | null }>(value);
+  const canVideo = VIDEO_PLACEMENTS.includes(x.placement as Banner["placement"]);
   const [saving, setSaving] = useState(false);
   async function save() {
     if (!x.title?.trim()) return toast("err", t("a.hp.needTitle"));
     for (const h of [x.cta_href, x.secondary_href]) if (h && !/^(\/|https:\/\/)/.test(h)) return toast("err", t("a.hp.badLink"));
-    if (!x.image_url) return toast("err", t("a.hp.needImage"));
+    for (const h of [x.video_url, x.mobile_video_url]) if (h && !/^(\/|https:\/\/)/.test(h)) return toast("err", t("a.vid.badLink"));
+    if (!x.image_url) return toast("err", t(canVideo ? "a.vid.needPoster" : "a.hp.needImage"));
+    if (x.placement === "video" && !x.video_url) return toast("err", t("a.vid.need"));
     setSaving(true);
     try {
-      await saveBanner({ ...(x as Banner), brand: x.brand as Brand, placement: x.placement as Banner["placement"], title: x.title.trim(), starts_at: x.starts_at || null, ends_at: x.ends_at || null } as Banner & { brand: Brand });
+      // Video fields only apply to hero / video placements.
+      const video: Partial<Banner> & { video_path?: null; mobile_video_path?: null } = canVideo ? {} : { video_url: null, video_path: null, mobile_video_url: null, mobile_video_path: null };
+      await saveBanner({ ...(x as Banner), ...video, brand: x.brand as Brand, placement: x.placement as Banner["placement"], title: x.title.trim(), starts_at: x.starts_at || null, ends_at: x.ends_at || null } as unknown as Banner & { brand: Brand });
       toast("ok", t("a.hp.saved"));
       onSaved();
     } catch (e) {
@@ -199,7 +207,13 @@ function BannerDrawer({ value, onClose, onSaved }: { value: Partial<Banner>; onC
             <Field label={t("a.hp.until")}><input className={s.input} type="datetime-local" value={x.ends_at?.slice(0, 16) ?? ""} onChange={(e) => setX({ ...x, ends_at: e.target.value ? new Date(e.target.value).toISOString() : null })} /></Field>
           </div>
           <TranslationFields value={x.translations} onChange={(v) => setX({ ...x, translations: v })} fields={[{ key: "title", label: t("a.hp.title") }, { key: "subtitle", label: t("a.hp.text"), multiline: true }, { key: "cta_label", label: t("a.hp.btn") }, { key: "secondary_label", label: t("a.hp.btn2") }]} />
-          <ImageInput url={x.image_url ?? null} folder={`banners/${x.brand}`} label={t("a.hp.image")} onChange={(v) => setX({ ...x, image_url: v.url, image_path: v.path })} />
+          {canVideo && (
+            <>
+              <VideoInput url={x.video_url ?? null} folder={`video/${x.brand}`} label={t("a.vid.desktop")} hint={t("a.vid.desktopHint")} onChange={(v) => setX({ ...x, video_url: v.url, video_path: v.path })} />
+              <VideoInput url={x.mobile_video_url ?? null} folder={`video/${x.brand}`} label={t("a.vid.mobile")} hint={t("a.vid.mobileHint")} onChange={(v) => setX({ ...x, mobile_video_url: v.url, mobile_video_path: v.path })} />
+            </>
+          )}
+          <ImageInput url={x.image_url ?? null} folder={`banners/${x.brand}`} label={canVideo ? t("a.vid.poster") : t("a.hp.image")} hint={canVideo ? t("a.vid.posterHint") : undefined} onChange={(v) => setX({ ...x, image_url: v.url, image_path: v.path })} />
           <Toggle checked={x.is_active ?? true} onChange={(v) => setX({ ...x, is_active: v })} label={t("a.ed.active")} />
         </div>
         <div className={s.drawerFoot}>

@@ -385,19 +385,38 @@ export const collections = [
   { brand: "proathletic", slug: "neon-protocol", name: "NEON PROTOCOL", subtitle: "Limited Drop", description: "A limited release in volt orange and neon lime. Once it's gone, it's gone.", image: "/media/pa/storm-windbreaker-lime-front.svg", position: 4 },
 ];
 
+const V = "/media/video/";
+
 export const banners = [
   // TYN
-  { brand: "tyn", placement: "hero", title: "ÖZ JOLYM", subtitle: "My own road — the AW26 TYN collection. Kazakh words, heavyweight cotton, steppe colours.", cta_label: "Shop new in", cta_href: "/tyn/new-arrivals", secondary_label: "Explore BELGI", secondary_href: "/tyn/collections/belgi", image: `${T}campaign-strip.jpg`, position: 0 },
+  { brand: "tyn", placement: "hero", title: "ÖZ JOLYM", subtitle: "My own road — the AW26 TYN collection. Kazakh words, heavyweight cotton, steppe colours.", cta_label: "Shop new in", cta_href: "/tyn/new-arrivals", secondary_label: "Explore BELGI", secondary_href: "/tyn/collections/belgi", image: `${V}tyn-aw26.jpg`, video: `${V}tyn-aw26.mp4`, mobile_video: `${V}tyn-aw26-mobile.mp4`, position: 0 },
   { brand: "tyn", placement: "campaign", title: "TYN GRAPHIC LANGUAGE", subtitle: "QOZĞAL · ASYQPA · ERKIN · BÄRIBIR — the words we live by, drawn by Almaty illustrators.", cta_label: "Shop the ASYQPA drop", cta_href: "/tyn/collections/asyqpa", image: `${T}graphics-sheet.jpg`, position: 0 },
   { brand: "tyn", placement: "promo", title: "Construction Line", subtitle: "Utility tees with pockets, zips and contrast seams.", cta_label: "Shop QURYLYM", cta_href: "/tyn/collections/qurylym", image: `${T}sheet-construction.jpg`, position: 0 },
   { brand: "tyn", placement: "promo", title: "Everyday Essentials", subtitle: "Seven fits of the perfect tee.", cta_label: "Shop KÜNDELIKTI", cta_href: "/tyn/collections/kundelikti", image: `${T}sheet-basic.jpg`, position: 1 },
   { brand: "tyn", placement: "story", title: "Born in Almaty", subtitle: "Тың — fresh, untouched ground, like the open steppe. We design clothes for people who carry the steppe inside them, wherever the city takes them.", cta_label: "Our story", cta_href: "/tyn/about", image: `${T}sheet-graphic.jpg`, position: 0 },
+  // Brand films (placement "video"). Seed films are motion edits built from TYN's own AW26 imagery
+  // (scripts/render-brand-films.mjs) — replace them with real campaign footage in /admin → Homepage.
+  { brand: "tyn", placement: "video", title: "STREETS OF ALMATY", subtitle: "An everyday uniform for the city — heavyweight cotton, relaxed fits, steppe colours.", cta_label: "Shop KÜNDELIKTI", cta_href: "/tyn/collections/kundelikti", secondary_label: null, secondary_href: null, image: `${V}tyn-streets.jpg`, video: `${V}tyn-streets.mp4`, mobile_video: `${V}tyn-streets-mobile.mp4`, position: 0 },
+  { brand: "tyn", placement: "video", title: "WORN WITH MEANING", subtitle: "Qoshqar müiz, shanyraq, tumar — Kazakh ornament as a living design language.", cta_label: "Our story", cta_href: "/tyn/about", secondary_label: null, secondary_href: null, image: `${V}tyn-oyu.jpg`, video: `${V}tyn-oyu.mp4`, mobile_video: `${V}tyn-oyu-mobile.mp4`, position: 1 },
   // PROATHLETIC
-  { brand: "proathletic", placement: "hero", title: "BUILT FOR THE FIGHT", subtitle: "FIGHT CAMP — heavyweight layers, fight shorts and pro gloves.", cta_label: "Shop Fight Camp", cta_href: "/proathletic/collections/fight-camp", secondary_label: "Shop new", secondary_href: "/proathletic/new-arrivals", image: "/media/pa/campaign-hero.svg", position: 0 },
+  { brand: "proathletic", placement: "hero", title: "BUILT FOR THE FIGHT", subtitle: "FIGHT CAMP — heavyweight layers, fight shorts and pro gloves.", cta_label: "Shop Fight Camp", cta_href: "/proathletic/collections/fight-camp", secondary_label: "Shop new", secondary_href: "/proathletic/new-arrivals", image: `${V}pa-fight.jpg`, video: `${V}pa-fight.mp4`, mobile_video: `${V}pa-fight-mobile.mp4`, position: 0 },
   { brand: "proathletic", placement: "hero", title: "SPEED IS A SKILL", subtitle: "VELOCITY — featherweight run kit, engineered to move.", cta_label: "Shop Velocity", cta_href: "/proathletic/collections/velocity", image: "/media/pa/campaign-velocity.svg", position: 1 },
   { brand: "proathletic", placement: "campaign", title: "NEON PROTOCOL", subtitle: "Limited drop. Volt orange × neon lime. Limited quantities — no restocks.", cta_label: "Shop the drop", cta_href: "/proathletic/collections/neon-protocol", image: "/media/pa/campaign-neon.svg", position: 0 },
   { brand: "proathletic", placement: "promo", title: "Train Heavy", subtitle: "IRON strength collection", cta_label: "Shop Iron", cta_href: "/proathletic/collections/iron", image: "/media/pa/campaign-iron.svg", position: 0 },
   { brand: "proathletic", placement: "promo", title: "Recover Right", subtitle: "Fleece & loopback for rest days", cta_label: "Shop Recovery", cta_href: "/proathletic/collections/recovery", image: "/media/pa/campaign-recovery.svg", position: 1 },
+  { brand: "proathletic", placement: "video", title: "DISCIPLINE IS DAILY", subtitle: "IRON — strength kit for the reps nobody sees.", cta_label: "Shop Iron", cta_href: "/proathletic/collections/iron", secondary_label: null, secondary_href: null, image: `${V}pa-discipline.jpg`, video: `${V}pa-discipline.mp4`, mobile_video: `${V}pa-discipline-mobile.mp4`, position: 0 },
+  { brand: "proathletic", placement: "video", title: "MOVE WITH INTENT", subtitle: "VELOCITY — featherweight run kit, engineered for speed.", cta_label: "Shop Velocity", cta_href: "/proathletic/collections/velocity", secondary_label: null, secondary_href: null, image: `${V}pa-velocity.jpg`, video: `${V}pa-velocity.mp4`, mobile_video: `${V}pa-velocity-mobile.mp4`, position: 1 },
+];
+
+// PLACEHOLDER partners only — no real partnerships are implied. They are flagged
+// is_placeholder (the storefront labels them) and are meant to be replaced or
+// deleted in /admin → Partners.
+export const partners = [
+  { name: "Placeholder Partner 01", logo: "/media/partners/placeholder-01.svg", website_url: null, description: "Placeholder — add your partner in /admin → Partners.", brands: ["tyn", "proathletic"], position: 0 },
+  { name: "Placeholder Partner 02", logo: "/media/partners/placeholder-02.svg", website_url: null, description: "Placeholder — add your partner in /admin → Partners.", brands: ["tyn"], position: 1 },
+  { name: "Placeholder Partner 03", logo: "/media/partners/placeholder-03.svg", website_url: null, description: "Placeholder — add your partner in /admin → Partners.", brands: ["proathletic"], position: 2 },
+  { name: "Placeholder Partner 04", logo: "/media/partners/placeholder-04.svg", website_url: null, description: "Placeholder — add your partner in /admin → Partners.", brands: ["tyn", "proathletic"], position: 3 },
+  { name: "Placeholder Partner 05", logo: "/media/partners/placeholder-05.svg", website_url: null, description: "Placeholder — add your partner in /admin → Partners.", brands: ["tyn", "proathletic"], position: 4 },
 ];
 
 export const settings = [
@@ -406,14 +425,14 @@ export const settings = [
     announcements: ["Free delivery across Kazakhstan on orders over 30 000 ₸", "New: ASYQPA slow-life drop", "Designed in Almaty · Made for the world"],
     contact_email: "hello@tyn.kz", phone: "+7 700 000 00 00", address: "Almaty, Kazakhstan", instagram: "https://www.instagram.com/pro.tyn.kz",
     currency: "KZT", shipping_flat: 2000, free_shipping_threshold: 30000, tax_rate: 0, tax_included: true,
-    sections: { hero: true, marquee: true, collections: true, new_arrivals: true, campaign: true, bestsellers: true, story: true, promo: true, newsletter: true },
+    sections: { hero: true, marquee: true, collections: true, new_arrivals: true, campaign: true, bestsellers: true, story: true, promo: true, newsletter: true, video: true, partners: true },
   },
   {
     brand: "proathletic", store_name: "PROATHLETIC", tagline: "Performance apparel for athletes who train with intent",
     announcements: ["Free delivery on orders over 30 000 ₸", "NEON PROTOCOL — limited drop now live", "30-day returns on unworn kit"],
     contact_email: "team@proathletic.kz", phone: "+7 700 000 00 01", address: "Almaty, Kazakhstan", instagram: "https://www.instagram.com/pro.tyn.kz",
     currency: "KZT", shipping_flat: 2000, free_shipping_threshold: 30000, tax_rate: 0, tax_included: true,
-    sections: { hero: true, marquee: true, collections: true, new_arrivals: true, campaign: true, bestsellers: true, story: true, promo: true, newsletter: true },
+    sections: { hero: true, marquee: true, collections: true, new_arrivals: true, campaign: true, bestsellers: true, story: true, promo: true, newsletter: true, video: true, partners: true },
   },
 ];
 

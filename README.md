@@ -7,6 +7,14 @@ One platform, two separate brands, one shared bag and checkout:
 
 The shopping structure follows the BOXRAW pattern: announcement bar, mega menu, editorial hero, product rails, quick add, cart drawer, gallery PDP with sticky buy box, and a rich footer. No BOXRAW assets, copy or branding are used.
 
+**New in this iteration:**
+
+- **Cinematic brand films:** full-bleed looping video in each hero, plus stacked film sections. Each film slides over the previous one as you scroll. They are built in each brand's own visual language.
+- **Partners:** a partners section on both homepages, managed in `/admin/partners`.
+- **WhatsApp checkout:** the order is saved, then WhatsApp opens with the full order pre-filled.
+
+All three are described below.
+
 📘 **Русские инструкции:** [подключение Supabase и публикация](docs/SUPABASE_SETUP_RU.md) · [руководство по админ-панели](docs/ADMIN_GUIDE_RU.md)
 
 **Languages:** Russian (default), Kazakh and English — interface, catalogue content and admin. See *Languages* below.
@@ -34,11 +42,12 @@ styles/
   admin/
 lib/                       types, data access, cart, checkout and payments layer, admin API
 supabase/
-  migrations/              schema, RLS, business functions, storage
+  migrations/              schema, RLS, business functions, storage, translations, video/partners/WhatsApp
   seed.sql                 demo catalogue (generated)
   functions/               Stripe create-checkout and verified webhook
   tests/                   SQL test suite (RLS, pricing, stock, admin)
-scripts/                   seed source, seed/SQL generator, product-art generator, concept-deck cropper
+scripts/                   seed source, seed/SQL generator, product-art generator, concept-deck cropper,
+                           brand-film renderer (render-brand-films.mjs + films/films.html)
 ```
 
 ### How security works
@@ -64,9 +73,45 @@ The site is static HTML, so it can be hosted on GitHub Pages. Everything dynamic
 - **Catalogue content.** Products, collections, categories, banners and store settings have a `translations` column, `{ "ru": {…}, "kk": {…} }`. It is edited in the admin's **Translations** block, and the demo catalogue ships with RU/KZ translations (`scripts/seed-translations.mjs`).
 - **Check.** `node scripts/check-i18n.mjs` (also run in CI) fails if any key used in the code is missing from the English or Russian dictionaries.
 
+## Brand films (video)
+
+- **Where.** A hero banner can carry a video. A new banner placement, **Brand films** (`video`), renders full-width cinematic sections. They sit after "New in" on both homepages. The panels are `position: sticky`, so each film slides over the previous one.
+- **Behaviour.** This lives in `components/shared/BrandVideo.tsx`. Each brand styles it through `styles/<brand>/video.module.css`.
+  - **Autoplay:** muted, `playsInline`, looping. A video plays only while on screen, and in a stack only the panel on top plays.
+  - **Loading:** files load lazily (only the hero loads up front).
+  - **Sound and pause:** visitors can turn sound on (one video speaks at a time) and pause any film.
+  - **Reduced motion / Data Saver:** if either is on, nothing autoplays; the poster shows with a play button.
+  - **Mobile:** below 768 px the optional vertical `mobile_video_url` cut is used.
+  - **Fallback:** the poster `<img>` sits underneath and stays visible if the video can't load.
+- **Replacing footage.** In **/admin → Homepage**, upload an MP4 or WebM (up to 50 MB) or paste a URL, then set a poster image. No code changes are needed.
+- **Seed films.** `public/media/video/*` holds six loops (1080p plus a 720×1280 mobile cut each).
+  - They are rendered by `node scripts/render-brand-films.mjs` from the brands' own assets: TYN's AW26 model photography, garment details and Kazakh ornament; PROATHLETIC's campaign art and kit. **No stock footage is used.**
+  - They are motion edits, meant as placeholders until real campaign footage is shot.
+  - Each scene is a pure function of time, so every film loops seamlessly.
+
+## Partners
+
+- **Data.** Partners live in their own `partners` table. Each row has a name, logo, website, description (+ RU/KZ), brands (`tyn`, `proathletic` or both), position, active and placeholder flags.
+- **Access.** RLS lets the public read only active rows; only admins write.
+- **Storefront.** Both homepages read partners live, so admin changes show on the next page load.
+- **Admin.** `/admin/partners` handles add, edit, logo upload (SVG/PNG/JPG/WebP/GIF), website link, reorder, activate/deactivate and brand assignment.
+- **Layout.** Logos sit in identical boxes (`object-fit: contain`): greyscale until hovered, a grid for up to 6 partners and a slow, pausable carousel from 7.
+- **Seed partners.** The five seed partners are **placeholders**. They are flagged `is_placeholder` and visibly labelled on the site, and no real partnership is implied.
+
+## WhatsApp checkout
+
+The flow:
+
+1. The customer fills in contact and delivery details, reviews the order and clicks **Place order**.
+2. `place_order()` creates the order exactly as before: server-side prices, stock locked and decremented. The payment method is `whatsapp`.
+3. The confirmation page loads the order **from the database** (`get_order_summary`) and builds the message from it, so the numbers in the chat are the authoritative ones. The message includes the order number, brand(s), each product with size, colour, quantity, unit price and SKU, the customer's name, phone, city, address and notes, and the subtotal, delivery and total. It is in the customer's language.
+4. The page redirects once to `https://wa.me/<number>?text=<encoded message>`. On a return visit it does not open WhatsApp again, and a **Send order on WhatsApp** button and **Copy order text** remain as fallbacks.
+
+**The number.** Set it per brand in **/admin → Settings → WhatsApp checkout** (stored in `store_settings.whatsapp_number`, digits only, validated in the browser and in Postgres). Alternatively, set a default with `NEXT_PUBLIC_WHATSAPP_NUMBER` (a GitHub Actions variable). A number from admin wins over the variable. Mixed bags use the number of the brand with the larger share. With no number anywhere, checkout keeps its previous payment options. The logic is in `lib/whatsapp.ts`.
+
 ## Connect Supabase (go live)
 
-1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (5 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`.
+1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (6 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only migration `…006_video_partners_whatsapp.sql`, then `supabase/seed-media.sql` (adds the demo films and placeholder partners without touching products).
 2. In **Auth → Providers → Email**, disable sign-ups. Then create your own user under **Auth → Users** and grant it the owner role:
    ```sql
    insert into public.user_roles (user_id, role)
@@ -104,15 +149,16 @@ Then add the webhook endpoint in Stripe and set the repo variable `NEXT_PUBLIC_P
 - **Inventory:** stock per variant, with low and sold-out filters and bulk save.
 - **Collections and categories:** CRUD, image upload, assign products, reorder, show/hide.
 - **Orders:** search, filters, CSV export, detail view, status, payment status, tracking and internal notes. Cancelling returns stock.
-- **Homepage:** hero, campaign, promo and story banners per brand (upload, schedule, reorder, enable). Section toggles and featured-product picker.
+- **Homepage:** hero, campaign, promo, story and brand-film (video) banners per brand (upload images and MP4/WebM video with mobile cut and poster, schedule, reorder, enable). Section toggles and featured-product picker.
+- **Partners:** logos per brand (TYN / PROATHLETIC / both), website link, description, order, active/placeholder flags.
 - **Customers:** buyers including guests, newsletter subscribers (CSV export), contact messages.
-- **Settings:** per brand. Store info, rotating announcements, contact details, shipping, currency and VAT.
+- **Settings:** per brand. Store info, rotating announcements, contact details, WhatsApp checkout number, shipping, currency and VAT.
 
 The storefront re-reads Supabase on page load, so admin changes appear immediately. Products created after the last build open through a client-rendered fallback route, and a nightly rebuild also pre-renders them for SEO.
 
 ## Tests
 
-- `npm run test:db`: applies all migrations and the seed to a throwaway Postgres, checks the migrations can be re-run, and runs `supabase/tests/tests.sql`. **11 suites, all passing** (the 11th checks translations):
+- `npm run test:db`: applies all migrations and the seed to a throwaway Postgres, checks the migrations can be re-run, and runs `supabase/tests/tests.sql`. **13 suites, all passing**. The 11th checks translations; the 12th covers partners (RLS, brand assignment, URL safety), video banners and WhatsApp-number validation; the 13th covers a WhatsApp order end to end in SQL:
   - anonymous visitors see only published data and can't write or read orders,
   - server-side pricing and free-shipping rule,
   - overselling, unpublished items and bad input are rejected,
@@ -135,6 +181,8 @@ The storefront re-reads Supabase on page load, so admin changes appear immediate
 ## Content notes
 
 - **TYN product photos are seed images** cropped from the AW26 concept book (`scripts/prepare_tyn_assets.py`). They are low resolution, so replace them with real photography in the admin.
+- **Brand films are placeholders** built from the existing brand artwork; swap in real campaign footage from /admin.
+- **Partners are placeholders** and are labelled as such on the site.
 - **PROATHLETIC has no photography yet.** Its catalogue uses generated technical garment flats and campaign art (`scripts/generate-product-art.mjs`) as seed images.
 - **The moodboard pages of the concept deck are not published.** They are third-party photos, used for reference only.
 - **All seed data is generated from `scripts/seed-source.mjs`.** Run `npm run seed` after editing it.

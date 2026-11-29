@@ -3,6 +3,12 @@ export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 export const SUPABASE_BUCKET = process.env.NEXT_PUBLIC_SUPABASE_BUCKET || "media";
 export const PAYMENT_PROVIDER = process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || "";
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+/**
+ * Default business WhatsApp number for checkout (digits, international format).
+ * A number saved per brand in /admin → Settings takes precedence over this one.
+ * The number is public by nature: it appears in every wa.me link.
+ */
+export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
 
 /** True when the storefront is connected to a Supabase project. */
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);

@@ -2,16 +2,20 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { BrandVideo, useReveal, useTopPanel } from "@/components/shared/BrandVideo";
 import { Img } from "@/components/shared/Img";
+import { PartnersStrip } from "@/components/shared/PartnersStrip";
 import { cx } from "@/components/shared/types";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/config";
 import { getBrandContent, getCatalog } from "@/lib/data/catalog";
 import { useLive } from "@/lib/hooks";
 import { loc, useI18n } from "@/lib/i18n";
-import type { Banner, BrandContent, Catalog, Product } from "@/lib/types";
+import type { Banner, BrandContent, Catalog, Partner, Product } from "@/lib/types";
 import { CornerHorn, Juldyz, OrnamentBand, OrnamentDivider, QoshqarMuiz, Shanyraq, TumarBorder } from "./Ornaments";
 import { TynProductCard } from "./ProductCard";
 import s from "@/styles/tyn/home.module.css";
+import v from "@/styles/tyn/video.module.css";
+import pt from "@/styles/tyn/partners.module.css";
 
 /** Kazakh word → i18n key of its meaning. */
 const WORDS: [string, string][] = [
@@ -41,12 +45,14 @@ export function TynHome({ catalog: c0, content: k0 }: { catalog: Catalog; conten
       {sec.marquee && <Marquee />}
       {sec.collections && catalog.collections.length > 0 && <Collections catalog={catalog} />}
       {sec.new_arrivals && newIn.length > 0 && <Rail title="tyn.home.newTitle" kazakh="Жаңа түсімдер" href="/tyn/new-arrivals/" products={newIn} />}
+      {sec.video !== false && by("video").length > 0 && <Films banners={by("video")} />}
       {sec.campaign && by("campaign")[0] && <Campaign banner={by("campaign")[0]} />}
       {sec.bestsellers && best.length > 0 && <Bestsellers products={best} catalog={catalog} />}
       {sec.story && by("story")[0] && <Story banner={by("story")[0]} />}
       {sec.promo && by("promo").length > 0 && <PromoDuo banners={by("promo").slice(0, 2)} />}
       {featured.length > 0 && <Rail title="tyn.home.editors" kazakh="Таңдаулы" href="/tyn/shop/" products={featured} tone="paper" />}
       <Values settings={content.settings.free_shipping_threshold} />
+      {sec.partners !== false && content.partners.length > 0 && <Partners partners={content.partners} />}
       <Instagram />
     </>
   );
@@ -72,13 +78,67 @@ function Hero({ banner: b }: { banner: Banner }) {
         </div>
       </div>
       <figure className={s.heroMedia}>
-        <Img src={b.image_url} alt={b.title} priority className={s.heroImg} />
+        {b.video_url ? (
+          <BrandVideo src={b.video_url} mobileSrc={b.mobile_video_url} poster={b.image_url} alt={loc(b, "title", lang)} styles={v} className={v.hero} priority />
+        ) : (
+          <Img src={b.image_url} alt={b.title} priority className={s.heroImg} />
+        )}
         <figcaption className={s.heroCaption}>
           <span>{t("tyn.hero.lookbook")}</span>
           <span>{t("tyn.hero.shot")}</span>
         </figcaption>
       </figure>
       <OrnamentBand className={s.heroBand} height={22} />
+    </section>
+  );
+}
+
+/**
+ * Full-bleed brand films. Panels are sticky, so each film slides over the
+ * previous one as you scroll; the copy rises in when its panel arrives.
+ */
+function Films({ banners }: { banners: Banner[] }) {
+  const { t } = useI18n();
+  const { ref, top } = useTopPanel(banners.length);
+  return (
+    <section className={v.films} aria-label={t("video.films")} ref={ref}>
+      {banners.map((b, i) => <Film key={b.id} banner={b} index={i} total={banners.length} onTop={i === top} />)}
+    </section>
+  );
+}
+
+function Film({ banner: b, index, total, onTop }: { banner: Banner; index: number; total: number; onTop: boolean }) {
+  const { t, lang } = useI18n();
+  const { ref, shown } = useReveal<HTMLDivElement>();
+  return (
+    <div className={v.panel} ref={ref}>
+      {b.video_url ? (
+        <BrandVideo src={b.video_url} mobileSrc={b.mobile_video_url} poster={b.image_url} alt={loc(b, "title", lang)} styles={v} className={v.fill} active={onTop} />
+      ) : (
+        <Img src={b.image_url} alt={loc(b, "title", lang)} className={v.fillImg} />
+      )}
+      {index === 0 && <OrnamentBand className={v.band} height={18} />}
+      <div className={cx("tyn-container", v.copy, shown && v.copyOn)}>
+        <p className={v.eyebrow}>
+          <QoshqarMuiz className={v.horn} /> {t("tyn.video.eyebrow")} · {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </p>
+        <h2 className={cx("tyn-display", v.title)}>{loc(b, "title", lang)}</h2>
+        {b.subtitle && <p className={v.lead}>{loc(b, "subtitle", lang)}</p>}
+        <div className={v.ctas}>
+          {b.cta_label && b.cta_href && <Link href={b.cta_href} className="tyn-btn tyn-btn--light">{loc(b, "cta_label", lang)}</Link>}
+          {b.secondary_label && b.secondary_href && <Link href={b.secondary_href} className={v.ghost}>{loc(b, "secondary_label", lang)}</Link>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Partners({ partners }: { partners: Partner[] }) {
+  const { t } = useI18n();
+  return (
+    <section className={cx(s.section, "tyn-container")} aria-label={t("partners.title")}>
+      <SectionHead kazakh="Серіктестер" title="partners.title" />
+      <PartnersStrip partners={partners} styles={pt} />
     </section>
   );
 }

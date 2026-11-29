@@ -8,6 +8,8 @@ $P -c "drop database if exists tp_test" -c "create database tp_test" >/dev/null
 $P -d tp_test -f supabase/tests/supabase_stubs.sql >/dev/null
 for f in supabase/migrations/*.sql; do $P -d tp_test -f "$f" >/dev/null 2>&1 || { echo "FAILED: $f"; $P -d tp_test -f "$f"; exit 1; }; done
 $P -d tp_test -f supabase/seed.sql >/dev/null
+# the media-only seed (films + placeholder partners for existing projects) must apply cleanly on top
+$P -d tp_test -f supabase/seed-media.sql >/dev/null
 # migrations must be re-runnable
 for f in supabase/migrations/*.sql; do $P -d tp_test -f "$f" >/dev/null 2>&1 || { echo "NOT IDEMPOTENT: $f"; exit 1; }; done
 $P -d tp_test -f supabase/tests/tests.sql

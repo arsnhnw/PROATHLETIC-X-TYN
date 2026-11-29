@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { getSettings, saveSettings } from "@/lib/admin/api";
 import { useAsync } from "@/lib/admin/useAsync";
+import { WHATSAPP_NUMBER } from "@/lib/config";
 import { seedSettings } from "@/lib/data/catalog";
+import { normalizeWhatsAppNumber } from "@/lib/whatsapp";
 import { useI18n } from "@/lib/i18n";
 import type { Brand, StoreSettings } from "@/lib/types";
 import { ErrorBox, Field, Loading, PageHeader, Toggle, TranslationFields, useBrandFilter, useToast } from "./ui";
@@ -32,10 +34,15 @@ export function SettingsAdmin() {
     if (!form.store_name.trim()) return toast("err", t("a.set.needName"));
     if (form.contact_email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.contact_email)) return toast("err", t("co.err.email"));
     if (!/^[A-Z]{3}$/.test(form.currency)) return toast("err", t("a.set.badCurrency"));
+    const wa = form.whatsapp_number?.trim() ? normalizeWhatsAppNumber(form.whatsapp_number) : null;
+    if (form.whatsapp_number?.trim() && !wa) return toast("err", t("a.set.waBad"));
     if (form.shipping_flat < 0 || form.free_shipping_threshold < 0 || form.tax_rate < 0 || form.tax_rate > 100) return toast("err", t("a.set.badNumbers"));
     setSaving(true);
     try {
-      await saveSettings({ ...form, announcements: form.announcements.map((a) => a.trim()).filter(Boolean) });
+      // Only send the column when the database has it (migration 006) or a number was entered.
+      const waField = wa !== null || "whatsapp_number" in (all.data?.find((x) => x.brand === brand) ?? {}) ? { whatsapp_number: wa } : {};
+      const { whatsapp_number: _drop, ...rest } = form;
+      await saveSettings({ ...rest, ...waField, announcements: form.announcements.map((a) => a.trim()).filter(Boolean) });
       toast("ok", t("a.set.saved"));
       all.reload();
     } catch (e) {
@@ -73,6 +80,19 @@ export function SettingsAdmin() {
             <Field label={t("a.set.address")} wide><input className={s.input} value={form.address ?? ""} onChange={(e) => set("address", e.target.value)} /></Field>
             <Field label="Instagram URL" wide><input className={s.input} value={form.instagram ?? ""} onChange={(e) => set("instagram", e.target.value)} /></Field>
           </div>
+        </section>
+        <section className={s.card}>
+          <h2 className={s.h3}>{t("a.set.waTitle")}</h2>
+          <div className={s.formGrid}>
+            <Field label={t("a.set.waNumber")} hint={t("a.set.waHint")} wide>
+              <input className={s.input} type="tel" inputMode="tel" placeholder="77001234567" value={form.whatsapp_number ?? ""} onChange={(e) => set("whatsapp_number", e.target.value)} />
+            </Field>
+          </div>
+          <p className={s.muted}>
+            {normalizeWhatsAppNumber(form.whatsapp_number)
+              ? t("a.set.waOn", { link: `wa.me/${normalizeWhatsAppNumber(form.whatsapp_number)}` })
+              : WHATSAPP_NUMBER ? t("a.set.waEnv") : t("a.set.waOff")}
+          </p>
         </section>
         <section className={s.card}>
           <h2 className={s.h3}>{t("nav.shipping")}</h2>

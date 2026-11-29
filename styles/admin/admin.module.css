@@ -166,6 +166,9 @@
 .imageInput { display: grid; gap: 8px; margin: 8px 0 14px; }
 .imageBox { position: relative; background: var(--a-bg); border: 1px dashed var(--a-line); border-radius: 8px; display: grid; place-items: center; overflow: hidden; max-height: 260px; }
 .imageBox img { width: 100%; height: 100%; object-fit: cover; }
+.imageBox video { width: 100%; height: 100%; object-fit: cover; }
+.logoBox { aspect-ratio: 16 / 9; }
+.logoBox img { object-fit: contain !important; padding: 18px; background: #fff; }
 .imageBusy { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(255, 255, 255, 0.75); font-weight: 700; }
 .totals { display: grid; gap: 6px; justify-content: end; margin-top: 12px; }
 .totals div { display: flex; gap: 32px; justify-content: space-between; }
@@ -174,6 +177,8 @@
 .bannerList { display: grid; gap: 10px; }
 .bannerList li { display: grid; grid-template-columns: 160px 1fr auto; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--a-line); border-radius: 8px; }
 .bannerThumb { width: 160px; height: 90px; object-fit: cover; border-radius: 6px; background: var(--a-bg); }
+.partnerThumb { width: 160px; height: 90px; display: grid; place-items: center; border-radius: 6px; background: #fff; border: 1px solid var(--a-line); padding: 12px; text-align: center; font-size: 12px; }
+.partnerThumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .messages { display: grid; gap: 10px; }
 .messages li { background: var(--a-panel); border: 1px solid var(--a-line); border-radius: 10px; padding: 14px 16px; }
 
@@ -229,7 +234,7 @@
   .grid2, .grid2plain, .formGrid { grid-template-columns: 1fr; }
   .fieldWide { grid-column: auto; }
   .bannerList li { grid-template-columns: 1fr; }
-  .bannerThumb { width: 100%; height: 140px; }
+  .bannerThumb, .partnerThumb { width: 100%; height: 140px; }
   .brandSwitch button { padding: 6px 8px; font-size: 11px; }
 }
 

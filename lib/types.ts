@@ -76,7 +76,7 @@ export interface Collection {
   is_visible: boolean;
 }
 
-export type BannerPlacement = "hero" | "campaign" | "promo" | "story";
+export type BannerPlacement = "hero" | "campaign" | "promo" | "story" | "video";
 
 export interface Banner {
   translations?: Translations | null;
@@ -89,10 +89,30 @@ export interface Banner {
   cta_href: string | null;
   secondary_label: string | null;
   secondary_href: string | null;
+  /** Poster / fallback image. Always shown until (and if) the video plays. */
   image_url: string | null;
   mobile_image_url: string | null;
+  /** Optional looping, muted video (MP4/WebM). `mobile_video_url` is used on narrow screens. */
+  video_url?: string | null;
+  mobile_video_url?: string | null;
   position: number;
   is_active: boolean;
+}
+
+export interface Partner {
+  translations?: Translations | null;
+  id: string;
+  name: string;
+  logo_url: string | null;
+  logo_path?: string | null;
+  website_url: string | null;
+  description: string | null;
+  /** Which storefronts show this partner. */
+  brands: Brand[];
+  position: number;
+  is_active: boolean;
+  /** Demo entry — labelled as a placeholder on the storefront, never presented as a real partnership. */
+  is_placeholder: boolean;
 }
 
 export interface HomeSections {
@@ -105,6 +125,8 @@ export interface HomeSections {
   story: boolean;
   promo: boolean;
   newsletter: boolean;
+  video: boolean;
+  partners: boolean;
 }
 
 export interface StoreSettings {
@@ -122,6 +144,8 @@ export interface StoreSettings {
   free_shipping_threshold: number;
   tax_rate: number;
   tax_included: boolean;
+  /** Business WhatsApp number for checkout: digits only, international format (e.g. 77001234567). */
+  whatsapp_number?: string | null;
   sections: HomeSections;
 }
 
@@ -134,9 +158,11 @@ export interface Catalog {
 export interface BrandContent {
   banners: Banner[];
   settings: StoreSettings;
+  partners: Partner[];
 }
 
 export type OrderStatus = "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
+export type PaymentMethod = "card" | "cash_on_delivery" | "bank_transfer" | "whatsapp";
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "failed" | "refunded";
 
 export interface OrderItem {
@@ -177,7 +203,7 @@ export interface Order {
   shipping_address: ShippingAddress;
   status: OrderStatus;
   payment_status: PaymentStatus;
-  payment_method: string;
+  payment_method: PaymentMethod | string;
   payment_provider: string | null;
   payment_reference: string | null;
   subtotal: number;

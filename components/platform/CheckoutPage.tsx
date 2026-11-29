@@ -9,7 +9,9 @@ import { cardPaymentsEnabled, placeOrder, startCardPayment, type PaymentMethod }
 import { isSupabaseConfigured } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { colourLabel, useI18n } from "@/lib/i18n";
+import { whatsappConfigured } from "@/lib/whatsapp";
 import { useShippingSettings } from "./useShipping";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 import s from "@/styles/shared/commerce.module.css";
 
 /** City value is stored in English (for the courier); the label is translated. */
@@ -26,6 +28,9 @@ export function CheckoutPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [fatal, setFatal] = useState<string | null>(null);
+  // WhatsApp checkout is on whenever a business number is configured (admin settings or env).
+  const viaWhatsApp = whatsappConfigured(ship.settings);
+  const payWith: PaymentMethod = viaWhatsApp ? "whatsapp" : method;
 
   if (!cart.ready) return <p className={s.muted}>{t("common.loading")}</p>;
   if (cart.items.length === 0)
@@ -70,10 +75,15 @@ export function CheckoutPage() {
         phone: v("phone"),
         address: { full_name: v("name"), phone: v("phone"), line1: v("line1"), line2: v("line2") || undefined, city: v("city"), region: v("region") || undefined, postal_code: v("postal") || undefined, country: "KZ" },
         notes: v("notes") || undefined,
-        paymentMethod: method,
+        paymentMethod: payWith,
       });
       cart.clear();
-      if (method === "card") {
+      if (payWith === "whatsapp") {
+        // The confirmation page loads the saved order and opens WhatsApp with it pre-filled.
+        router.push(`/checkout/confirmation/?order=${order.order_number}&email=${encodeURIComponent(v("email"))}&wa=1`);
+        return;
+      }
+      if (payWith === "card") {
         window.location.href = await startCardPayment(order, v("email"));
         return;
       }
@@ -121,33 +131,49 @@ export function CheckoutPage() {
             <strong>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</strong>
           </div>
         </fieldset>
-        <fieldset>
-          <legend>4. {t("co.payment")}</legend>
-          {cardPaymentsEnabled ? (
+        {viaWhatsApp ? (
+          <fieldset>
+            <legend>4. {t("co.payment")}</legend>
+            <div className={s.waNote}>
+              <WhatsAppIcon className={s.waIcon} />
+              <span><b>{t("wa.co.title")}</b><span>{t("wa.co.text")}</span></span>
+            </div>
+          </fieldset>
+        ) : (
+          <fieldset>
+            <legend>4. {t("co.payment")}</legend>
+            {cardPaymentsEnabled ? (
+              <label className={s.choice}>
+                <input type="radio" name="pm" checked={method === "card"} onChange={() => setMethod("card")} />
+                <span><b>{t("co.card")}</b><span>{t("co.cardText")}</span></span>
+              </label>
+            ) : (
+              <p className={s.small}>{t("co.noCard")}</p>
+            )}
             <label className={s.choice}>
-              <input type="radio" name="pm" checked={method === "card"} onChange={() => setMethod("card")} />
-              <span><b>{t("co.card")}</b><span>{t("co.cardText")}</span></span>
+              <input type="radio" name="pm" checked={method === "cash_on_delivery"} onChange={() => setMethod("cash_on_delivery")} />
+              <span><b>{t("co.cod")}</b><span>{t("co.codText")}</span></span>
             </label>
-          ) : (
-            <p className={s.small}>{t("co.noCard")}</p>
-          )}
-          <label className={s.choice}>
-            <input type="radio" name="pm" checked={method === "cash_on_delivery"} onChange={() => setMethod("cash_on_delivery")} />
-            <span><b>{t("co.cod")}</b><span>{t("co.codText")}</span></span>
-          </label>
-          <label className={s.choice}>
-            <input type="radio" name="pm" checked={method === "bank_transfer"} onChange={() => setMethod("bank_transfer")} />
-            <span><b>{t("co.bank")}</b><span>{t("co.bankText")}</span></span>
-          </label>
-        </fieldset>
+            <label className={s.choice}>
+              <input type="radio" name="pm" checked={method === "bank_transfer"} onChange={() => setMethod("bank_transfer")} />
+              <span><b>{t("co.bank")}</b><span>{t("co.bankText")}</span></span>
+            </label>
+          </fieldset>
+        )}
         <label className={s.terms}>
           <input type="checkbox" name="terms" /> {t("co.agree")} <Link href="/returns/">{t("pdp.returnsPolicy")}</Link> · <Link href="/shipping/">{t("co.deliveryTerms")}</Link>
         </label>
         {err("terms")}
         {fatal && <p className={s.error} role="alert">{fatal} {fatal === t("co.bagChanged") && <Link href="/cart/">{t("co.review")} →</Link>}</p>}
-        <button type="submit" className={s.primary} disabled={submitting || !isSupabaseConfigured}>
-          {submitting ? t("co.placing") : method === "card" ? t("co.pay", { amount: formatMoney(cart.subtotal + ship.fee) }) : `${t("co.place")} · ${formatMoney(cart.subtotal + ship.fee)}`}
+        <button type="submit" className={viaWhatsApp ? `${s.primary} ${s.waBtn}` : s.primary} disabled={submitting || !isSupabaseConfigured || !ship.ready}>
+          {viaWhatsApp && !submitting && <WhatsAppIcon className={s.waBtnIcon} />}
+          {submitting
+            ? t("co.placing")
+            : payWith === "card"
+              ? t("co.pay", { amount: formatMoney(cart.subtotal + ship.fee) })
+              : `${t("co.place")} · ${formatMoney(cart.subtotal + ship.fee)}`}
         </button>
+        {viaWhatsApp && <p className={s.small}>{t("wa.co.after")}</p>}
       </section>
 
       <aside className={s.summary}>

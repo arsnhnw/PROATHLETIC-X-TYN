@@ -8,7 +8,7 @@
  */
 import seed from "@/data/seed-catalog.json";
 import { getSupabase } from "@/lib/supabase/client";
-import type { Banner, Brand, BrandContent, Catalog, Category, Collection, Product, StoreSettings } from "@/lib/types";
+import type { Banner, Brand, BrandContent, Catalog, Category, Collection, Partner, Product, StoreSettings } from "@/lib/types";
 
 type SeedFile = {
   categories: Category[];
@@ -16,6 +16,7 @@ type SeedFile = {
   products: Product[];
   banners: Banner[];
   settings: StoreSettings[];
+  partners: Partner[];
 };
 const SEED = seed as unknown as SeedFile;
 
@@ -139,22 +140,41 @@ export function seedSettings(brand: Brand): StoreSettings {
   return SEED.settings.find((s) => s.brand === brand) as StoreSettings;
 }
 
+function seedPartners(brand: Brand): Partner[] {
+  return (SEED.partners ?? []).filter((p) => p.is_active && p.brands.includes(brand)).sort((a, b) => a.position - b.position);
+}
+
+/**
+ * Active partners for one storefront. Never throws: a missing table (migration
+ * not applied yet) or a network error simply hides the section.
+ */
+export async function getPartners(brand: Brand): Promise<Partner[]> {
+  const sb = getSupabase();
+  if (!sb) return seedPartners(brand);
+  const { data, error } = await sb.from("partners").select("*").eq("is_active", true).contains("brands", [brand]).order("position").order("created_at");
+  if (error) return [];
+  return data as Partner[];
+}
+
 export async function getBrandContent(brand: Brand): Promise<BrandContent> {
   const sb = getSupabase();
   if (!sb) {
     return {
       banners: SEED.banners.filter((b) => b.brand === brand && b.is_active).sort((a, b) => a.position - b.position),
       settings: seedSettings(brand),
+      partners: seedPartners(brand),
     };
   }
   const now = new Date().toISOString();
-  const [b, s] = await Promise.all([
+  const [b, s, partners] = await Promise.all([
     sb.from("banners").select("*").eq("brand", brand).eq("is_active", true).order("position"),
     sb.from("store_settings").select("*").eq("brand", brand).maybeSingle(),
+    getPartners(brand),
   ]);
   if (b.error) throw b.error;
   const settings = (s.data as StoreSettings | null) ?? seedSettings(brand);
   return {
+    partners,
     banners: (b.data as (Banner & { starts_at: string | null; ends_at: string | null })[]).filter(
       (x) => (!x.starts_at || x.starts_at <= now) && (!x.ends_at || x.ends_at >= now),
     ),

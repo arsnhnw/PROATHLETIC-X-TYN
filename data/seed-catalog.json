@@ -14913,7 +14913,9 @@
    "cta_label": "Shop new in",
    "cta_href": "/tyn/new-arrivals",
    "position": 0,
-   "image_url": "/media/tyn/campaign-strip.jpg",
+   "image_url": "/media/video/tyn-aw26.jpg",
+   "video_url": "/media/video/tyn-aw26.mp4",
+   "mobile_video_url": "/media/video/tyn-aw26-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {
@@ -14941,6 +14943,8 @@
    "cta_href": "/tyn/collections/asyqpa",
    "position": 0,
    "image_url": "/media/tyn/graphics-sheet.jpg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -14968,6 +14972,8 @@
    "cta_href": "/tyn/collections/qurylym",
    "position": 0,
    "image_url": "/media/tyn/sheet-construction.jpg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -14995,6 +15001,8 @@
    "cta_href": "/tyn/collections/kundelikti",
    "position": 1,
    "image_url": "/media/tyn/sheet-basic.jpg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -15022,6 +15030,8 @@
    "cta_href": "/tyn/about",
    "position": 0,
    "image_url": "/media/tyn/sheet-graphic.jpg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -15038,6 +15048,64 @@
   },
   {
    "id": "seed-banner-5",
+   "secondary_label": null,
+   "secondary_href": null,
+   "mobile_image_url": null,
+   "brand": "tyn",
+   "placement": "video",
+   "title": "STREETS OF ALMATY",
+   "subtitle": "An everyday uniform for the city — heavyweight cotton, relaxed fits, steppe colours.",
+   "cta_label": "Shop KÜNDELIKTI",
+   "cta_href": "/tyn/collections/kundelikti",
+   "position": 0,
+   "image_url": "/media/video/tyn-streets.jpg",
+   "video_url": "/media/video/tyn-streets.mp4",
+   "mobile_video_url": "/media/video/tyn-streets-mobile.mp4",
+   "is_active": true,
+   "translations": {
+    "ru": {
+     "title": "УЛИЦЫ АЛМАТЫ",
+     "subtitle": "Повседневная униформа для города — плотный хлопок, свободные силуэты, цвета степи.",
+     "cta_label": "Смотреть KÜNDELIKTI"
+    },
+    "kk": {
+     "title": "АЛМАТЫ КӨШЕЛЕРІ",
+     "subtitle": "Қалаға арналған күнделікті киім — тығыз мақта, еркін пішім, дала түстері.",
+     "cta_label": "KÜNDELIKTI қарау"
+    }
+   }
+  },
+  {
+   "id": "seed-banner-6",
+   "secondary_label": null,
+   "secondary_href": null,
+   "mobile_image_url": null,
+   "brand": "tyn",
+   "placement": "video",
+   "title": "WORN WITH MEANING",
+   "subtitle": "Qoshqar müiz, shanyraq, tumar — Kazakh ornament as a living design language.",
+   "cta_label": "Our story",
+   "cta_href": "/tyn/about",
+   "position": 1,
+   "image_url": "/media/video/tyn-oyu.jpg",
+   "video_url": "/media/video/tyn-oyu.mp4",
+   "mobile_video_url": "/media/video/tyn-oyu-mobile.mp4",
+   "is_active": true,
+   "translations": {
+    "ru": {
+     "title": "НОСИТЬ СО СМЫСЛОМ",
+     "subtitle": "Қошқар мүйіз, шаңырақ, тұмар — казахский орнамент как живой язык дизайна.",
+     "cta_label": "Наша история"
+    },
+    "kk": {
+     "title": "МАҒЫНАСЫ БАР КИІМ",
+     "subtitle": "Қошқар мүйіз, шаңырақ, тұмар — қазақ ою-өрнегі дизайнның тірі тілі ретінде.",
+     "cta_label": "Біздің тарих"
+    }
+   }
+  },
+  {
+   "id": "seed-banner-7",
    "secondary_label": "Shop new",
    "secondary_href": "/proathletic/new-arrivals",
    "mobile_image_url": null,
@@ -15048,7 +15116,9 @@
    "cta_label": "Shop Fight Camp",
    "cta_href": "/proathletic/collections/fight-camp",
    "position": 0,
-   "image_url": "/media/pa/campaign-hero.svg",
+   "image_url": "/media/video/pa-fight.jpg",
+   "video_url": "/media/video/pa-fight.mp4",
+   "mobile_video_url": "/media/video/pa-fight-mobile.mp4",
    "is_active": true,
    "translations": {
     "ru": {
@@ -15066,7 +15136,7 @@
    }
   },
   {
-   "id": "seed-banner-6",
+   "id": "seed-banner-8",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15078,6 +15148,8 @@
    "cta_href": "/proathletic/collections/velocity",
    "position": 1,
    "image_url": "/media/pa/campaign-velocity.svg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -15093,7 +15165,7 @@
    }
   },
   {
-   "id": "seed-banner-7",
+   "id": "seed-banner-9",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15105,6 +15177,8 @@
    "cta_href": "/proathletic/collections/neon-protocol",
    "position": 0,
    "image_url": "/media/pa/campaign-neon.svg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -15118,7 +15192,7 @@
    }
   },
   {
-   "id": "seed-banner-8",
+   "id": "seed-banner-10",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15130,6 +15204,8 @@
    "cta_href": "/proathletic/collections/iron",
    "position": 0,
    "image_url": "/media/pa/campaign-iron.svg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -15145,7 +15221,7 @@
    }
   },
   {
-   "id": "seed-banner-9",
+   "id": "seed-banner-11",
    "secondary_label": null,
    "secondary_href": null,
    "mobile_image_url": null,
@@ -15157,6 +15233,8 @@
    "cta_href": "/proathletic/collections/recovery",
    "position": 1,
    "image_url": "/media/pa/campaign-recovery.svg",
+   "video_url": null,
+   "mobile_video_url": null,
    "is_active": true,
    "translations": {
     "ru": {
@@ -15168,6 +15246,174 @@
      "title": "Дұрыс қалпына кел",
      "subtitle": "Демалыс күндеріне арналған флис пен футер",
      "cta_label": "Recovery қарау"
+    }
+   }
+  },
+  {
+   "id": "seed-banner-12",
+   "secondary_label": null,
+   "secondary_href": null,
+   "mobile_image_url": null,
+   "brand": "proathletic",
+   "placement": "video",
+   "title": "DISCIPLINE IS DAILY",
+   "subtitle": "IRON — strength kit for the reps nobody sees.",
+   "cta_label": "Shop Iron",
+   "cta_href": "/proathletic/collections/iron",
+   "position": 0,
+   "image_url": "/media/video/pa-discipline.jpg",
+   "video_url": "/media/video/pa-discipline.mp4",
+   "mobile_video_url": "/media/video/pa-discipline-mobile.mp4",
+   "is_active": true,
+   "translations": {
+    "ru": {
+     "title": "ДИСЦИПЛИНА — КАЖДЫЙ ДЕНЬ",
+     "subtitle": "IRON — экипировка для силовых, для повторений, которых никто не видит.",
+     "cta_label": "Смотреть Iron"
+    },
+    "kk": {
+     "title": "ТӘРТІП — КҮН САЙЫН",
+     "subtitle": "IRON — ешкім көрмейтін қайталауларға арналған күш жабдығы.",
+     "cta_label": "Iron қарау"
+    }
+   }
+  },
+  {
+   "id": "seed-banner-13",
+   "secondary_label": null,
+   "secondary_href": null,
+   "mobile_image_url": null,
+   "brand": "proathletic",
+   "placement": "video",
+   "title": "MOVE WITH INTENT",
+   "subtitle": "VELOCITY — featherweight run kit, engineered for speed.",
+   "cta_label": "Shop Velocity",
+   "cta_href": "/proathletic/collections/velocity",
+   "position": 1,
+   "image_url": "/media/video/pa-velocity.jpg",
+   "video_url": "/media/video/pa-velocity.mp4",
+   "mobile_video_url": "/media/video/pa-velocity-mobile.mp4",
+   "is_active": true,
+   "translations": {
+    "ru": {
+     "title": "ДВИГАЙСЯ С ЦЕЛЬЮ",
+     "subtitle": "VELOCITY — сверхлёгкая беговая экипировка, созданная для скорости.",
+     "cta_label": "Смотреть Velocity"
+    },
+    "kk": {
+     "title": "МАҚСАТПЕН ҚОЗҒАЛ",
+     "subtitle": "VELOCITY — жылдамдыққа арналған өте жеңіл жүгіру жабдығы.",
+     "cta_label": "Velocity қарау"
+    }
+   }
+  }
+ ],
+ "partners": [
+  {
+   "id": "seed-partner-1",
+   "name": "Placeholder Partner 01",
+   "logo_url": "/media/partners/placeholder-01.svg",
+   "website_url": null,
+   "description": "Placeholder — add your partner in /admin → Partners.",
+   "brands": [
+    "tyn",
+    "proathletic"
+   ],
+   "position": 0,
+   "is_active": true,
+   "is_placeholder": true,
+   "translations": {
+    "ru": {
+     "description": "Заглушка — добавьте партнёра в /admin → Партнёры."
+    },
+    "kk": {
+     "description": "Үлгі — серіктесті /admin → Серіктестер бөлімінде қосыңыз."
+    }
+   }
+  },
+  {
+   "id": "seed-partner-2",
+   "name": "Placeholder Partner 02",
+   "logo_url": "/media/partners/placeholder-02.svg",
+   "website_url": null,
+   "description": "Placeholder — add your partner in /admin → Partners.",
+   "brands": [
+    "tyn"
+   ],
+   "position": 1,
+   "is_active": true,
+   "is_placeholder": true,
+   "translations": {
+    "ru": {
+     "description": "Заглушка — добавьте партнёра в /admin → Партнёры."
+    },
+    "kk": {
+     "description": "Үлгі — серіктесті /admin → Серіктестер бөлімінде қосыңыз."
+    }
+   }
+  },
+  {
+   "id": "seed-partner-3",
+   "name": "Placeholder Partner 03",
+   "logo_url": "/media/partners/placeholder-03.svg",
+   "website_url": null,
+   "description": "Placeholder — add your partner in /admin → Partners.",
+   "brands": [
+    "proathletic"
+   ],
+   "position": 2,
+   "is_active": true,
+   "is_placeholder": true,
+   "translations": {
+    "ru": {
+     "description": "Заглушка — добавьте партнёра в /admin → Партнёры."
+    },
+    "kk": {
+     "description": "Үлгі — серіктесті /admin → Серіктестер бөлімінде қосыңыз."
+    }
+   }
+  },
+  {
+   "id": "seed-partner-4",
+   "name": "Placeholder Partner 04",
+   "logo_url": "/media/partners/placeholder-04.svg",
+   "website_url": null,
+   "description": "Placeholder — add your partner in /admin → Partners.",
+   "brands": [
+    "tyn",
+    "proathletic"
+   ],
+   "position": 3,
+   "is_active": true,
+   "is_placeholder": true,
+   "translations": {
+    "ru": {
+     "description": "Заглушка — добавьте партнёра в /admin → Партнёры."
+    },
+    "kk": {
+     "description": "Үлгі — серіктесті /admin → Серіктестер бөлімінде қосыңыз."
+    }
+   }
+  },
+  {
+   "id": "seed-partner-5",
+   "name": "Placeholder Partner 05",
+   "logo_url": "/media/partners/placeholder-05.svg",
+   "website_url": null,
+   "description": "Placeholder — add your partner in /admin → Partners.",
+   "brands": [
+    "tyn",
+    "proathletic"
+   ],
+   "position": 4,
+   "is_active": true,
+   "is_placeholder": true,
+   "translations": {
+    "ru": {
+     "description": "Заглушка — добавьте партнёра в /admin → Партнёры."
+    },
+    "kk": {
+     "description": "Үлгі — серіктесті /admin → Серіктестер бөлімінде қосыңыз."
     }
    }
   }
@@ -15200,7 +15446,9 @@
     "bestsellers": true,
     "story": true,
     "promo": true,
-    "newsletter": true
+    "newsletter": true,
+    "video": true,
+    "partners": true
    },
    "translations": {
     "ru": {
@@ -15248,7 +15496,9 @@
     "bestsellers": true,
     "story": true,
     "promo": true,
-    "newsletter": true
+    "newsletter": true,
+    "video": true,
+    "partners": true
    },
    "translations": {
     "ru": {

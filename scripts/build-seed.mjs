@@ -4,8 +4,8 @@
 //
 //   node scripts/build-seed.mjs
 import { mkdirSync, writeFileSync } from "node:fs";
-import { products, categories, collections, banners, settings } from "./seed-source.mjs";
-import { bannersTr, categoriesTr, collectionsTr, productTr, settingsTr } from "./seed-translations.mjs";
+import { products, categories, collections, banners, settings, partners } from "./seed-source.mjs";
+import { bannersTr, categoriesTr, collectionsTr, partnerTr, productTr, settingsTr } from "./seed-translations.mjs";
 
 const bannerKey = (b) => `${b.brand}:${b.placement}:${b.position}`;
 
@@ -28,7 +28,15 @@ const json = {
     images: p.images.map((im, i) => ({ id: `seed-img-${p.brand}-${p.slug}-${i}`, url: im.url, alt: im.alt, color: im.color, position: i })),
     variants: p.variants.map((v, i) => ({ id: v.sku, sku: v.sku, color: v.color, color_hex: v.color_hex, size: v.size, stock: v.stock, price_override: null, position: i, is_active: true })),
   })),
-  banners: banners.map((b, i) => ({ id: `seed-banner-${i}`, secondary_label: null, secondary_href: null, mobile_image_url: null, ...b, image_url: b.image, image: undefined, is_active: true, translations: bannersTr[bannerKey(b)] ?? {} })),
+  banners: banners.map((b, i) => ({
+    id: `seed-banner-${i}`, secondary_label: null, secondary_href: null, mobile_image_url: null, ...b,
+    image_url: b.image, image: undefined, video_url: b.video ?? null, video: undefined, mobile_video_url: b.mobile_video ?? null, mobile_video: undefined,
+    is_active: true, translations: bannersTr[bannerKey(b)] ?? {},
+  })),
+  partners: partners.map((p, i) => ({
+    id: `seed-partner-${i + 1}`, name: p.name, logo_url: p.logo, website_url: p.website_url, description: p.description, brands: p.brands,
+    position: p.position, is_active: true, is_placeholder: true, translations: partnerTr,
+  })),
   settings: settings.map((s) => ({ ...s, translations: settingsTr[s.brand] ?? {} })),
 };
 mkdirSync(`${root}data`, { recursive: true });
@@ -70,11 +78,29 @@ on conflict (brand, slug) do nothing;`);
   });
 }
 for (const b of banners) {
-  L.push(`insert into public.banners (brand, placement, title, subtitle, cta_label, cta_href, secondary_label, secondary_href, image_url, position, translations)
-select ${q(b.brand)}, ${q(b.placement)}, ${q(b.title)}, ${q(b.subtitle)}, ${q(b.cta_label)}, ${q(b.cta_href)}, ${q(b.secondary_label)}, ${q(b.secondary_href)}, ${q(b.image)}, ${b.position}, ${tr(bannersTr[bannerKey(b)])}
+  L.push(`insert into public.banners (brand, placement, title, subtitle, cta_label, cta_href, secondary_label, secondary_href, image_url, video_url, mobile_video_url, position, translations)
+select ${q(b.brand)}, ${q(b.placement)}, ${q(b.title)}, ${q(b.subtitle)}, ${q(b.cta_label)}, ${q(b.cta_href)}, ${q(b.secondary_label)}, ${q(b.secondary_href)}, ${q(b.image)}, ${q(b.video ?? null)}, ${q(b.mobile_video ?? null)}, ${b.position}, ${tr(bannersTr[bannerKey(b)])}
 where not exists (select 1 from public.banners where brand = ${q(b.brand)} and placement = ${q(b.placement)} and title = ${q(b.title)});`);
+}
+// Existing projects that ran an older seed: give the seeded hero banners their films (only if still untouched).
+for (const b of banners.filter((x) => x.placement === "hero" && x.video)) {
+  L.push(`update public.banners set video_url = ${q(b.video)}, mobile_video_url = ${q(b.mobile_video)}, image_url = ${q(b.image)} where brand = ${q(b.brand)} and placement = 'hero' and title = ${q(b.title)} and video_url is null and image_url like '/media/%';`);
+}
+for (const p of partners) {
+  L.push(`insert into public.partners (name, logo_url, website_url, description, brands, position, is_placeholder, translations)
+select ${q(p.name)}, ${q(p.logo)}, ${q(p.website_url)}, ${q(p.description)}, ${arr(p.brands)}, ${p.position}, true, ${tr(partnerTr)}
+where not exists (select 1 from public.partners where name = ${q(p.name)});`);
 }
 L.push("commit;");
 mkdirSync(`${root}supabase`, { recursive: true });
 writeFileSync(`${root}supabase/seed.sql`, L.join("\n") + "\n");
+
+// ---------- media-only seed for projects that already ran an older seed.sql ----------
+// Adds the brand films (video banners), gives the untouched seed hero banners their films
+// and adds the placeholder partners — without touching products, settings or anything else.
+const M = ["-- Brand films + placeholder partners for an EXISTING project (needs migration 006). Safe to re-run.", "begin;"];
+const isMedia = (l) => /placement, title, subtitle.*video_url/.test(l) && /'video'/.test(l) || l.startsWith("update public.banners set video_url") || l.startsWith("insert into public.partners");
+for (const l of L) if (isMedia(l)) M.push(l);
+M.push("commit;");
+writeFileSync(`${root}supabase/seed-media.sql`, M.join("\n") + "\n");
 console.log(`seed: ${products.length} products, ${products.reduce((n, p) => n + p.variants.length, 0)} variants`);

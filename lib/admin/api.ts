@@ -6,7 +6,7 @@
 import { SUPABASE_BUCKET } from "@/lib/config";
 import { mapProduct, PRODUCT_SELECT } from "@/lib/data/catalog";
 import { requireSupabase } from "@/lib/supabase/client";
-import type { Banner, Brand, Category, Collection, Order, OrderStatus, PaymentStatus, Product, StoreSettings } from "@/lib/types";
+import type { Banner, Brand, Category, Collection, Order, OrderStatus, Partner, PaymentStatus, Product, StoreSettings } from "@/lib/types";
 
 const sb = () => requireSupabase();
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -154,7 +154,7 @@ export async function setCollectionProducts(collectionId: string, productIds: st
   check(await sb().from("collection_products").delete().eq("collection_id", collectionId).select("product_id"));
   if (productIds.length) check(await sb().from("collection_products").insert(productIds.map((product_id, position) => ({ collection_id: collectionId, product_id, position }))).select("product_id"));
 }
-export async function reorder(table: "collections" | "categories" | "banners", ids: string[]) {
+export async function reorder(table: "collections" | "categories" | "banners" | "partners", ids: string[]) {
   await Promise.all(ids.map((id, position) => sb().from(table).update({ position }).eq("id", id)));
 }
 
@@ -162,13 +162,27 @@ export async function reorder(table: "collections" | "categories" | "banners", i
 export async function listBanners(): Promise<Banner[]> {
   return check(await sb().from("banners").select("*").order("brand").order("placement").order("position")) as Banner[];
 }
-export async function saveBanner(b: Partial<Banner> & { brand: Brand; placement: Banner["placement"]; title: string; image_path?: string | null }) {
+export async function saveBanner(b: Partial<Banner> & { brand: Brand; placement: Banner["placement"]; title: string; image_path?: string | null; video_path?: string | null; mobile_video_path?: string | null }) {
   const { id, ...rest } = b;
   if (id) check(await sb().from("banners").update(rest).eq("id", id).select("id"));
   else check(await sb().from("banners").insert(rest).select("id"));
 }
 export async function deleteBanner(id: string) {
   check(await sb().from("banners").delete().eq("id", id).select("id"));
+}
+
+// ---------- partners ----------
+export async function listPartners(): Promise<Partner[]> {
+  return check(await sb().from("partners").select("*").order("position").order("created_at")) as Partner[];
+}
+export async function savePartner(p: Partial<Partner> & { name: string; brands: Brand[] }) {
+  const { id, ...rest } = p;
+  if (id) check(await sb().from("partners").update(rest).eq("id", id).select("id"));
+  else check(await sb().from("partners").insert(rest).select("id"));
+}
+export async function deletePartner(p: Pick<Partner, "id" | "logo_path">) {
+  check(await sb().from("partners").delete().eq("id", p.id).select("id"));
+  if (p.logo_path) await sb().storage.from(SUPABASE_BUCKET).remove([p.logo_path]);
 }
 
 // ---------- settings ----------
@@ -213,15 +227,31 @@ export async function markMessage(id: string, is_read: boolean) {
 
 // ---------- storage ----------
 const MAX_BYTES = 10 * 1024 * 1024;
-const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"];
+const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml", "image/gif"];
 export function validateImage(file: File): string | null {
-  if (!TYPES.includes(file.type)) return `${file.name}: unsupported format (use JPG, PNG, WebP, AVIF or SVG).`;
+  if (!TYPES.includes(file.type)) return `${file.name}: unsupported format (use JPG, PNG, WebP, AVIF, SVG or GIF).`;
   if (file.size > MAX_BYTES) return `${file.name}: larger than 10 MB.`;
   return null;
+}
+/** Videos: MP4 (H.264) plays everywhere; WebM is smaller but not on older iPhones. 50 MB is Supabase's default upload cap. */
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const VIDEO_TYPES = ["video/mp4", "video/webm"];
+export function validateVideo(file: File): string | null {
+  if (!VIDEO_TYPES.includes(file.type)) return `${file.name}: unsupported format (use MP4 or WebM).`;
+  if (file.size > VIDEO_MAX_BYTES) return `${file.name}: larger than 50 MB — export a shorter or more compressed cut.`;
+  return null;
+}
+export async function uploadVideo(file: File, folder: string): Promise<{ url: string; path: string }> {
+  const problem = validateVideo(file);
+  if (problem) throw new Error(problem);
+  return uploadFile(file, folder);
 }
 export async function uploadImage(file: File, folder: string): Promise<{ url: string; path: string }> {
   const problem = validateImage(file);
   if (problem) throw new Error(problem);
+  return uploadFile(file, folder);
+}
+async function uploadFile(file: File, folder: string): Promise<{ url: string; path: string }> {
   const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await sb().storage.from(SUPABASE_BUCKET).upload(path, file, { cacheControl: "31536000", contentType: file.type, upsert: false });

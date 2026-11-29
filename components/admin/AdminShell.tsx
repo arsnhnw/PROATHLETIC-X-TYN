@@ -20,6 +20,7 @@ const NAV = [
   { href: "/admin/collections/", label: "a.nav.collections", icon: "M4 6h16M4 12h16M4 18h10" },
   { href: "/admin/categories/", label: "a.nav.categories", icon: "M3 7h7v7H3zm11 0h7v7h-7zM3 17h18" },
   { href: "/admin/banners/", label: "a.nav.homepage", icon: "M3 4h18v12H3zm4 16h10M9 16v4m6-4v4" },
+  { href: "/admin/partners/", label: "a.nav.partners", icon: "M8 12l2.5 2.5L16 9M7 4h10l4 4v8l-4 4H7l-4-4V8z" },
   { href: "/admin/customers/", label: "a.nav.customers", icon: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8m13 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" },
   { href: "/admin/settings/", label: "a.nav.settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-3a7.4 7.4 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14.5 2h-5l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2l.4 2.6h5l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" },
   { href: "/admin/help/", label: "a.nav.help", icon: "M12 22a10 10 0 100-20 10 10 0 000 20zm-2.5-13a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" },

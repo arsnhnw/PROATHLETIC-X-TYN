@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { Img } from "@/components/shared/Img";
 import { cx } from "@/components/shared/types";
-import { uploadImage, validateImage } from "@/lib/admin/api";
+import { uploadImage, uploadVideo, validateImage, validateVideo } from "@/lib/admin/api";
+import { assetUrl } from "@/lib/config";
 import { useI18n, type Lang, type Translations } from "@/lib/i18n";
 import type { Brand } from "@/lib/types";
 import s from "@/styles/admin/admin.module.css";
@@ -150,7 +151,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 /** Single image field with preview, validation and upload to Supabase Storage. */
-export function ImageInput({ url, onChange, folder, label, aspect = "16 / 9" }: { url: string | null; onChange: (v: { url: string | null; path: string | null }) => void; folder: string; label?: string; aspect?: string }) {
+export function ImageInput({ url, onChange, folder, label, aspect = "16 / 9", contain, hint }: { url: string | null; onChange: (v: { url: string | null; path: string | null }) => void; folder: string; label?: string; aspect?: string; contain?: boolean; hint?: string }) {
   const toast = useToast();
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);
@@ -176,10 +177,11 @@ export function ImageInput({ url, onChange, folder, label, aspect = "16 / 9" }: 
   return (
     <div className={s.imageInput}>
       <span className={s.fieldLabel}>{label ?? t("a.img.label")}</span>
-      <div className={s.imageBox} style={{ aspectRatio: aspect }}>
+      <div className={cx(s.imageBox, contain && s.logoBox)} style={{ aspectRatio: aspect }}>
         {shown ? <Img src={shown} alt="" /> : <span className={s.hint}>{t("a.img.none")}</span>}
         {busy && <span className={s.imageBusy}>{t("a.img.uploading")}</span>}
       </div>
+      {hint && <span className={s.hint}>{hint}</span>}
       <div className={s.row}>
         <label className={s.btnGhost}>
           {url ? t("a.img.replace") : t("a.img.upload")}
@@ -188,6 +190,46 @@ export function ImageInput({ url, onChange, folder, label, aspect = "16 / 9" }: 
         {url && <button type="button" className={s.btnLink} onClick={() => onChange({ url: null, path: null })}>{t("common.remove")}</button>}
       </div>
       <input className={s.input} placeholder={t("a.img.paste")} value={url ?? ""} onChange={(e) => onChange({ url: e.target.value || null, path: null })} />
+    </div>
+  );
+}
+
+/** Video field: upload MP4/WebM to Storage (or paste a URL), with an inline muted preview. */
+export function VideoInput({ url, onChange, folder, label, hint }: { url: string | null; onChange: (v: { url: string | null; path: string | null }) => void; folder: string; label: string; hint?: string }) {
+  const toast = useToast();
+  const { t } = useI18n();
+  const [busy, setBusy] = useState(false);
+  async function onFile(f: File | undefined) {
+    if (!f) return;
+    const problem = validateVideo(f);
+    if (problem) return toast("err", problem);
+    setBusy(true);
+    try {
+      const r = await uploadVideo(f, folder);
+      onChange({ url: r.url, path: r.path });
+      toast("ok", t("a.vid.uploaded"));
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : t("a.img.failed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className={s.imageInput}>
+      <span className={s.fieldLabel}>{label}</span>
+      <div className={s.imageBox} style={{ aspectRatio: "16 / 9" }}>
+        {url ? <video src={assetUrl(url)} muted loop playsInline autoPlay controls={false} /> : <span className={s.hint}>{t("a.vid.none")}</span>}
+        {busy && <span className={s.imageBusy}>{t("a.img.uploading")}</span>}
+      </div>
+      {hint && <span className={s.hint}>{hint}</span>}
+      <div className={s.row}>
+        <label className={s.btnGhost}>
+          {url ? t("a.vid.replace") : t("a.vid.upload")}
+          <input type="file" accept="video/mp4,video/webm" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+        </label>
+        {url && <button type="button" className={s.btnLink} onClick={() => onChange({ url: null, path: null })}>{t("common.remove")}</button>}
+      </div>
+      <input className={s.input} placeholder={t("a.vid.paste")} value={url ?? ""} onChange={(e) => onChange({ url: e.target.value || null, path: null })} />
     </div>
   );
 }

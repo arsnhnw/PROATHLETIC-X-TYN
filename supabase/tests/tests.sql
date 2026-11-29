@@ -187,4 +187,83 @@ do $$ declare before int; n text := current_setting('test.result')::jsonb ->> 'o
   if (select quantity from public.inventory where variant_id = vid) <> before + 2 then raise exception 'FAIL: stock after cancel %', (select quantity from public.inventory where variant_id = vid); end if;
 end $$;
 commit;
+-- ===================================================================== partners, video, WhatsApp
+\echo 'T12 partners: public reads active only, only admins write, brand assignment is validated'
+update public.partners set is_active = false where name = 'Placeholder Partner 05';
+begin;
+set local role anon;
+do $$ begin
+  if (select count(*) from public.partners) <> 4 then raise exception 'FAIL: anon should see 4 active partners, got %', (select count(*) from public.partners); end if;
+  if exists (select 1 from public.partners where not is_active) then raise exception 'FAIL: inactive partner visible'; end if;
+  if (select count(*) from public.partners where brands @> array['proathletic']) <> 3 then raise exception 'FAIL: brand filter'; end if;
+  if exists (select 1 from public.partners where not is_placeholder) then raise exception 'FAIL: seed partners must be flagged as placeholders'; end if;
+  begin
+    insert into public.partners (name, brands) values ('Hack', array['tyn']);
+    raise exception 'FAIL: anon inserted a partner';
+  exception when insufficient_privilege then null; end;
+  update public.partners set name = 'Hacked';
+  if exists (select 1 from public.partners where name = 'Hacked') then raise exception 'FAIL: anon renamed a partner'; end if;
+end $$;
+commit;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+do $$ begin
+  insert into public.partners (name, website_url, brands, position) values ('Real Partner', 'https://example.com', array['proathletic'], 10);
+  update public.partners set is_active = true where name = 'Placeholder Partner 05';
+  if (select count(*) from public.partners where is_active) <> 6 then raise exception 'FAIL: admin partner writes'; end if;
+  begin
+    insert into public.partners (name, brands) values ('Bad brand', array['nike']);
+    raise exception 'FAIL: unknown brand accepted';
+  exception when check_violation then null; end;
+  begin
+    insert into public.partners (name, brands) values ('No brand', '{}');
+    raise exception 'FAIL: partner without brand accepted';
+  exception when check_violation then null; end;
+  begin
+    insert into public.partners (name, brands, website_url) values ('Bad url', array['tyn'], 'javascript:alert(1)');
+    raise exception 'FAIL: unsafe website url accepted';
+  exception when check_violation then null; end;
+  -- video banners
+  insert into public.banners (brand, placement, title, image_url, video_url) values ('tyn', 'video', 'Test film', '/media/video/tyn-oyu.jpg', 'https://cdn.example.com/film.mp4');
+  begin
+    insert into public.banners (brand, placement, title, video_url) values ('tyn', 'video', 'Bad film', 'javascript:alert(1)');
+    raise exception 'FAIL: unsafe video url accepted';
+  exception when check_violation then null; end;
+  -- WhatsApp number format
+  update public.store_settings set whatsapp_number = '77001234567' where brand = 'tyn';
+  begin
+    update public.store_settings set whatsapp_number = '+7 700 123' where brand = 'tyn';
+    raise exception 'FAIL: malformed WhatsApp number accepted';
+  exception when check_violation then null; end;
+end $$;
+commit;
+do $$ begin
+  if (select count(*) from public.banners where placement = 'video') < 4 then raise exception 'FAIL: seed video banners missing'; end if;
+  if exists (select 1 from public.banners where placement = 'hero' and brand = 'tyn' and video_url is null) then raise exception 'FAIL: TYN hero film missing'; end if;
+end $$;
+
+\echo 'T13 WhatsApp checkout creates a real order and the summary carries everything the message needs'
+begin;
+set local role anon;
+select set_config('test.wa', (public.place_order(
+  (select jsonb_build_array(jsonb_build_object('variant_id', v.id, 'quantity', 2)) from public.product_variants v join public.inventory i on i.variant_id = v.id join public.products p on p.id = v.product_id where p.slug = 'performance-cap' and i.quantity > 1 limit 1),
+  '{"email":"wa@example.com","name":"Dana Whatsapp","phone":"+7 701 555 44 33"}', '{"line1":"Satpayev 30, apt 12","line2":"Entrance 2","city":"Almaty"}', 'whatsapp', 'Call before delivery'))::text, false);
+commit;
+begin;
+set local role anon;
+do $$ declare r jsonb := current_setting('test.wa')::jsonb; o jsonb; begin
+  o := public.get_order_summary(r ->> 'order_number', 'wa@example.com');
+  if o is null then raise exception 'FAIL: WhatsApp order not found'; end if;
+  if o ->> 'payment_method' <> 'whatsapp' or o ->> 'payment_status' <> 'unpaid' or o ->> 'status' <> 'pending' then raise exception 'FAIL: WhatsApp order state %', o; end if;
+  if o ->> 'phone' <> '+7 701 555 44 33' or o ->> 'notes' <> 'Call before delivery' then raise exception 'FAIL: summary phone/notes %', o; end if;
+  if (o -> 'items' -> 0 ->> 'sku') is null or (o -> 'items' -> 0 ->> 'quantity')::int <> 2 then raise exception 'FAIL: summary items %', o -> 'items'; end if;
+  if (o ->> 'total')::numeric <> (o ->> 'subtotal')::numeric + (o ->> 'shipping_total')::numeric then raise exception 'FAIL: totals'; end if;
+  if o -> 'brands' <> '["proathletic"]'::jsonb then raise exception 'FAIL: brands %', o -> 'brands'; end if;
+  begin
+    perform public.place_order(jsonb_build_array(jsonb_build_object('variant_id', (select id from public.product_variants limit 1), 'quantity', 1)), '{"email":"a@b.cd","name":"Ab Cd","phone":"87001234567"}', '{"line1":"Street 1","city":"Almaty"}', 'telegram');
+    raise exception 'FAIL: unknown payment method accepted';
+  exception when invalid_parameter_value then null; end;
+end $$;
+commit;
 \echo 'ALL TESTS PASSED'

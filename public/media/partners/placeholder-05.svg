@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 80" width="260" height="80" role="img" aria-label="Placeholder partner logo 05">
+<!-- PLACEHOLDER LOGO — not a real partner. Replace in /admin → Partners. -->
+<path d="M18 52 q11 -30 22 0 t22 0" fill="none" stroke="#222" stroke-width="6" stroke-linecap="round"/><path d="M18 34 q11 -30 22 0 t22 0" fill="none" stroke="#222" stroke-width="6" stroke-linecap="round" opacity=".45"/>
+<text x="80" y="38" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="#222">PARTNER 05</text>
+<text x="80" y="58" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" letter-spacing="2.4" fill="#777">PLACEHOLDER LOGO</text>
+</svg>
