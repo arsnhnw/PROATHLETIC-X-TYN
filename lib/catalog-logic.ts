@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { effectivePrice, imagesForColor, isOnSale, sortSizes, uniqueColors, uniqueSizes } from "@/lib/format";
 import type { Brand, Product, Variant } from "@/lib/types";
 
@@ -32,8 +32,21 @@ export interface StoreState {
 
 export const EMPTY_STATE: StoreState = { view: "all", brand: null, categories: [], sizes: [], maxPrice: null, collection: null, onlySale: false, sort: "featured", page: 1 };
 
-/** Rows of 2, 3 and 4 cards all come out even. */
+/** One page of the catalogue fills one screen: 6 × 2 on a computer, 4 × 3 on a tablet, 2 × 2 on a phone. */
 export const PAGE_SIZE = 12;
+const PAGE_SIZE_PHONE = 4;
+
+export function usePageSize(): number {
+  const [size, setSize] = useState(PAGE_SIZE);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const pick = () => setSize(mq.matches ? PAGE_SIZE_PHONE : PAGE_SIZE);
+    pick();
+    mq.addEventListener("change", pick);
+    return () => mq.removeEventListener("change", pick);
+  }, []);
+  return size;
+}
 
 export function productsInView(products: Product[], view: View): Product[] {
   switch (view) {

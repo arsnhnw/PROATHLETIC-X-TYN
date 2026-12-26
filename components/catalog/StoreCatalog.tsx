@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cx } from "@/components/shared/types";
-import { activeFilterCount, EMPTY_STATE, facets as facetsOf, filterProducts, PAGE_SIZE, productsInView, readState, SORT_OPTIONS, sortProducts, VIEWS, writeState, type SortKey, type StoreState } from "@/lib/catalog-logic";
+import { activeFilterCount, EMPTY_STATE, facets as facetsOf, filterProducts, productsInView, readState, SORT_OPTIONS, sortProducts, usePageSize, VIEWS, writeState, type SortKey, type StoreState } from "@/lib/catalog-logic";
 import { getStore } from "@/lib/data/catalog";
 import { formatMoney } from "@/lib/format";
 import { useLive } from "@/lib/hooks";
@@ -52,9 +52,20 @@ export function StoreCatalog({ store: s0 }: { store: Catalog }) {
   );
   const chosenCollection = store.collections.find((c) => c.slug === f.collection);
 
-  const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
+  const size = usePageSize();
+  const pages = Math.max(1, Math.ceil(found.length / size));
   const page = Math.min(f.page, pages);
-  const shown = found.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const shown = found.slice((page - 1) * size, page * size);
+  const turn = (n: number) => { if (n >= 1 && n <= pages) { go({ ...f, page: n }, "push"); toTop(); } };
+  // phones: swipe the grid sideways to turn the page
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swipe = (e: React.TouchEvent) => {
+    const from = touch.current;
+    touch.current = null;
+    if (!from) return;
+    const dx = e.changedTouches[0].clientX - from.x;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(e.changedTouches[0].clientY - from.y)) turn(page + (dx < 0 ? 1 : -1));
+  };
   const clear = () => go({ ...EMPTY_STATE, view: f.view, sort: f.sort }, "replace");
   const label = (v: (typeof VIEWS)[number]) => t(`store.${v}`);
 
@@ -68,7 +79,7 @@ export function StoreCatalog({ store: s0 }: { store: Catalog }) {
   ];
 
   return (
-    <section ref={top} id="catalog" className={cx(s.catalog, f.view === "tyn" && s.tyn, f.view === "proathletic" && s.pa)} aria-label={t("nav.catalog")}>
+    <section ref={top} id="catalog" className={cx(s.catalog, (chips.length > 0 || (f.view === "collection" && collections.length > 1)) && s.extra)} aria-label={t("nav.catalog")}>
       <Suspense fallback={null}><UrlState onChange={setF} /></Suspense>
       <div className={s.bar}>
         <div className={s.views} role="tablist" aria-label={t("nav.catalog")}>
@@ -109,7 +120,7 @@ export function StoreCatalog({ store: s0 }: { store: Catalog }) {
         {error && <p className={s.error} role="status">{t("shop.liveError", { error })}</p>}
 
         {shown.length > 0 ? (
-          <div className={s.grid}>{shown.map((p, i) => <StoreCard key={p.id} product={p} priority={i < 4} />)}</div>
+          <div className={s.grid} onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }} onTouchEnd={swipe}>{shown.map((p, i) => <StoreCard key={p.id} product={p} priority={i < 6} />)}</div>
         ) : (
           <div className={s.empty}>
             <p>{t("shop.emptyTitle")}</p>
@@ -119,9 +130,9 @@ export function StoreCatalog({ store: s0 }: { store: Catalog }) {
 
         {pages > 1 && (
           <nav className={s.pages} aria-label={t("store.pages")}>
-            {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-              <button key={n} type="button" aria-current={n === page ? "page" : undefined} aria-label={t("store.page", { n })} onClick={() => { go({ ...f, page: n }, "push"); top.current?.scrollIntoView(); }}>{n}</button>
-            ))}
+            <button type="button" onClick={() => turn(page - 1)} disabled={page === 1} aria-label={t("common.prev")}>←</button>
+            <span aria-current="page" aria-label={t("store.page", { n: page })}>{page} / {pages}</span>
+            <button type="button" onClick={() => turn(page + 1)} disabled={page === pages} aria-label={t("common.next")}>→</button>
           </nav>
         )}
       </div>

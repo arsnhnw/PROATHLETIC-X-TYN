@@ -5,7 +5,7 @@ One store for two brands, with one catalogue, one search and one bag:
 - **TYN**: modern Kazakh streetwear (Almaty): cream, deep turquoise, the official wordmark. Instagram: [@pro.tyn.kz](https://www.instagram.com/pro.tyn.kz).
 - **PROATHLETIC**: performance sportswear: black, neon lime, condensed italic type.
 
-The home page is the whole store: full-screen video → catalogue → partners → contacts. The switches ALL / COLLECTION / BESTSELLERS / TYN / PROATHLETIC filter the same grid, and the brand switches also change its colours. Product pages keep each brand's own design.
+The home page is the whole store: full-screen video → catalogue → partners → contacts. One page of the catalogue fills one screen, so there is nothing to scroll: pages turn with the arrows or a swipe. The switches ALL / COLLECTION / BESTSELLERS / TYN / PROATHLETIC filter the same grid; brand is also a filter. Product pages keep each brand's own design.
 
 📘 **Русские инструкции:** [подключение Supabase и публикация](docs/SUPABASE_SETUP_RU.md) · [руководство по админ-панели](ADMIN_GUIDE.md)
 

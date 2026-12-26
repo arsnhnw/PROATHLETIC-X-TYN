@@ -11,12 +11,15 @@ video.mediaOn { opacity: 1; }
 .ctrl:hover { opacity: 1; }
 .ctrl svg { width: 22px; height: 22px; }
 
-.partners { padding: clamp(40px, 6vw, 80px) clamp(16px, 3vw, 40px); border-top: 1px solid var(--pl-line); }
-.partners h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px; }
-.partnerList { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px 16px; }
+/* one tap from the film to the catalogue */
+.down { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 44px; height: 44px; display: grid; place-items: center; color: #fff; z-index: 2; }
+
+.partners { padding: 24px clamp(16px, 3vw, 40px); border-top: 1px solid var(--pl-line); }
+.partners h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+.partnerList { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; }
 .partner a, .partner > div { display: grid; gap: 6px; justify-items: center; text-align: center; }
-.partnerBox { width: 100%; height: 72px; display: grid; place-items: center; }
-.partnerLogo { max-width: 150px; max-height: 56px; width: 100%; height: 100%; object-fit: contain; }
+.partnerBox { width: 100%; height: 56px; display: grid; place-items: center; }
+.partnerLogo { max-width: 150px; max-height: 44px; width: 100%; height: 100%; object-fit: contain; }
 .partnerName { font-weight: 800; font-size: 17px; }
 .partnerTag { font-size: 11px; color: var(--pl-mute); }
 
@@ -25,5 +28,7 @@ video.mediaOn { opacity: 1; }
   .title { font-size: clamp(36px, 12.4vw, 84px); }
   .title span:first-child { display: inline; }
   .controls { bottom: auto; top: 64px; right: 8px; }
-  .partnerList { grid-template-columns: repeat(2, 1fr); }
+  .title { bottom: 64px; }
+  .partnerList { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .partnerList > li { flex: none; width: 132px; }
 }

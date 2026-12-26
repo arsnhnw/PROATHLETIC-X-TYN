@@ -27,6 +27,7 @@ export function StoreHome({ store, partners: p0 }: { store: Catalog; partners: P
           sound={false}
         />
         <h1 className={s.title}><span>TYN</span> <i>×</i> <span>PROATHLETIC</span></h1>
+        <a href="#catalog" className={s.down} aria-label={t("nav.catalog")}><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" strokeWidth="2" /></svg></a>
       </section>
       <StoreCatalog store={store} />
       {partners.length > 0 && (
