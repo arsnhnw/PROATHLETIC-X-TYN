@@ -1,6 +1,6 @@
 /* One page of the catalogue = one screen. The photo takes the height the other rows leave free. */
 .catalog {
-  --c-bg: #ffffff; --c-ink: #1a2408; --c-mute: #646c52; --c-line: #dfe5cf; --c-tile: #f2f5e8; --c-on: #4d7000; --c-on-ink: #ffffff;
+  --c-bg: #d3ddb8; --c-ink: #1a2408; --c-mute: #4a5433; --c-line: #b3c08f; --c-tile: #c5d1a5; --c-on: #3a5500; --c-on-ink: #ffffff;
   --rows: 2; --info: 101px; --gap: 16px; --more: 0px;
   --photo: clamp(110px, calc((100svh - 60px - 56px - 108px - var(--more) - (var(--rows) - 1) * var(--gap)) / var(--rows) - var(--info)), 420px);
   background: var(--c-bg); color: var(--c-ink); scroll-margin-top: 60px;
