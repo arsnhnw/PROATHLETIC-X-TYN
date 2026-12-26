@@ -54,9 +54,10 @@ jobs:
         run: node scripts/check-i18n.mjs
       - name: Build static site
         env:
-          # Set these in Settings → Secrets and variables → Actions (Variables tab is fine: both are public values).
-          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # The store's own project. Both values are public (they are in every page of the site); the data is
+          # protected by RLS. To use another project, set the variables in Settings → Secrets and variables → Actions.
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://iilblcbsvdobmdgixkhn.supabase.co' }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlpbGJsY2JzdmRvYm1kZ2l4a2huIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgyNzcwNTAsImV4cCI6MjExMzg1MzA1MH0.igpmY9d3xgQflySVCHq8b1b2NrmD8EtuYaQCw43QnVc' }}
           NEXT_PUBLIC_PAYMENT_PROVIDER: ${{ vars.NEXT_PUBLIC_PAYMENT_PROVIDER }}
           # Optional default business WhatsApp number for checkout (a number saved in /admin → Settings overrides it).
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}

@@ -75,6 +75,8 @@
 
 ## Шаг 5. Добавьте ключи в GitHub
 
+> База магазина уже подключена: её адрес и публичный ключ записаны в `.github/workflows/deploy.yml`. Этот шаг нужен, только если вы переходите на **другой** проект Supabase.
+
 1. Откройте репозиторий: **Settings → Secrets and variables → Actions → вкладка Variables → New repository variable**.
 2. Создайте две переменные:
    - `NEXT_PUBLIC_SUPABASE_URL` — Project URL;
