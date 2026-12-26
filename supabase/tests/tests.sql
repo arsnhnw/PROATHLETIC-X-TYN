@@ -22,9 +22,13 @@ do $$ begin
     insert into public.products (brand, slug, name, price) values ('tyn', 'hack', 'Hack', 1);
     raise exception 'FAIL: anon inserted a product';
   exception when insufficient_privilege then null; end;
-  update public.products set price = 1 where slug = 'teren-tee';
+  begin
+    update public.products set price = 1 where slug = 'teren-tee';
+  exception when insufficient_privilege then null; end;
   if (select price from public.products where slug = 'teren-tee') = 1 then raise exception 'FAIL: anon changed a price'; end if;
-  update public.inventory set quantity = 999;
+  begin
+    update public.inventory set quantity = 999;
+  exception when insufficient_privilege then null; end;
   if exists (select 1 from public.inventory where quantity = 999) then raise exception 'FAIL: anon changed stock'; end if;
 end $$;
 \echo 'T3 anon cannot insert or read orders directly'
@@ -113,7 +117,9 @@ set local role anon;
 do $$ declare n text := current_setting('test.result')::jsonb ->> 'order_number'; begin
   if public.get_order_summary(n, 'guest@example.com') is null then raise exception 'FAIL: lookup with correct email'; end if;
   if public.get_order_summary(n, 'someone@else.com') is not null then raise exception 'FAIL: lookup with wrong email leaked order'; end if;
-  if exists (select 1 from public.orders) then raise exception 'FAIL: anon can read orders table'; end if;
+  begin
+    if exists (select 1 from public.orders) then raise exception 'FAIL: anon can read orders table'; end if;
+  exception when insufficient_privilege then null; end;
 end $$;
 commit;
 
@@ -201,7 +207,9 @@ do $$ begin
     insert into public.partners (name, brands) values ('Hack', array['tyn']);
     raise exception 'FAIL: anon inserted a partner';
   exception when insufficient_privilege then null; end;
-  update public.partners set name = 'Hacked';
+  begin
+    update public.partners set name = 'Hacked';
+  exception when insufficient_privilege then null; end;
   if exists (select 1 from public.partners where name = 'Hacked') then raise exception 'FAIL: anon renamed a partner'; end if;
 end $$;
 commit;
@@ -267,6 +275,15 @@ do $$ declare r jsonb := current_setting('test.wa')::jsonb; o jsonb; begin
   exception when invalid_parameter_value then null; end;
 end $$;
 commit;
+\echo 'T17 table privileges are the written-out minimum'
+do $$ declare bad text; begin
+  select string_agg(table_name || ':' || privilege_type, ', ') into bad from information_schema.role_table_grants
+    where table_schema = 'public' and grantee = 'anon' and privilege_type <> 'SELECT';
+  if bad is not null then raise exception 'FAIL: anon has more than read access: %', bad; end if;
+  select string_agg(table_name, ', ') into bad from information_schema.role_table_grants
+    where table_schema = 'public' and grantee = 'anon' and table_name in ('orders', 'order_items', 'user_roles', 'profiles', 'addresses', 'newsletter_subscribers', 'contact_messages');
+  if bad is not null then raise exception 'FAIL: anon can read private tables: %', bad; end if;
+end $$;
 \echo 'T14 site settings: public read, admin-only write'
 begin; set local role anon;
 do $$ begin
@@ -334,7 +351,9 @@ begin; set local role anon;
 select public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000001', jsonb_build_array(jsonb_build_object('variant_id', (select vid from t_wa), 'quantity', 1, 'price', 1)));
 select public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000001', jsonb_build_array(jsonb_build_object('variant_id', (select vid from t_wa), 'quantity', 3)), '{"name":"Dana","phone":"+7 700 111 22 33"}');
 do $$ begin
-  if exists (select 1 from public.orders) then raise exception 'FAIL: anon can read orders'; end if;
+  begin
+    if exists (select 1 from public.orders) then raise exception 'FAIL: anon can read orders'; end if;
+  exception when insufficient_privilege then null; end;
   begin
     perform public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000002', '[]');
     raise exception 'FAIL: empty bag accepted';

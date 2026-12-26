@@ -74,7 +74,7 @@ The number lives in one place, `site_settings.whatsapp_number` (/admin → Гл�
 
 ## Connect Supabase (go live)
 
-1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (8 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only the migrations you have not run yet, usually just `20261226000008_unified_store.sql`. It does not change products, prices or orders.
+1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (9 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only the migrations you have not run yet, usually `20261226000008_unified_store.sql` and `20261226000009_grants.sql`. They do not change products, prices or orders.
 2. In **Auth → Providers → Email**, disable sign-ups. Then create your own user under **Auth → Users** and grant it the owner role:
    ```sql
    insert into public.user_roles (user_id, role)
