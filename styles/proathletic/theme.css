@@ -1,17 +1,17 @@
 /* =====================================================================
-   PROATHLETIC DESIGN SYSTEM — dark lime with flag sky blue and gold
+   PROATHLETIC DESIGN SYSTEM — black and lime
    Scoped to [data-brand="proathletic"]; independent from TYN.
    ===================================================================== */
 [data-brand="proathletic"] {
-  --pa-black: #10160a;
-  --pa-ink: #161d0d;
-  --pa-char: #1e2712;
-  --pa-char-2: #2b371a;
+  --pa-black: #0b0b0c;
+  --pa-ink: #121214;
+  --pa-char: #1b1c1f;
+  --pa-char-2: #26282c;
   --pa-steel: #8b8f96;
   --pa-mute: #a9adb3;
   --pa-white: #f5f5f3;
-  --pa-lime: #a4d600;
-  --pa-lime-dim: #86b000;
+  --pa-lime: #c6ff00;
+  --pa-lime-dim: #a8d900;
   --pa-orange: #fec50c; /* promotions, limited drops, urgent CTAs only */
   --pa-line: rgba(245, 245, 243, 0.12);
   --pa-line-strong: rgba(245, 245, 243, 0.28);

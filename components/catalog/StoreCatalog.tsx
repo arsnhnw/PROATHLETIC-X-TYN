@@ -69,6 +69,9 @@ export function StoreCatalog({ store: s0 }: { store: Catalog }) {
   const clear = () => go({ ...EMPTY_STATE, view: f.view, sort: f.sort }, "replace");
   const label = (v: (typeof VIEWS)[number]) => t(`store.${v}`);
 
+  // one brand on screen (its tab or the brand filter) → its own colours; both → each card wears its brand's
+  const theme = f.view === "tyn" || f.view === "proathletic" ? f.view : f.brand ?? "all";
+
   const chips: { key: string; text: string; off: Partial<StoreState> }[] = [
     ...f.categories.map((c) => ({ key: `c-${c}`, text: categories.find((x) => x.slug === c)?.name ?? c, off: { categories: f.categories.filter((x) => x !== c) } })),
     ...f.sizes.map((z) => ({ key: `s-${z}`, text: z, off: { sizes: f.sizes.filter((x) => x !== z) } })),
@@ -79,7 +82,7 @@ export function StoreCatalog({ store: s0 }: { store: Catalog }) {
   ];
 
   return (
-    <section ref={top} id="catalog" className={cx(s.catalog, (chips.length > 0 || (f.view === "collection" && collections.length > 1)) && s.extra)} aria-label={t("nav.catalog")}>
+    <section ref={top} id="catalog" data-theme={theme} className={cx(s.catalog, (chips.length > 0 || (f.view === "collection" && collections.length > 1)) && s.extra)} aria-label={t("nav.catalog")}>
       <Suspense fallback={null}><UrlState onChange={setF} /></Suspense>
       <div className={s.bar}>
         <div className={s.views} role="tablist" aria-label={t("nav.catalog")}>

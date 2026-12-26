@@ -5,6 +5,9 @@
   --pl-lime: #4d7000; --pl-deep: #2c3f07; --pl-sky: #00afca; --pl-gold: #fec50c; --pl-err: #b3321f; --pl-warn: #a2650a;
   min-height: 100vh; display: flex; flex-direction: column; background: var(--pl-bg); color: var(--pl-ink); font-family: var(--font-platform), system-ui, sans-serif; font-size: 15px; line-height: 1.5;
 }
+/* the header and footer follow the brand on screen (catalogue tab or product page) */
+.root:has([data-theme="proathletic"], [data-brand="proathletic"]) { --pl-deep: #000; --pl-gold: #c6ff00; --pl-foot: #0b0b0c; --pl-foot-ink: #f5f5f3; }
+.root:has([data-theme="tyn"], [data-brand="tyn"]) { --pl-deep: #005563; }
 .demo { background: #fff1c4; color: #3b2f00; font-size: 12px; text-align: center; padding: 6px 16px; }
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: 8px; top: 8px; z-index: 100; padding: 10px 14px; background: #fff; color: #111; }
@@ -27,7 +30,7 @@
 /* centred column for bag, checkout, search and help pages */
 .page { max-width: 1240px; margin: 0 auto; padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px) clamp(48px, 6vw, 96px); }
 
-.footer { border-top: 5px solid var(--pl-gold); background: var(--pl-sky); color: var(--pl-ink); font-size: 14px; padding: 24px clamp(16px, 3vw, 40px) 16px; }
+.footer { border-top: 5px solid var(--pl-gold); background: var(--pl-foot, var(--pl-sky)); color: var(--pl-foot-ink, var(--pl-ink)); font-size: 14px; padding: 24px clamp(16px, 3vw, 40px) 16px; }
 .footerTop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 24px; }
 .footer h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
 .footer li { padding: 2px 0; overflow-wrap: anywhere; }

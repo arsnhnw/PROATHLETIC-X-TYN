@@ -1,5 +1,5 @@
 .card { min-width: 0; display: flex; flex-direction: column; }
-.media { position: relative; display: block; height: var(--photo, 300px); background: var(--c-tile, #f3f3f1); overflow: hidden; }
+.media { position: relative; display: block; height: var(--photo, 300px); border-bottom: 3px solid var(--c-on, #111); background: var(--c-tile, #f3f3f1); overflow: hidden; }
 .img { width: 100%; height: 100%; object-fit: cover; }
 .second { display: none; position: absolute; inset: 0; opacity: 0; }
 @media (hover: hover) { .second { display: block; } .media:hover .second { opacity: 1; } }
@@ -7,7 +7,11 @@
 .info { padding-top: 8px; display: grid; gap: 2px; }
 .brand { height: 16px; display: flex; align-items: center; }
 .tynLogo { height: 11px; width: auto; }
-.tyn .brand { color: #005563; }
+.tyn .brand { color: var(--c-ink); }
+/* both brands on screen: each card in its own colours */
+:global([data-theme="all"]) .card .info { padding: 8px 8px 0; background: var(--c-bg); color: var(--c-ink); }
+:global([data-theme="all"]) .tyn { --c-bg: #00afca; --c-ink: #04252b; --c-mute: #053a44; --c-on: #fec50c; --c-on-ink: #04252b; }
+:global([data-theme="all"]) .pa { --c-bg: #0b0b0c; --c-ink: #f5f5f3; --c-mute: #a9adb3; --c-on: #c6ff00; --c-on-ink: #0b0b0c; }
 .paLogo { font-size: 15px; }
 .name { font-size: 14px; font-weight: 600; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .name a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -19,6 +23,7 @@
 .sizes button:hover:not(:disabled) { background: var(--c-on, #111); color: var(--c-on-ink, #fff); }
 .sizes button:disabled { color: var(--c-mute, #6b6b66); opacity: 0.55; text-decoration: line-through; }
 .msg { font-size: 12px; color: var(--c-mute, #6b6b66); }
+@media (max-width: 767px) { :global([data-theme="all"]) .sizes { margin-left: -4px; } :global([data-theme="all"]) .sizes button { min-width: 24px; padding: 0 4px; } }
 /* the brand marks follow the colours of the switch that is on */
 .paLogo { --pa-font-display: "Barlow Condensed", "Arial Narrow", sans-serif; --pa-white: var(--c-ink, #111); gap: 4px; }
 .paLogo > span:last-child { font-size: 18px; }

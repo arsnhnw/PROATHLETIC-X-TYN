@@ -7,11 +7,17 @@
 }
 .extra { --more: 48px; }
 
+/* PROATHLETIC: black and lime. TYN: the sky blue and gold of the flag. */
+.catalog[data-theme="proathletic"] { --c-bg: #0b0b0c; --c-ink: #f5f5f3; --c-mute: #a9adb3; --c-line: #34373c; --c-tile: #1b1c1f; --c-on: #c6ff00; --c-on-ink: #0b0b0c; color-scheme: dark; }
+.catalog[data-theme="tyn"] { --c-bg: #00afca; --c-ink: #04252b; --c-mute: #053a44; --c-line: #0790a6; --c-tile: #7fd7e4; --c-on: #fec50c; --c-on-ink: #04252b; }
+.catalog { transition: background 0.25s; }
+
 .bar { position: sticky; top: 60px; z-index: 30; background: var(--c-bg); border-bottom: 1px solid var(--c-line); }
 .views { display: flex; gap: clamp(20px, 3vw, 40px); height: 56px; padding: 0 clamp(16px, 3vw, 40px); overflow-x: auto; scrollbar-width: none; }
 .views::-webkit-scrollbar { display: none; }
 .view { flex: none; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--c-mute); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
-.view:hover { color: var(--c-ink); border-bottom-color: var(--pl-sky); }
+.view:hover { color: var(--c-ink); }
+.view:hover:not(.viewOn) { border-bottom-color: var(--c-line); }
 .viewOn { color: var(--c-ink); border-bottom-color: var(--c-on); }
 
 .inner { padding: 4px clamp(16px, 3vw, 40px) 8px; max-width: 1800px; margin: 0 auto; }
