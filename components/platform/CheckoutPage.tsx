@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Img } from "@/components/shared/Img";
 import { useCart } from "@/lib/cart/CartContext";
 import { cardPaymentsEnabled, placeOrder, startCardPayment, type PaymentMethod } from "@/lib/checkout";
 import { isSupabaseConfigured } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { colourLabel, useI18n } from "@/lib/i18n";
-import { whatsappConfigured } from "@/lib/whatsapp";
+import { siteWhatsAppNumber } from "@/lib/whatsapp";
+import { useSite } from "./SiteContext";
 import { useShippingSettings } from "./useShipping";
-import { WhatsAppIcon } from "./WhatsAppIcon";
 import s from "@/styles/shared/commerce.module.css";
 
 /** City value is stored in English (for the courier); the label is translated. */
@@ -28,20 +28,20 @@ export function CheckoutPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [fatal, setFatal] = useState<string | null>(null);
-  // WhatsApp checkout is on whenever a business number is configured (admin settings or env).
-  const viaWhatsApp = whatsappConfigured(ship.settings);
-  const payWith: PaymentMethod = viaWhatsApp ? "whatsapp" : method;
+  // With a WhatsApp number set, orders are placed from the bag; this form is for
+  // stores that take card payments or have no number yet.
+  const toBag = !!siteWhatsAppNumber(useSite()) && !cardPaymentsEnabled;
+  useEffect(() => {
+    if (toBag) router.replace("/cart/");
+  }, [toBag, router]);
 
-  if (!cart.ready) return <p className={s.muted}>{t("common.loading")}</p>;
+  if (!cart.ready || toBag) return <p className={s.muted}>{t("common.loading")}</p>;
   if (cart.items.length === 0)
     return (
       <div className={s.emptyState}>
         <h1>{t("co.nothing")}</h1>
         <p>{t("cart.emptyTitle")}</p>
-        <div className={s.brandBtns}>
-          <Link href="/tyn/shop/" className={s.btnTyn}>{t("cart.shopTyn")}</Link>
-          <Link href="/proathletic/shop/" className={s.btnPa}>{t("cart.shopPa")}</Link>
-        </div>
+        <Link href="/#catalog" className={s.primary}>{t("cart.toCatalog")}</Link>
       </div>
     );
 
@@ -75,15 +75,10 @@ export function CheckoutPage() {
         phone: v("phone"),
         address: { full_name: v("name"), phone: v("phone"), line1: v("line1"), line2: v("line2") || undefined, city: v("city"), region: v("region") || undefined, postal_code: v("postal") || undefined, country: "KZ" },
         notes: v("notes") || undefined,
-        paymentMethod: payWith,
+        paymentMethod: method,
       });
       cart.clear();
-      if (payWith === "whatsapp") {
-        // The confirmation page loads the saved order and opens WhatsApp with it pre-filled.
-        router.push(`/checkout/confirmation/?order=${order.order_number}&email=${encodeURIComponent(v("email"))}&wa=1`);
-        return;
-      }
-      if (payWith === "card") {
+      if (method === "card") {
         window.location.href = await startCardPayment(order, v("email"));
         return;
       }
@@ -131,15 +126,6 @@ export function CheckoutPage() {
             <strong>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</strong>
           </div>
         </fieldset>
-        {viaWhatsApp ? (
-          <fieldset>
-            <legend>4. {t("co.payment")}</legend>
-            <div className={s.waNote}>
-              <WhatsAppIcon className={s.waIcon} />
-              <span><b>{t("wa.co.title")}</b><span>{t("wa.co.text")}</span></span>
-            </div>
-          </fieldset>
-        ) : (
           <fieldset>
             <legend>4. {t("co.payment")}</legend>
             {cardPaymentsEnabled ? (
@@ -159,21 +145,18 @@ export function CheckoutPage() {
               <span><b>{t("co.bank")}</b><span>{t("co.bankText")}</span></span>
             </label>
           </fieldset>
-        )}
         <label className={s.terms}>
           <input type="checkbox" name="terms" /> {t("co.agree")} <Link href="/returns/">{t("pdp.returnsPolicy")}</Link> · <Link href="/shipping/">{t("co.deliveryTerms")}</Link>
         </label>
         {err("terms")}
         {fatal && <p className={s.error} role="alert">{fatal} {fatal === t("co.bagChanged") && <Link href="/cart/">{t("co.review")} →</Link>}</p>}
-        <button type="submit" className={viaWhatsApp ? `${s.primary} ${s.waBtn}` : s.primary} disabled={submitting || !isSupabaseConfigured || !ship.ready}>
-          {viaWhatsApp && !submitting && <WhatsAppIcon className={s.waBtnIcon} />}
+        <button type="submit" className={s.primary} disabled={submitting || !isSupabaseConfigured || !ship.ready}>
           {submitting
             ? t("co.placing")
-            : payWith === "card"
+            : method === "card"
               ? t("co.pay", { amount: formatMoney(cart.subtotal + ship.fee) })
               : `${t("co.place")} · ${formatMoney(cart.subtotal + ship.fee)}`}
         </button>
-        {viaWhatsApp && <p className={s.small}>{t("wa.co.after")}</p>}
       </section>
 
       <aside className={s.summary}>

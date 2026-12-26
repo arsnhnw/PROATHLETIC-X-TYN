@@ -6,7 +6,7 @@
 import { SUPABASE_BUCKET } from "@/lib/config";
 import { mapProduct, PRODUCT_SELECT } from "@/lib/data/catalog";
 import { requireSupabase } from "@/lib/supabase/client";
-import type { Banner, Brand, Category, Collection, Order, OrderStatus, Partner, PaymentStatus, Product, StoreSettings } from "@/lib/types";
+import type { Brand, Category, Collection, Order, OrderStatus, Partner, PaymentStatus, Product, SiteSettings, StoreSettings } from "@/lib/types";
 
 const sb = () => requireSupabase();
 function check<T>(res: { data: T | null; error: { message: string } | null }): T {
@@ -22,6 +22,17 @@ export async function signIn(email: string, password: string) {
 export async function sendMagicLink(email: string, redirectTo: string) {
   const { error } = await sb().auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo, shouldCreateUser: false } });
   if (error) throw new Error(error.message);
+}
+/** Emails a one-time link to /admin/reset/. */
+export async function sendPasswordReset(email: string, redirectTo: string) {
+  const { error } = await sb().auth.resetPasswordForEmail(email, { redirectTo });
+  if (error) throw new Error(error.message);
+}
+export async function setNewPassword(password: string) {
+  const { error } = await sb().auth.updateUser({ password });
+  if (error) throw new Error(error.message);
+  // whoever was signed in elsewhere with the old password is signed out
+  await sb().auth.signOut({ scope: "others" });
 }
 export async function signOut() {
   await sb().auth.signOut();
@@ -60,7 +71,7 @@ export async function listProducts(): Promise<Product[]> {
   return (rows as Record<string, unknown>[]).map(mapProduct);
 }
 export async function getProductById(id: string): Promise<(Product & { category_id: string | null; collection_ids: string[]; seo_title: string | null; seo_description: string | null }) | null> {
-  const row = check(await sb().from("products").select(`${PRODUCT_SELECT}, category_id, seo_title, seo_description, col_links:collection_products(collection_id)`).eq("id", id).maybeSingle()) as Record<string, unknown> | null;
+  const row = check(await sb().from("products").select(`${PRODUCT_SELECT}, col_links:collection_products(collection_id)`).eq("id", id).maybeSingle()) as Record<string, unknown> | null;
   if (!row) return null;
   return {
     ...mapProduct(row),
@@ -86,6 +97,7 @@ export interface ProductPayload {
   is_bestseller: boolean;
   is_new: boolean;
   is_limited: boolean;
+  in_collection: boolean;
   is_published: boolean;
   position: number;
   seo_title: string;
@@ -98,7 +110,7 @@ export interface ProductPayload {
 export async function saveProduct(p: ProductPayload): Promise<string> {
   return check(await sb().rpc("admin_save_product", { p })) as string;
 }
-export async function setProductFlags(id: string, patch: Partial<Pick<Product, "is_published" | "is_featured" | "is_bestseller" | "is_new">>) {
+export async function setProductFlags(id: string, patch: Partial<Pick<Product, "is_published" | "is_featured" | "is_bestseller" | "in_collection">>) {
   check(await sb().from("products").update(patch).eq("id", id).select("id"));
 }
 export async function deleteProduct(id: string) {
@@ -154,21 +166,27 @@ export async function setCollectionProducts(collectionId: string, productIds: st
   check(await sb().from("collection_products").delete().eq("collection_id", collectionId).select("product_id"));
   if (productIds.length) check(await sb().from("collection_products").insert(productIds.map((product_id, position) => ({ collection_id: collectionId, product_id, position }))).select("product_id"));
 }
-export async function reorder(table: "collections" | "categories" | "banners" | "partners", ids: string[]) {
+export async function reorder(table: "collections" | "categories" | "partners", ids: string[]) {
   await Promise.all(ids.map((id, position) => sb().from(table).update({ position }).eq("id", id)));
 }
 
-// ---------- banners / homepage ----------
-export async function listBanners(): Promise<Banner[]> {
-  return check(await sb().from("banners").select("*").order("brand").order("placement").order("position")) as Banner[];
+// ---------- homepage (video, WhatsApp, contacts) ----------
+/** Null when the database has not received migration 008 yet. */
+export async function getSiteSettings(): Promise<SiteSettings | null> {
+  const { data, error } = await sb().from("site_settings").select("*").eq("id", 1).maybeSingle();
+  if (error) {
+    if (["42P01", "PGRST205"].includes(error.code)) return null;
+    throw new Error(error.message);
+  }
+  return (data as SiteSettings | null) ?? { hero_video_url: null, hero_mobile_video_url: null, hero_poster_url: null, whatsapp_number: null, contact_email: null, phone: null, address: null, instagram: null, tiktok: null, youtube: null };
 }
-export async function saveBanner(b: Partial<Banner> & { brand: Brand; placement: Banner["placement"]; title: string; image_path?: string | null; video_path?: string | null; mobile_video_path?: string | null }) {
-  const { id, ...rest } = b;
-  if (id) check(await sb().from("banners").update(rest).eq("id", id).select("id"));
-  else check(await sb().from("banners").insert(rest).select("id"));
-}
-export async function deleteBanner(id: string) {
-  check(await sb().from("banners").delete().eq("id", id).select("id"));
+export async function saveSiteSettings(next: SiteSettings, before: SiteSettings): Promise<SiteSettings> {
+  const row = check(await sb().from("site_settings").upsert({ ...next, id: 1 }).select("*").single()) as SiteSettings;
+  // files that were uploaded here earlier and are no longer used
+  const keep = [row.hero_video_path, row.hero_mobile_video_path, row.hero_poster_path];
+  const old = [before.hero_video_path, before.hero_mobile_video_path, before.hero_poster_path].filter((x): x is string => !!x && !keep.includes(x));
+  if (old.length) await sb().storage.from(SUPABASE_BUCKET).remove(old);
+  return row;
 }
 
 // ---------- partners ----------
@@ -207,7 +225,7 @@ export const ORDER_STATUSES: OrderStatus[] = ["pending", "confirmed", "processin
 export const PAYMENT_STATUSES: PaymentStatus[] = ["unpaid", "pending", "paid", "failed", "refunded"];
 
 // ---------- customers & leads ----------
-export interface CustomerRow { email: string; name: string; phone: string | null; orders: number; spent: number; last_order: string; is_subscriber: boolean }
+export interface CustomerRow { email: string | null; name: string; phone: string | null; orders: number; spent: number; last_order: string; is_subscriber: boolean }
 export async function listCustomers(): Promise<CustomerRow[]> {
   return check(await sb().rpc("admin_customers")) as CustomerRow[];
 }

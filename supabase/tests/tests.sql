@@ -267,4 +267,103 @@ do $$ declare r jsonb := current_setting('test.wa')::jsonb; o jsonb; begin
   exception when invalid_parameter_value then null; end;
 end $$;
 commit;
+\echo 'T14 site settings: public read, admin-only write'
+begin; set local role anon;
+do $$ begin
+  if (select count(*) from public.site_settings) <> 1 then raise exception 'FAIL: site settings not readable'; end if;
+  begin
+    update public.site_settings set whatsapp_number = '70000000000';
+    if exists (select 1 from public.site_settings where whatsapp_number = '70000000000') then raise exception 'FAIL: anon changed the WhatsApp number'; end if;
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+begin; set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+do $$ begin
+  update public.site_settings set whatsapp_number = '70000000000';
+  if exists (select 1 from public.site_settings where whatsapp_number = '70000000000') then raise exception 'FAIL: shopper changed the WhatsApp number'; end if;
+end $$;
+commit;
+begin; set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+do $$ begin
+  update public.site_settings set whatsapp_number = '77001234567';
+  if not exists (select 1 from public.site_settings where whatsapp_number = '77001234567') then raise exception 'FAIL: admin could not save site settings'; end if;
+  begin
+    update public.site_settings set hero_video_url = 'javascript:alert(1)';
+    raise exception 'FAIL: unsafe video URL accepted';
+  exception when check_violation then null; end;
+end $$;
+commit;
+
+\echo 'T15 COLLECTION flag: saved by admin_save_product, closed to others'
+do $$ begin
+  if not exists (select 1 from public.products where in_collection) or not exists (select 1 from public.products where not in_collection) then
+    raise exception 'FAIL: COLLECTION must be a real subset of the catalogue';
+  end if;
+end $$;
+begin; set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+do $$ declare v uuid; begin
+  v := public.admin_save_product('{"brand":"tyn","slug":"test-collection","name":"Test collection","price":1000,"in_collection":true,"variants":[{"sku":"TEST-COL-1","color":"Black","size":"M","stock":3}]}');
+  if not (select in_collection from public.products where id = v) then raise exception 'FAIL: in_collection not saved'; end if;
+  delete from public.products where id = v;
+end $$;
+commit;
+begin; set local role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+do $$ begin
+  begin
+    perform public.admin_save_product('{"brand":"tyn","slug":"test-hack","name":"Hack","price":1,"variants":[{"sku":"HACK","color":"Black","size":"M","stock":1}]}');
+    raise exception 'FAIL: shopper saved a product';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.admin_save_product_base('{"brand":"tyn","slug":"test-hack","name":"Hack","price":1,"variants":[{"sku":"HACK","color":"Black","size":"M","stock":1}]}');
+    raise exception 'FAIL: shopper saved a product through the base function';
+  exception when insufficient_privilege then null; end;
+end $$;
+commit;
+
+\echo 'T16 WhatsApp request: one order per bag, prices from the database, stock taken on confirmation'
+create temp table t_wa as
+select v.id as vid, i.quantity as before, coalesce(p.sale_price, p.price) as price
+from public.product_variants v join public.inventory i on i.variant_id = v.id join public.products p on p.id = v.product_id
+where p.slug = 'classic-tee' and i.quantity >= 5 order by v.sku limit 1;
+grant select on t_wa to anon, authenticated;
+begin; set local role anon;
+select public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000001', jsonb_build_array(jsonb_build_object('variant_id', (select vid from t_wa), 'quantity', 1, 'price', 1)));
+select public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000001', jsonb_build_array(jsonb_build_object('variant_id', (select vid from t_wa), 'quantity', 3)), '{"name":"Dana","phone":"+7 700 111 22 33"}');
+do $$ begin
+  if exists (select 1 from public.orders) then raise exception 'FAIL: anon can read orders'; end if;
+  begin
+    perform public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000002', '[]');
+    raise exception 'FAIL: empty bag accepted';
+  exception when invalid_parameter_value then null; end;
+end $$;
+commit;
+do $$ declare o public.orders; w record; n int; begin
+  select * into w from t_wa;
+  select count(*) into n from public.orders where client_token = 'aaaaaaaa-0000-4000-8000-000000000001';
+  if n <> 1 then raise exception 'FAIL: % orders for one bag', n; end if;
+  select * into o from public.orders where client_token = 'aaaaaaaa-0000-4000-8000-000000000001';
+  if o.order_number <> 'WA-AAAAAAAA' or o.customer_name <> 'Dana' or o.total <> w.price * 3 then raise exception 'FAIL: request %', o; end if;
+  if (select sum(quantity) from public.order_items where order_id = o.id) <> 3 then raise exception 'FAIL: items not replaced'; end if;
+  if (select quantity from public.inventory where variant_id = w.vid) <> w.before then raise exception 'FAIL: stock taken before confirmation'; end if;
+  update public.orders set status = 'cancelled' where id = o.id;
+  if (select quantity from public.inventory where variant_id = w.vid) <> w.before then raise exception 'FAIL: cancelling a request changed stock'; end if;
+  update public.orders set status = 'confirmed' where id = o.id;
+  update public.orders set status = 'shipped' where id = o.id;
+  if (select quantity from public.inventory where variant_id = w.vid) <> w.before - 3 then raise exception 'FAIL: confirmation must take stock once'; end if;
+  perform public.request_whatsapp_order('aaaaaaaa-0000-4000-8000-000000000001', jsonb_build_array(jsonb_build_object('variant_id', w.vid, 'quantity', 1)));
+  if (select total from public.orders where id = o.id) <> w.price * 3 then raise exception 'FAIL: a confirmed order was changed by the customer'; end if;
+  if (select count(*) from public.orders where order_number like 'WA-AAAAAAAA%') <> 2 then raise exception 'FAIL: new request not created'; end if;
+  update public.orders set status = 'cancelled' where id = o.id;
+  if (select quantity from public.inventory where variant_id = w.vid) <> w.before then raise exception 'FAIL: stock not returned'; end if;
+  update public.inventory set quantity = 0 where variant_id = w.vid;
+  begin
+    update public.orders set status = 'confirmed' where id = o.id;
+    raise exception 'FAIL: confirmed without stock';
+  exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
+  update public.inventory set quantity = w.before where variant_id = w.vid;
+end $$;
 \echo 'ALL TESTS PASSED'

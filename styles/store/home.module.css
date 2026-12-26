@@ -1,0 +1,29 @@
+/* First screen: the film and the name, nothing else. The catalogue switches peek in below it. */
+.hero { position: relative; height: calc(100vh - 56px); height: calc(100svh - 56px); min-height: 380px; background: #0a0a0a; color: #fff; overflow: hidden; }
+.film { position: absolute; inset: 0; }
+.media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+video.media { opacity: 0; transition: opacity 0.4s; }
+video.mediaOn { opacity: 1; }
+.title { position: absolute; left: clamp(16px, 3vw, 40px); bottom: clamp(24px, 5vh, 48px); font-size: clamp(30px, 7.4vw, 112px); font-weight: 900; line-height: 0.95; letter-spacing: -0.03em; }
+.title i { font-style: normal; font-weight: 300; }
+.controls { position: absolute; right: clamp(12px, 3vw, 40px); bottom: clamp(20px, 5vh, 44px); z-index: 2; }
+.ctrl { width: 44px; height: 44px; display: grid; place-items: center; color: #fff; opacity: 0.75; }
+.ctrl:hover { opacity: 1; }
+.ctrl svg { width: 22px; height: 22px; }
+
+.partners { padding: clamp(40px, 6vw, 80px) clamp(16px, 3vw, 40px); border-top: 1px solid var(--pl-line); }
+.partners h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px; }
+.partnerList { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px 16px; }
+.partner a, .partner > div { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.partnerBox { width: 100%; height: 72px; display: grid; place-items: center; }
+.partnerLogo { max-width: 150px; max-height: 56px; width: 100%; height: 100%; object-fit: contain; }
+.partnerName { font-weight: 800; font-size: 17px; }
+.partnerTag { font-size: 11px; color: var(--pl-mute); }
+
+@media (max-width: 767px) {
+  .title span { display: block; }
+  .title { font-size: clamp(36px, 12.4vw, 84px); }
+  .title span:first-child { display: inline; }
+  .controls { bottom: auto; top: 64px; right: 8px; }
+  .partnerList { grid-template-columns: repeat(2, 1fr); }
+}

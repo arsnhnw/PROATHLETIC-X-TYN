@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { currentAdmin, sendMagicLink, signIn } from "@/lib/admin/api";
+import { currentAdmin, sendMagicLink, sendPasswordReset, signIn } from "@/lib/admin/api";
 import { BASE_PATH, isSupabaseConfigured } from "@/lib/config";
 import { useI18n } from "@/lib/i18n";
 import { LangSwitch } from "@/components/shared/LangSwitch";
@@ -51,10 +51,24 @@ export function AdminLogin() {
     }
   }
 
+  async function forgot() {
+    if (!email.trim()) return setMsg({ tone: "err", text: t("a.login.emailFirst") });
+    setBusy(true);
+    try {
+      await sendPasswordReset(email.trim(), `${window.location.origin}${BASE_PATH}/admin/reset/`);
+      // the same answer whether or not such an account exists
+      setMsg({ tone: "ok", text: t("a.login.resetSent") });
+    } catch (err) {
+      setMsg({ tone: "err", text: err instanceof Error ? err.message : t("a.login.linkFailed") });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className={s.loginPage}>
       <form className={s.loginCard} onSubmit={onSubmit}>
-        <p className={s.brandMark}>TYN <span>×</span> PA <small>{t("a.admin")}</small></p>
+        <p className={s.brandMark}>TYN <span>×</span> PROATHLETIC <small>{t("a.admin")}</small></p>
         <LangSwitch styles={s} />
         <h1 className={s.h2}>{t("a.login.title")}</h1>
         {!isSupabaseConfigured ? (
@@ -65,6 +79,7 @@ export function AdminLogin() {
             <label className={s.field}><span className={s.fieldLabel}>{t("a.login.password")}</span><input className={s.input} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required /></label>
             <button type="submit" className={s.btn} disabled={busy}>{busy ? t("a.login.signingIn") : t("a.login.title")}</button>
             <button type="button" className={s.btnGhost} onClick={magic} disabled={busy}>{t("a.login.magic")}</button>
+            <button type="button" className={s.btnLink} onClick={forgot} disabled={busy}>{t("a.login.forgot")}</button>
             {msg && <p className={msg.tone === "ok" ? s.okText : s.errText} role="status">{msg.text}</p>}
             <p className={s.muted}>{t("a.login.note")}</p>
           </>

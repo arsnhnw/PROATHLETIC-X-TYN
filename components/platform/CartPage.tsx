@@ -6,7 +6,10 @@ import { Img } from "@/components/shared/Img";
 import { useCart } from "@/lib/cart/CartContext";
 import { formatMoney } from "@/lib/format";
 import { colourLabel, useI18n } from "@/lib/i18n";
-import { useShippingSettings } from "./useShipping";
+import { cardPaymentsEnabled } from "@/lib/checkout";
+import { siteWhatsAppNumber } from "@/lib/whatsapp";
+import { useSite } from "./SiteContext";
+import { WhatsAppOrder } from "./WhatsAppOrder";
 import s from "@/styles/shared/commerce.module.css";
 
 export function CartPage() {
@@ -14,7 +17,9 @@ export function CartPage() {
   const { t, lang } = useI18n();
   const [checking, setChecking] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const ship = useShippingSettings(cart.items.map((i) => i.brand), cart.subtotal);
+  const site = useSite();
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
 
   useEffect(() => {
     if (!cart.ready || cart.items.length === 0) return;
@@ -33,11 +38,7 @@ export function CartPage() {
     return (
       <div className={s.emptyState}>
         <h1>{t("cart.emptyTitle")}</h1>
-        <p>{t("cart.sharedNote")}</p>
-        <div className={s.brandBtns}>
-          <Link href="/tyn/shop/" className={s.btnTyn}>{t("cart.shopTyn")}</Link>
-          <Link href="/proathletic/shop/" className={s.btnPa}>{t("cart.shopPa")}</Link>
-        </div>
+        <Link href="/#catalog" className={s.primary}>{t("cart.toCatalog")}</Link>
       </div>
     );
 
@@ -63,7 +64,7 @@ export function CartPage() {
                   <Link href={`/${i.brand}/products/${i.slug}/`} className={s.lineImg}><Img src={i.image} alt={i.name} /></Link>
                   <div className={s.lineInfo}>
                     <Link href={`/${i.brand}/products/${i.slug}/`} className={s.lineName}>{i.name}</Link>
-                    <span className={s.muted}>{colourLabel(lang, i.color)} · {i.size} · SKU {i.sku}</span>
+                    <span className={s.muted}>{t("filter.size")}: {i.size} · {colourLabel(lang, i.color)} · SKU {i.sku}</span>
                     <span className={s.muted}>{t("cart.each", { price: formatMoney(i.price) })}{i.maxQuantity <= 3 ? ` · ${t("stock.low", { n: i.maxQuantity })}` : ""}</span>
                     <button type="button" className={s.linkBtn} onClick={() => cart.remove(i.variantId)}>{t("common.remove")}</button>
                   </div>
@@ -82,13 +83,14 @@ export function CartPage() {
       <aside className={s.summary}>
         <h2>{t("cart.summary")}</h2>
         <dl>
-          <div><dt>{t("cart.subtotal")}</dt><dd>{formatMoney(cart.subtotal)}</dd></div>
-          <div><dt>{t("cart.deliveryEst")}</dt><dd>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</dd></div>
-          <div className={s.total}><dt>{t("cart.total")}</dt><dd>{formatMoney(cart.subtotal + ship.fee)}</dd></div>
+          <div className={s.total}><dt>{t("cart.total")}</dt><dd>{formatMoney(cart.subtotal)}</dd></div>
         </dl>
-        {ship.remaining > 0 && <p className={s.muted}>{t("cart.addMore", { amount: formatMoney(ship.remaining) })}</p>}
-        <Link href="/checkout/" className={s.primary}>{t("cart.continue")}</Link>
-        <p className={s.small}>{t("cart.vatNote")}</p>
+        <div className={s.waFields}>
+          <label>{t("order.nameOptional")}<input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={120} /></label>
+          <label>{t("order.phoneOptional")}<input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" maxLength={40} /></label>
+        </div>
+        <WhatsAppOrder name={name} phone={phone} />
+        {(cardPaymentsEnabled || !siteWhatsAppNumber(site)) && <Link href="/checkout/" className={s.primary}>{t("cart.checkout")}</Link>}
       </aside>
     </div>
   );

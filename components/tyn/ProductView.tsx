@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Img } from "@/components/shared/Img";
 import { SizeGuide } from "@/components/shared/SizeGuide";
 import { cx } from "@/components/shared/types";
@@ -9,11 +9,10 @@ import { useCart } from "@/lib/cart/CartContext";
 import { useVariantSelection } from "@/lib/catalog-logic";
 import { getCatalog, getProduct } from "@/lib/data/catalog";
 import { discountPercent, formatMoney, isOnSale } from "@/lib/format";
-import { pushRecentlyViewed, useLive, useRecentlyViewed } from "@/lib/hooks";
+import { useLive } from "@/lib/hooks";
 import { colourLabel, loc, locList, useI18n } from "@/lib/i18n";
 import type { Catalog, Product } from "@/lib/types";
-import { OrnamentDivider, QoshqarMuiz, TumarBorder } from "./Ornaments";
-import { TynProductCard } from "./ProductCard";
+import { QoshqarMuiz } from "./Ornaments";
 import o from "@/styles/tyn/overlays.module.css";
 import s from "@/styles/tyn/product.module.css";
 
@@ -36,19 +35,10 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
   const [slide, setSlide] = useState(0);
   const track = useRef<HTMLDivElement>(null);
 
-  useEffect(() => pushRecentlyViewed("tyn", p.slug), [p.slug]);
   useEffect(() => setQty(1), [sel.variant?.id]);
 
   const collection = catalog.collections.find((c) => p.collections.includes(c.slug));
   const category = catalog.categories.find((c) => c.slug === p.category);
-  const related = useMemo(
-    () =>
-      catalog.products
-        .filter((x) => x.id !== p.id && (x.collections.some((c) => p.collections.includes(c)) || x.category === p.category))
-        .slice(0, 4),
-    [catalog.products, p],
-  );
-  const recent = useRecentlyViewed("tyn", p.slug, catalog.products);
   const maxQty = Math.min(sel.variant?.stock ?? 0, 10);
   const kind = p.variants.some((v) => v.size.includes("OZ")) ? "gloves" : p.variants.every((v) => v.size === "ONE SIZE") ? "one" : "apparel";
 
@@ -94,11 +84,11 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
         <div className={s.info}>
           <div className={s.sticky}>
             <nav className={s.crumbs} aria-label={t("common.breadcrumb")}>
-              <Link href="/tyn/">TYN</Link> / <Link href="/tyn/shop/">{t("nav.shop")}</Link>
-              {category && <> / <Link href={`/tyn/categories/${category.slug}/`}>{loc(category, "name", lang)}</Link></>}
+              <Link href="/#catalog">{t("nav.catalog")}</Link> / <Link href="/?view=tyn#catalog">TYN</Link>
+              {category && <> / <Link href={`/?view=tyn&category=${category.slug}#catalog`}>{loc(category, "name", lang)}</Link></>}
             </nav>
             {collection && (
-              <Link href={`/tyn/collections/${collection.slug}/`} className={s.collection}>
+              <Link href={`/?view=tyn&collection=${collection.slug}#catalog`} className={s.collection}>
                 <QoshqarMuiz className={s.collectionIcon} /> {loc(collection, "name", lang)} · {loc(collection, "subtitle", lang)}
               </Link>
             )}
@@ -186,7 +176,7 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
                 </div>
                 {msg && (
                   <p className={cx(s.msg, msg.tone === "ok" ? s.msgOk : s.msgErr)} role="status">
-                    {msg.text} {msg.tone === "ok" && <Link href="/checkout/">{t("cart.checkout")} →</Link>}
+                    {msg.text} {msg.tone === "ok" && <Link href="/cart/">{t("cart.viewBag")} →</Link>}
                   </p>
                 )}
               </>
@@ -222,21 +212,6 @@ function Inner({ product: p, catalog, unavailable }: { product: Product; catalog
           </div>
         </div>
       </div>
-
-      <TumarBorder className={s.tumar} />
-
-      {related.length > 0 && (
-        <section className={cx("tyn-container", s.more)}>
-          <OrnamentDivider className={s.divider} label={t("pdp.completeLook")} />
-          <div className={s.grid}>{related.map((x) => <TynProductCard key={x.id} product={x} />)}</div>
-        </section>
-      )}
-      {recent.length > 0 && (
-        <section className={cx("tyn-container", s.more)}>
-          <OrnamentDivider className={s.divider} label={t("pdp.recent")} />
-          <div className={s.grid}>{recent.map((x) => <TynProductCard key={x.id} product={x} />)}</div>
-        </section>
-      )}
 
       <SizeGuide open={guide} onClose={() => setGuide(false)} styles={o} kind={kind} fitNote="tyn.size.note" />
     </article>

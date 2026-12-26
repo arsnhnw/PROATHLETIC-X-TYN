@@ -438,6 +438,13 @@ export const settings = [
   },
 ];
 
+/** One row for the whole site: main video, WhatsApp number (set it in /admin → Site), contacts. */
+export const site = {
+  hero_video_url: "/media/video/pa-run.mp4", hero_mobile_video_url: "/media/video/pa-run-mobile.mp4", hero_poster_url: "/media/video/pa-run.jpg",
+  whatsapp_number: null, contact_email: "hello@tyn.kz", phone: "+7 700 000 00 00", address: "Almaty, Kazakhstan",
+  instagram: "https://www.instagram.com/pro.tyn.kz", tiktok: null, youtube: null,
+};
+
 // ------------------------------------------------------------ build rows --
 function hash(s) {
   let h = 2166136261;

@@ -6,15 +6,15 @@ import { Img } from "@/components/shared/Img";
 import { getOrderSummary, type OrderSummary } from "@/lib/checkout";
 import { formatDate, formatMoney } from "@/lib/format";
 import { intlLocale, useI18n } from "@/lib/i18n";
-import { orderWhatsAppLink } from "@/lib/whatsapp";
-import { useStoreSettings } from "./useShipping";
+import { orderWhatsAppLink, siteWhatsAppNumber } from "@/lib/whatsapp";
+import { useSite } from "./SiteContext";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import s from "@/styles/shared/commerce.module.css";
 
 export function ConfirmationPage() {
   const { t, lang } = useI18n();
   const [state, setState] = useState<{ status: "loading" | "ready" | "missing" | "error"; order?: OrderSummary; error?: string; cancelled?: boolean; viaWa?: boolean }>({ status: "loading" });
-  const store = useStoreSettings();
+  const number = siteWhatsAppNumber(useSite());
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const no = sp.get("order");
@@ -29,8 +29,8 @@ export function ConfirmationPage() {
 
   // WhatsApp message built from the order exactly as the database saved it.
   const wa = useMemo(
-    () => (state.order && state.viaWa && store.ready ? orderWhatsAppLink(state.order, store.settings, lang) : null),
-    [state.order, state.viaWa, store.ready, store.settings, lang],
+    () => (state.order && state.viaWa ? orderWhatsAppLink(state.order, number, lang) : null),
+    [state.order, state.viaWa, number, lang],
   );
   // Open WhatsApp automatically once per order (returning to this page doesn't re-open it).
   const [redirecting, setRedirecting] = useState(false);
@@ -125,10 +125,7 @@ export function ConfirmationPage() {
           <p className={s.small}>{t("conf.deliveringTo")}: {o.shipping_address.full_name}, {o.shipping_address.line1}, {t(`city.${o.shipping_address.city}`)}</p>
         </aside>
       </div>
-      <div className={s.brandBtns}>
-        <Link href="/tyn/" className={s.btnTyn}>{t("conf.continue", { brand: "TYN" })}</Link>
-        <Link href="/proathletic/" className={s.btnPa}>{t("conf.continue", { brand: "PROATHLETIC" })}</Link>
-      </div>
+      <Link href="/#catalog" className={s.primary}>{t("cart.toCatalog")}</Link>
     </div>
   );
 }

@@ -68,8 +68,15 @@ export function primaryImages(p: Product): { main: string | null; hover: string 
   return { main: first[0]?.url ?? null, hover: first[1]?.url ?? null };
 }
 
+const CYR: Record<string, string> = Object.fromEntries(
+  "а:a б:b в:v г:g д:d е:e ё:e ж:zh з:z и:i й:y к:k л:l м:m н:n о:o п:p р:r с:s т:t у:u ф:f х:h ц:ts ч:ch ш:sh щ:sch ъ: ы:y ь: э:e ю:yu я:ya ә:a ғ:g қ:q ң:n ө:o ұ:u ү:u һ:h і:i".split(" ").map((x) => x.split(":")),
+);
+
+/** Web address from a name; Russian and Kazakh letters are transliterated. */
 export function slugify(s: string): string {
   return s
+    .toLowerCase()
+    .replace(/[а-яёәғқңөұүһі]/g, (c) => CYR[c] ?? "")
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()

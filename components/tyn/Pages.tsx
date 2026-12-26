@@ -4,14 +4,11 @@ import Link from "next/link";
 import { ContactForm } from "@/components/shared/ContactForm";
 import { Img } from "@/components/shared/Img";
 import { cx } from "@/components/shared/types";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/config";
-import { loc, useI18n } from "@/lib/i18n";
-import type { Catalog, StoreSettings } from "@/lib/types";
+import { useSite } from "@/components/platform/SiteContext";
+import { useI18n } from "@/lib/i18n";
 import { TynLogo } from "./Logo";
 import { CornerHorn, OrnamentBand, OrnamentDivider, QoshqarMuiz, Shanyraq, TumarBorder } from "./Ornaments";
 import s from "@/styles/tyn/pages.module.css";
-
-const MEANINGS: Record<string, string> = { belgi: "tyn.mean.belgi", kundelikti: "tyn.mean.kundelikti", qurylym: "tyn.mean.qurylym", asyqpa: "tyn.mean.asyqpa", dala: "tyn.mean.dala" };
 
 function PageHead({ kz, title, intro }: { kz: string; title: string; intro?: string }) {
   return (
@@ -23,35 +20,6 @@ function PageHead({ kz, title, intro }: { kz: string; title: string; intro?: str
       </div>
       <OrnamentBand className={s.band} height={16} />
     </header>
-  );
-}
-
-export function TynCollectionsIndex({ catalog }: { catalog: Catalog }) {
-  const { t, lang } = useI18n();
-  return (
-    <div className={s.page}>
-      <PageHead kz="Коллекциялар" title={t("nav.collections")} intro={t("tyn.cols.intro")} />
-      <div className={cx("tyn-container", s.collections)}>
-        {catalog.collections.length === 0 && <p className={s.emptyText}>{t("tyn.cols.empty")}</p>}
-        {catalog.collections.map((c, i) => {
-          const count = catalog.products.filter((p) => p.collections.includes(c.slug)).length;
-          const name = loc(c, "name", lang);
-          return (
-            <Link key={c.id} href={`/tyn/collections/${c.slug}/`} className={cx(s.colRow, i % 2 === 1 && s.colRowAlt)}>
-              <div className={s.colMedia}><Img src={c.image_url} alt={name} /></div>
-              <div className={s.colBody}>
-                <span className={s.colNum}>0{i + 1} / 0{catalog.collections.length}</span>
-                <p className={s.kz}>{MEANINGS[c.slug] ? t(MEANINGS[c.slug]) : loc(c, "subtitle", lang)}</p>
-                <h2 className="tyn-display">{name}</h2>
-                <p className={s.colSub}>{loc(c, "subtitle", lang)} · {t("common.pieces", { n: count })}</p>
-                <p className={s.colDesc}>{loc(c, "description", lang)}</p>
-                <span className="tyn-link">{t("tyn.cols.explore", { name })}</span>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
-    </div>
   );
 }
 
@@ -113,7 +81,8 @@ export function TynAbout() {
   );
 }
 
-export function TynContact({ settings }: { settings: StoreSettings }) {
+export function TynContact() {
+  const settings = useSite();
   const { t } = useI18n();
   return (
     <div className={s.page}>
@@ -122,10 +91,10 @@ export function TynContact({ settings }: { settings: StoreSettings }) {
         <div className={s.contactInfo}>
           <Shanyraq className={s.contactSeal} />
           <dl>
-            <div><dt>{t("form.email")}</dt><dd><a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></dd></div>
-            <div><dt>{t("form.phone")}</dt><dd><a href={`tel:${(settings.phone ?? "").replace(/\s/g, "")}`}>{settings.phone}</a></dd></div>
-            <div><dt>{t("contact.studio")}</dt><dd>{settings.address}</dd></div>
-            <div><dt>Instagram</dt><dd><a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">{INSTAGRAM_HANDLE}</a></dd></div>
+            {settings.contact_email && <div><dt>{t("form.email")}</dt><dd><a href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></dd></div>}
+            {settings.phone && <div><dt>{t("form.phone")}</dt><dd><a href={`tel:${(settings.phone ?? "").replace(/\s/g, "")}`}>{settings.phone}</a></dd></div>}
+            {settings.address && <div><dt>{t("contact.studio")}</dt><dd>{settings.address}</dd></div>}
+            {settings.instagram && <div><dt>Instagram</dt><dd><a href={settings.instagram} target="_blank" rel="noreferrer">@{settings.instagram.replace(/\/+$/, "").split("/").pop()}</a></dd></div>}
             <div><dt>{t("contact.hours")}</dt><dd>{t("contact.hoursValue")}</dd></div>
           </dl>
           <p className={s.contactLinks}><Link href="/shipping/">{t("nav.shipping")}</Link> · <Link href="/returns/">{t("nav.returns")}</Link> · <Link href="/faq/">{t("nav.faq")}</Link></p>
@@ -139,10 +108,10 @@ export function TynContact({ settings }: { settings: StoreSettings }) {
 export function TynConcept() {
   const { t } = useI18n();
   const sheets = [
-    { src: "/media/tyn/sheet-graphic.jpg", title: t("tyn.concept.s1t"), text: t("tyn.concept.s1d"), href: "/tyn/collections/belgi/" },
-    { src: "/media/tyn/sheet-basic.jpg", title: t("tyn.concept.s2t"), text: t("tyn.concept.s2d"), href: "/tyn/collections/kundelikti/" },
-    { src: "/media/tyn/sheet-construction.jpg", title: t("tyn.concept.s3t"), text: t("tyn.concept.s3d"), href: "/tyn/collections/qurylym/" },
-    { src: "/media/tyn/graphics-sheet.jpg", title: t("tyn.concept.s4t"), text: t("tyn.concept.s4d"), href: "/tyn/collections/asyqpa/" },
+    { src: "/media/tyn/sheet-graphic.jpg", title: t("tyn.concept.s1t"), text: t("tyn.concept.s1d"), href: "/?view=tyn&collection=belgi#catalog" },
+    { src: "/media/tyn/sheet-basic.jpg", title: t("tyn.concept.s2t"), text: t("tyn.concept.s2d"), href: "/?view=tyn&collection=kundelikti#catalog" },
+    { src: "/media/tyn/sheet-construction.jpg", title: t("tyn.concept.s3t"), text: t("tyn.concept.s3d"), href: "/?view=tyn&collection=qurylym#catalog" },
+    { src: "/media/tyn/graphics-sheet.jpg", title: t("tyn.concept.s4t"), text: t("tyn.concept.s4d"), href: "/?view=tyn&collection=asyqpa#catalog" },
   ];
   return (
     <div className={s.page}>

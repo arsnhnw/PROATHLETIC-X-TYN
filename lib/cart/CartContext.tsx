@@ -142,26 +142,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (current.length === 0) return [];
     const live = await getVariantsLive(current.map((i) => i.variantId));
     const found: CartNotice[] = [];
-    const next = current.flatMap((i) => {
+    for (const i of current) {
       const l = live.get(i.variantId);
-      if (!l || !l.available) {
-        found.push({ variantId: i.variantId, key: "cart.notice.removed", vars: { name: i.name, color: i.color, size: i.size } });
-        return [];
+      if (!l || !l.available) found.push({ variantId: i.variantId, key: "cart.notice.removed", vars: { name: i.name, color: i.color, size: i.size } });
+      else if (l.stock <= 0) found.push({ variantId: i.variantId, key: "cart.notice.soldout", vars: { name: i.name, color: i.color, size: i.size } });
+      else {
+        const max = Math.min(l.stock, MAX_PER_LINE);
+        if (i.quantity > max) found.push({ variantId: i.variantId, key: "cart.notice.qty", vars: { n: max, name: i.name, size: i.size } });
+        if (l.price !== i.price) found.push({ variantId: i.variantId, key: "cart.notice.price", vars: { name: i.name } });
       }
-      if (l.stock <= 0) {
-        found.push({ variantId: i.variantId, key: "cart.notice.soldout", vars: { name: i.name, color: i.color, size: i.size } });
-        return [];
-      }
-      const max = Math.min(l.stock, MAX_PER_LINE);
-      let q = i.quantity;
-      if (q > max) {
-        found.push({ variantId: i.variantId, key: "cart.notice.qty", vars: { n: max, name: i.name, size: i.size } });
-        q = max;
-      }
-      if (l.price !== i.price) found.push({ variantId: i.variantId, key: "cart.notice.price", vars: { name: i.name } });
-      return [{ ...i, quantity: q, maxQuantity: max, price: l.price }];
-    });
-    setItems(next);
+    }
+    // applied to the bag as it is now: the customer may have changed it while we were checking
+    setItems((prev) =>
+      prev.flatMap((i) => {
+        if (!current.some((c) => c.variantId === i.variantId)) return [i];
+        const l = live.get(i.variantId);
+        if (!l || !l.available || l.stock <= 0) return [];
+        const max = Math.min(l.stock, MAX_PER_LINE);
+        return [{ ...i, quantity: Math.min(i.quantity, max), maxQuantity: max, price: l.price }];
+      }),
+    );
     setNotices(found);
     return found;
   }, []);

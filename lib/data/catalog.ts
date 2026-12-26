@@ -8,7 +8,7 @@
  */
 import seed from "@/data/seed-catalog.json";
 import { getSupabase } from "@/lib/supabase/client";
-import type { Banner, Brand, BrandContent, Catalog, Category, Collection, Partner, Product, StoreSettings } from "@/lib/types";
+import type { Banner, Brand, Catalog, Category, Collection, Partner, Product, SiteSettings, StoreSettings } from "@/lib/types";
 
 type SeedFile = {
   categories: Category[];
@@ -17,12 +17,13 @@ type SeedFile = {
   banners: Banner[];
   settings: StoreSettings[];
   partners: Partner[];
+  site: SiteSettings;
 };
 const SEED = seed as unknown as SeedFile;
 
+/** `*` (not a column list) so the storefront also runs on a database without the newest migration. */
 export const PRODUCT_SELECT = `
-  id, brand, slug, name, short_description, description, details, specs, price, sale_price, currency,
-  is_featured, is_bestseller, is_new, is_limited, is_published, position, created_at, translations,
+  *,
   category:categories(slug),
   product_images(id, url, alt, color, position, storage_path),
   product_variants(id, sku, color, color_hex, size, price_override, position, is_active, inventory(quantity)),
@@ -67,6 +68,8 @@ export function mapProduct(r: Row): Product {
     is_bestseller: !!r.is_bestseller,
     is_new: !!r.is_new,
     is_limited: !!r.is_limited,
+    // before migration 008 there is no such column: use the same rule the migration starts with
+    in_collection: r.in_collection === undefined ? !!(r.is_new || r.is_limited) : !!r.in_collection,
     is_published: !!r.is_published,
     position: (r.position as number) ?? 0,
     created_at: r.created_at as string,
@@ -101,6 +104,23 @@ export async function getCatalog(brand: Brand): Promise<Catalog> {
     products: sortProducts((p.data as Row[]).map(mapProduct)),
     categories: c.data as Category[],
     collections: col.data as Collection[],
+  };
+}
+
+/** Both brands in one catalogue, without the long texts only the product page needs. */
+export async function getStore(): Promise<Catalog> {
+  const [a, b] = await Promise.all([getCatalog("tyn"), getCatalog("proathletic")]);
+  const slim = (p: Product): Product => ({
+    ...p,
+    description: null,
+    details: [],
+    specs: {},
+    translations: Object.fromEntries(Object.entries(p.translations ?? {}).map(([l, v]) => [l, v?.name ? { name: v.name } : {}])),
+  });
+  return {
+    products: [...a.products, ...b.products].map(slim),
+    categories: [...a.categories, ...b.categories],
+    collections: [...a.collections, ...b.collections],
   };
 }
 
@@ -140,53 +160,52 @@ export function seedSettings(brand: Brand): StoreSettings {
   return SEED.settings.find((s) => s.brand === brand) as StoreSettings;
 }
 
-function seedPartners(brand: Brand): Partner[] {
-  return (SEED.partners ?? []).filter((p) => p.is_active && p.brands.includes(brand)).sort((a, b) => a.position - b.position);
-}
-
-/**
- * Active partners for one storefront. Never throws: a missing table (migration
- * not applied yet) or a network error simply hides the section.
- */
-export async function getPartners(brand: Brand): Promise<Partner[]> {
+/** All active partners. Never throws: a missing table or a network error simply hides the section. */
+export async function getAllPartners(): Promise<Partner[]> {
   const sb = getSupabase();
-  if (!sb) return seedPartners(brand);
-  const { data, error } = await sb.from("partners").select("*").eq("is_active", true).contains("brands", [brand]).order("position").order("created_at");
+  if (!sb) return (SEED.partners ?? []).filter((p) => p.is_active).sort((a, b) => a.position - b.position);
+  const { data, error } = await sb.from("partners").select("*").eq("is_active", true).order("position").order("created_at");
   if (error) return [];
   return data as Partner[];
 }
 
-export async function getBrandContent(brand: Brand): Promise<BrandContent> {
+/** Settings of the whole store. */
+export async function getSite(): Promise<SiteSettings> {
   const sb = getSupabase();
-  if (!sb) {
-    return {
-      banners: SEED.banners.filter((b) => b.brand === brand && b.is_active).sort((a, b) => a.position - b.position),
-      settings: seedSettings(brand),
-      partners: seedPartners(brand),
-    };
-  }
-  const now = new Date().toISOString();
-  const [b, s, partners] = await Promise.all([
-    sb.from("banners").select("*").eq("brand", brand).eq("is_active", true).order("position"),
-    sb.from("store_settings").select("*").eq("brand", brand).maybeSingle(),
-    getPartners(brand),
+  if (!sb) return SEED.site;
+  const { data, error } = await sb.from("site_settings").select("*").eq("id", 1).maybeSingle();
+  if (data) return data as SiteSettings;
+  if (error && !["42P01", "PGRST205"].includes(error.code)) throw error;
+  // Migration 008 is not applied yet: use the brand settings and hero film the store had before.
+  const [st, bn] = await Promise.all([
+    sb.from("store_settings").select("*").order("brand", { ascending: false }),
+    sb.from("banners").select("*").eq("placement", "hero").eq("is_active", true).order("brand").order("position"),
   ]);
-  if (b.error) throw b.error;
-  const settings = (s.data as StoreSettings | null) ?? seedSettings(brand);
+  const settings = (st.data ?? []) as StoreSettings[];
+  const film = ((bn.data ?? []) as Banner[]).find((x) => x.video_url);
+  const main = settings[0];
   return {
-    partners,
-    banners: (b.data as (Banner & { starts_at: string | null; ends_at: string | null })[]).filter(
-      (x) => (!x.starts_at || x.starts_at <= now) && (!x.ends_at || x.ends_at >= now),
-    ),
-    settings: {
-      ...seedSettings(brand),
-      ...settings,
-      shipping_flat: Number(settings.shipping_flat),
-      free_shipping_threshold: Number(settings.free_shipping_threshold),
-      tax_rate: Number(settings.tax_rate),
-      sections: { ...seedSettings(brand).sections, ...(settings.sections || {}) },
-    },
+    hero_video_url: film?.video_url ?? null,
+    hero_mobile_video_url: film?.mobile_video_url ?? null,
+    hero_poster_url: film?.image_url ?? null,
+    whatsapp_number: settings.find((x) => x.whatsapp_number)?.whatsapp_number ?? null,
+    contact_email: main?.contact_email ?? null,
+    phone: main?.phone ?? null,
+    address: main?.address ?? null,
+    instagram: main?.instagram ?? null,
+    tiktok: null,
+    youtube: null,
+    legacy: true,
   };
+}
+
+/** Delivery rules of one brand (used by checkout and place_order). */
+export async function getStoreSettings(brand: Brand): Promise<StoreSettings> {
+  const sb = getSupabase();
+  if (!sb) return seedSettings(brand);
+  const { data } = await sb.from("store_settings").select("*").eq("brand", brand).maybeSingle();
+  const row = { ...seedSettings(brand), ...((data as StoreSettings | null) ?? {}) };
+  return { ...row, shipping_flat: Number(row.shipping_flat), free_shipping_threshold: Number(row.free_shipping_threshold), tax_rate: Number(row.tax_rate) };
 }
 
 /** Fresh stock + prices for the cart (validates against the live inventory). */
@@ -227,8 +246,14 @@ export async function searchAll(query: string): Promise<Product[]> {
   if (!q) return [];
   const [a, b] = await Promise.all([getCatalog("tyn"), getCatalog("proathletic")]);
   const terms = q.split(/\s+/).filter(Boolean);
+  // names in every language, so "футболка", "худи" and "tee" all work
+  const label = (list: (Category | Collection)[], brand: Brand, slugs: string[]) =>
+    list.filter((x) => x.brand === brand && slugs.includes(x.slug)).map((x) => `${x.name} ${Object.values(x.translations ?? {}).map((v) => v?.name ?? "").join(" ")}`).join(" ");
+  const cats = [...a.categories, ...b.categories];
+  const cols = [...a.collections, ...b.collections];
   const score = (p: Product) => {
-    const hay = `${p.name} ${p.short_description ?? ""} ${p.category ?? ""} ${p.collections.join(" ")} ${p.variants.map((v) => v.color).join(" ")} ${p.brand}`
+    const tr = Object.values(p.translations ?? {}).map((v) => `${v?.name ?? ""} ${v?.short_description ?? ""}`).join(" ");
+    const hay = `${p.name} ${tr} ${p.short_description ?? ""} ${label(cats, p.brand, [p.category ?? ""])} ${label(cols, p.brand, p.collections)} ${p.variants.map((v) => `${v.color} ${v.sku}`).join(" ")} ${p.brand}`
       .normalize("NFD")
       .replace(/[̀-ͯ]/g, "")
       .toLowerCase();
@@ -247,16 +272,3 @@ export async function searchAll(query: string): Promise<Product[]> {
     .sort((x, y) => y[1] - x[1])
     .map(([p]) => p);
 }
-
-/** Returns an i18n key (`message`) or a raw server error (`raw`). */
-export async function subscribeNewsletter(email: string, brand: Brand | null): Promise<{ ok: boolean; message: string; raw?: string }> {
-  const clean = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) return { ok: false, message: "news.invalid" };
-  const sb = getSupabase();
-  if (!sb) return { ok: false, message: "news.demo" };
-  const { error } = await sb.rpc("subscribe_newsletter", { p_email: clean, p_brand: brand });
-  if (error) return { ok: false, message: "common.error", raw: error.message };
-  return { ok: true, message: "news.ok" };
-}
-
-export const isDemoData = !getSupabase();

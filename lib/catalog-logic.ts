@@ -2,122 +2,135 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { effectivePrice, imagesForColor, isOnSale, sortSizes, uniqueColors, uniqueSizes } from "@/lib/format";
-import type { Product, Variant } from "@/lib/types";
+import type { Brand, Product, Variant } from "@/lib/types";
 
-export type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "name";
+/** The switches above the catalogue. */
+export const VIEWS = ["all", "collection", "bestsellers", "tyn", "proathletic"] as const;
+export type View = (typeof VIEWS)[number];
+
 /** `label` is an i18n key. */
-export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+export const SORT_OPTIONS = [
   { value: "featured", label: "sort.featured" },
   { value: "newest", label: "sort.newest" },
   { value: "price-asc", label: "sort.priceAsc" },
   { value: "price-desc", label: "sort.priceDesc" },
-  { value: "name", label: "sort.name" },
-];
+] as const;
+export type SortKey = (typeof SORT_OPTIONS)[number]["value"];
 
-export type Preset = "all" | "new" | "bestsellers" | "sale" | "featured";
-
-export interface FilterState {
+export interface StoreState {
+  view: View;
+  brand: Brand | null;
   categories: string[];
-  collections: string[];
-  colors: string[];
   sizes: string[];
   maxPrice: number | null;
+  /** One named collection (BELGI, FIGHT CAMP…). */
+  collection: string | null;
   onlySale: boolean;
-  inStock: boolean;
   sort: SortKey;
+  page: number;
 }
 
-export const EMPTY_FILTERS: FilterState = { categories: [], collections: [], colors: [], sizes: [], maxPrice: null, onlySale: false, inStock: false, sort: "featured" };
+export const EMPTY_STATE: StoreState = { view: "all", brand: null, categories: [], sizes: [], maxPrice: null, collection: null, onlySale: false, sort: "featured", page: 1 };
 
-export function applyPreset(products: Product[], preset: Preset): Product[] {
-  switch (preset) {
-    case "new":
-      return products.filter((p) => p.is_new);
+/** Rows of 2, 3 and 4 cards all come out even. */
+export const PAGE_SIZE = 12;
+
+export function productsInView(products: Product[], view: View): Product[] {
+  switch (view) {
+    case "collection":
+      return products.filter((p) => p.in_collection);
     case "bestsellers":
       return products.filter((p) => p.is_bestseller);
-    case "sale":
-      return products.filter(isOnSale);
-    case "featured":
-      return products.filter((p) => p.is_featured);
+    case "tyn":
+    case "proathletic":
+      return products.filter((p) => p.brand === view);
     default:
       return products;
   }
 }
 
-export function filterProducts(products: Product[], f: FilterState): Product[] {
-  const out = products.filter((p) => {
-    if (f.categories.length && !f.categories.includes(p.category ?? "")) return false;
-    if (f.collections.length && !p.collections.some((c) => f.collections.includes(c))) return false;
+/** `skip` leaves one filter out, to work out which of its options still lead somewhere. */
+export function filterProducts(products: Product[], f: StoreState, skip?: "categories" | "sizes" | "maxPrice" | "brand"): Product[] {
+  return products.filter((p) => {
+    if (skip !== "brand" && f.brand && p.brand !== f.brand) return false;
+    if (skip !== "categories" && f.categories.length && !f.categories.includes(p.category ?? "")) return false;
+    if (f.collection && !p.collections.includes(f.collection)) return false;
     if (f.onlySale && !isOnSale(p)) return false;
-    if (f.maxPrice != null && effectivePrice(p) > f.maxPrice) return false;
-    const vs = p.variants.filter((v) => v.is_active);
-    if (f.colors.length && !vs.some((v) => f.colors.includes(v.color))) return false;
-    if (f.sizes.length && !vs.some((v) => f.sizes.includes(v.size) && (!f.inStock || v.stock > 0))) return false;
-    if (f.inStock && !vs.some((v) => v.stock > 0)) return false;
+    if (skip !== "maxPrice" && f.maxPrice != null && effectivePrice(p) > f.maxPrice) return false;
+    // a size counts only when it can actually be bought
+    if (skip !== "sizes" && f.sizes.length && !p.variants.some((v) => v.is_active && v.stock > 0 && f.sizes.includes(v.size))) return false;
     return true;
   });
-  switch (f.sort) {
+}
+
+export function sortProducts(products: Product[], sort: SortKey): Product[] {
+  const out = [...products];
+  switch (sort) {
     case "newest":
       return out.sort((a, b) => b.created_at.localeCompare(a.created_at));
     case "price-asc":
       return out.sort((a, b) => effectivePrice(a) - effectivePrice(b));
     case "price-desc":
       return out.sort((a, b) => effectivePrice(b) - effectivePrice(a));
-    case "name":
-      return out.sort((a, b) => a.name.localeCompare(b.name));
     default:
       return out.sort((a, b) => Number(b.is_featured) - Number(a.is_featured) || a.position - b.position);
   }
 }
 
-export function facetOptions(products: Product[]) {
-  const colors = new Map<string, string | null>();
+const PRICE_STEPS = [5000, 10000, 15000, 20000, 30000, 40000, 50000, 75000, 100000, 150000, 200000];
+
+/** What the filters can offer inside the current switch, given the other filters. */
+export function facets(inView: Product[], f: StoreState) {
+  const cats = new Set(filterProducts(inView, f, "categories").map((p) => p.category).filter(Boolean) as string[]);
   const sizes = new Set<string>();
-  let max = 0;
-  for (const p of products) {
-    for (const c of uniqueColors(p)) if (!colors.has(c.name)) colors.set(c.name, c.hex);
-    for (const s of uniqueSizes(p)) sizes.add(s);
-    max = Math.max(max, effectivePrice(p));
-  }
+  for (const p of filterProducts(inView, f, "sizes")) for (const v of p.variants) if (v.is_active && v.stock > 0) sizes.add(v.size);
+  const prices = filterProducts(inView, f, "maxPrice").map((p) => effectivePrice(p));
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
   return {
-    colors: [...colors.entries()].map(([name, hex]) => ({ name, hex })),
-    sizes: sortSizes([...sizes]),
-    maxPrice: Math.ceil(max / 1000) * 1000,
+    // a chosen option always stays listed, so it can be switched off
+    categories: new Set([...cats, ...f.categories]),
+    sizes: sortSizes([...new Set([...sizes, ...f.sizes])]),
+    prices: [...new Set([...PRICE_STEPS.filter((x) => x >= min && x < max), ...(f.maxPrice != null ? [f.maxPrice] : [])])].sort((a, b) => a - b),
   };
 }
 
-export function readFilters(sp: URLSearchParams | null): FilterState {
-  if (!sp) return EMPTY_FILTERS;
-  const list = (k: string) => (sp.get(k) ? (sp.get(k) as string).split(",").filter(Boolean) : []);
-  const sort = (sp.get("sort") as SortKey) || "featured";
+export function readState(sp: URLSearchParams): StoreState {
+  const list = (k: string) => (sp.get(k) ?? "").split(",").filter(Boolean);
+  const pick = <T extends string>(k: string, all: readonly T[], or: T): T => (all.includes(sp.get(k) as T) ? (sp.get(k) as T) : or);
+  const view = pick("view", VIEWS, "all");
+  const brand = sp.get("brand");
+  const max = Number(sp.get("max"));
+  const page = Math.floor(Number(sp.get("page")));
   return {
+    view,
+    brand: view !== "tyn" && view !== "proathletic" && (brand === "tyn" || brand === "proathletic") ? brand : null,
     categories: list("category"),
-    collections: list("collection"),
-    colors: list("color"),
     sizes: list("size"),
-    maxPrice: sp.get("max") ? Number(sp.get("max")) : null,
+    maxPrice: max > 0 ? max : null,
+    collection: sp.get("collection") || null,
     onlySale: sp.get("sale") === "1",
-    inStock: sp.get("instock") === "1",
-    sort: SORT_OPTIONS.some((o) => o.value === sort) ? sort : "featured",
+    sort: pick("sort", SORT_OPTIONS.map((o) => o.value), "featured"),
+    page: page > 1 ? page : 1,
   };
 }
 
-export function writeFilters(f: FilterState): string {
+export function writeState(f: StoreState): string {
   const sp = new URLSearchParams();
+  if (f.view !== "all") sp.set("view", f.view);
+  if (f.brand) sp.set("brand", f.brand);
   if (f.categories.length) sp.set("category", f.categories.join(","));
-  if (f.collections.length) sp.set("collection", f.collections.join(","));
-  if (f.colors.length) sp.set("color", f.colors.join(","));
   if (f.sizes.length) sp.set("size", f.sizes.join(","));
   if (f.maxPrice != null) sp.set("max", String(f.maxPrice));
+  if (f.collection) sp.set("collection", f.collection);
   if (f.onlySale) sp.set("sale", "1");
-  if (f.inStock) sp.set("instock", "1");
   if (f.sort !== "featured") sp.set("sort", f.sort);
-  const s = sp.toString();
-  return s ? `?${s}` : "";
+  if (f.page > 1) sp.set("page", String(f.page));
+  return sp.toString().replace(/%2C/g, ",");
 }
 
-export function activeFilterCount(f: FilterState): number {
-  return f.categories.length + f.collections.length + f.colors.length + f.sizes.length + (f.maxPrice != null ? 1 : 0) + (f.onlySale ? 1 : 0) + (f.inStock ? 1 : 0);
+export function activeFilterCount(f: StoreState): number {
+  return f.categories.length + f.sizes.length + (f.maxPrice != null ? 1 : 0) + (f.brand ? 1 : 0) + (f.onlySale ? 1 : 0) + (f.collection ? 1 : 0);
 }
 
 export function toggle(list: string[], v: string): string[] {

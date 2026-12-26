@@ -26,7 +26,7 @@
 
   --tyn-gutter: clamp(16px, 3.2vw, 48px);
   --tyn-max: 1600px;
-  --tyn-header-h: 64px;
+  --tyn-header-h: 60px;
   --tyn-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
   background: var(--tyn-cream);

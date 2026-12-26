@@ -1,0 +1,6 @@
+.box { display: grid; gap: 8px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 16px; background: #0d7a3f; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+.btn:hover:not(:disabled) { background: #0a6333; }
+.btn:disabled { background: #b9b8b2; color: #fff; }
+.icon { width: 20px; height: 20px; flex: none; }
+.note { font-size: 12px; line-height: 1.45; color: #6b6b66; }

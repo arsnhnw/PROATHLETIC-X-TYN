@@ -7,7 +7,7 @@ import { useAsync } from "@/lib/admin/useAsync";
 import { slugify } from "@/lib/format";
 import { loc, useI18n } from "@/lib/i18n";
 import type { Brand, Category, Collection } from "@/lib/types";
-import { BrandBadge, Empty, ErrorBox, Field, ImageInput, Loading, PageHeader, Toggle, TranslationFields, useBrandFilter, useConfirm, useToast } from "./ui";
+import { BrandBadge, Empty, ErrorBox, Field, Loading, PageHeader, Toggle, TranslationFields, useBrandFilter, useConfirm, useToast } from "./ui";
 import s from "@/styles/admin/admin.module.css";
 
 type ColRow = Collection & { product_count: number };
@@ -62,7 +62,7 @@ export function CollectionsAdmin() {
       {cols.error ? <ErrorBox error={cols.error} retry={cols.reload} /> : cols.loading ? <Loading /> : rows.length === 0 ? <Empty title={t("tyn.cols.empty")} /> : (
         <div className={s.tableWrap}>
           <table className={s.table}>
-            <thead><tr><th>{t("a.order")}</th><th /><th>{t("filter.collection")}</th><th>{t("a.col.brand")}</th><th>{t("a.nav.products")}</th><th>{t("a.visible")}</th><th /></tr></thead>
+            <thead><tr><th>{t("a.order")}</th><th>{t("filter.collection")}</th><th>{t("a.col.brand")}</th><th>{t("a.nav.products")}</th><th>{t("a.visible")}</th><th /></tr></thead>
             <tbody>
               {rows.map((c) => (
                 <tr key={c.id}>
@@ -70,7 +70,6 @@ export function CollectionsAdmin() {
                     <button type="button" className={s.iconBtn} onClick={() => move(c, -1)} aria-label={t("a.up")}>↑</button>
                     <button type="button" className={s.iconBtn} onClick={() => move(c, 1)} aria-label={t("a.down")}>↓</button>
                   </td>
-                  <td><Img src={c.image_url} alt="" className={s.thumb} /></td>
                   <td><button type="button" className={s.strongBtn} onClick={() => setEditing(c)}>{c.name}</button><br /><small className={s.muted}>{loc(c, "subtitle", lang)} · /{c.slug}</small></td>
                   <td><BrandBadge brand={c.brand} /></td>
                   <td className={s.num}>{c.product_count}</td>
@@ -93,7 +92,7 @@ export function CollectionsAdmin() {
 function CollectionDrawer({ value, onClose, onSaved }: { value: Partial<ColRow>; onClose: () => void; onSaved: () => void }) {
   const toast = useToast();
   const { t } = useI18n();
-  const [c, setC] = useState<Partial<ColRow> & { image_path?: string | null }>(value);
+  const [c, setC] = useState<Partial<ColRow>>(value);
   const [saving, setSaving] = useState(false);
   const [q, setQ] = useState("");
   const products = useAsync(listProducts, []);
@@ -108,7 +107,7 @@ function CollectionDrawer({ value, onClose, onSaved }: { value: Partial<ColRow>;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return toast("err", t("a.v.slug"));
     setSaving(true);
     try {
-      const id = await saveCollection({ id: c.id, brand: c.brand as Brand, slug, name: c.name.trim(), subtitle: c.subtitle ?? null, description: c.description ?? null, image_url: c.image_url ?? null, image_path: c.image_path ?? null, position: c.position ?? 0, is_visible: c.is_visible ?? true, translations: c.translations ?? {} });
+      const id = await saveCollection({ id: c.id, brand: c.brand as Brand, slug, name: c.name.trim(), subtitle: c.subtitle ?? null, position: c.position ?? 0, is_visible: c.is_visible ?? true, translations: c.translations ?? {} });
       if (selected) await setCollectionProducts(id, selected);
       toast("ok", t("a.col.saved"));
       onSaved();
@@ -135,10 +134,8 @@ function CollectionDrawer({ value, onClose, onSaved }: { value: Partial<ColRow>;
             <Field label={t("a.slug")} hint={t("a.slugHint")}><input className={s.input} value={c.slug ?? ""} placeholder={slugify(c.name ?? "")} onChange={(e) => setC({ ...c, slug: slugify(e.target.value) })} /></Field>
             <Field label={t("form.name")} hint={t("a.ed.baseHint")} wide><input className={s.input} value={c.name ?? ""} onChange={(e) => setC({ ...c, name: e.target.value })} /></Field>
             <Field label={t("a.subtitle")} wide><input className={s.input} value={c.subtitle ?? ""} onChange={(e) => setC({ ...c, subtitle: e.target.value })} /></Field>
-            <Field label={t("pdp.description")} wide><textarea className={s.textarea} rows={3} value={c.description ?? ""} onChange={(e) => setC({ ...c, description: e.target.value })} /></Field>
           </div>
-          <TranslationFields value={c.translations} onChange={(v) => setC({ ...c, translations: v })} fields={[{ key: "name", label: t("form.name") }, { key: "subtitle", label: t("a.subtitle") }, { key: "description", label: t("pdp.description"), multiline: true }]} />
-          <ImageInput url={c.image_url ?? null} folder={`collections/${c.brand}`} label={t("a.col.image")} aspect="4 / 3" onChange={(v) => setC({ ...c, image_url: v.url, image_path: v.path })} />
+          <TranslationFields value={c.translations} onChange={(v) => setC({ ...c, translations: v })} fields={[{ key: "name", label: t("form.name") }, { key: "subtitle", label: t("a.subtitle") }]} />
           <Toggle checked={c.is_visible ?? true} onChange={(v) => setC({ ...c, is_visible: v })} label={t("a.visibleOnStore")} />
           <h3 className={s.h3} style={{ marginTop: 20 }}>{t("a.nav.products")} ({sel.length})</h3>
           <input className={s.input} placeholder={t("a.filterProducts")} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -236,7 +233,7 @@ export function CategoriesAdmin() {
                   <td className={s.row}><button type="button" className={s.iconBtn} onClick={() => move(c, -1)} aria-label={t("a.up")}>↑</button><button type="button" className={s.iconBtn} onClick={() => move(c, 1)} aria-label={t("a.down")}>↓</button></td>
                   <td><input className={s.inputSm} defaultValue={c.name} onBlur={(e) => e.target.value.trim() && e.target.value !== c.name && update(c, { name: e.target.value.trim() })} aria-label={t("form.name")} /></td>
                   <td><button type="button" className={s.btnLink} onClick={() => setTrEdit(c)}>{loc(c, "name", lang === "en" ? "ru" : lang)} ✎</button></td>
-                  <td><small className={s.muted}>/{c.brand}/categories/{c.slug}</small></td>
+                  <td><small className={s.muted}>{c.slug}</small></td>
                   <td><BrandBadge brand={c.brand} /></td>
                   <td><button type="button" className={c.is_visible ? s.pillOn : s.pill} onClick={() => update(c, { is_visible: !c.is_visible })}>{c.is_visible ? t("a.visible") : t("a.hidden")}</button></td>
                   <td><button type="button" className={s.btnLinkDanger} onClick={() => remove(c)}>{t("a.delete")}</button></td>
@@ -251,7 +248,7 @@ export function CategoriesAdmin() {
           <div className={s.dialogOverlay} onClick={() => setTrEdit(null)} />
           <div className={s.dialog}>
             <h2>{trEdit.name}</h2>
-            <TranslationFields value={trEdit.translations} onChange={(v) => setTrEdit({ ...trEdit, translations: v })} fields={[{ key: "name", label: t("form.name") }, { key: "description", label: t("pdp.description"), multiline: true }]} />
+            <TranslationFields value={trEdit.translations} onChange={(v) => setTrEdit({ ...trEdit, translations: v })} fields={[{ key: "name", label: t("form.name") }]} />
             <div className={s.dialogActions}>
               <button type="button" className={s.btnGhost} onClick={() => setTrEdit(null)}>{t("a.cancel")}</button>
               <button type="button" className={s.btn} onClick={async () => { await update(trEdit, { translations: trEdit.translations }); setTrEdit(null); toast("ok", t("a.savedShort")); }}>{t("a.save")}</button>

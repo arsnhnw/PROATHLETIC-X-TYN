@@ -27,13 +27,13 @@ export function OrdersList() {
         (brand === "all" || o.brands?.includes(brand)) &&
         (status === "all" || o.status === status) &&
         (pay === "all" || o.payment_status === pay) &&
-        (!t || `${o.order_number} ${o.email} ${o.customer_name} ${o.phone ?? ""}`.toLowerCase().includes(t)),
+        (!t || `${o.order_number} ${o.email ?? ""} ${o.customer_name} ${o.phone ?? ""}`.toLowerCase().includes(t)),
     );
   }, [orders.data, brand, q, status, pay]);
 
   function exportCsv() {
     const head = ["order_number", "created_at", "customer", "email", "phone", "status", "payment_status", "payment_method", "total", "city"];
-    const lines = rows.map((o) => [o.order_number, o.created_at, o.customer_name, o.email, o.phone ?? "", o.status, o.payment_status, o.payment_method, o.total, o.shipping_address?.city ?? ""].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+    const lines = rows.map((o) => [o.order_number, o.created_at, o.customer_name, o.email ?? "", o.phone ?? "", o.status, o.payment_status, o.payment_method, o.total, o.shipping_address?.city ?? ""].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
     const blob = new Blob([[head.join(","), ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -61,7 +61,7 @@ export function OrdersList() {
                 <tr key={o.id}>
                   <td><Link href={`/admin/orders/view/?id=${o.id}`} className={s.strong}>{o.order_number}</Link></td>
                   <td><small>{formatDate(o.created_at, intlLocale(lang))}</small></td>
-                  <td>{o.customer_name}<br /><small className={s.muted}>{o.email}</small></td>
+                  <td>{o.customer_name || t("a.ord.noName")}<br /><small className={s.muted}>{o.email ?? o.phone}</small></td>
                   <td>{(o.brands ?? []).map((b) => <BrandBadge key={b} brand={b} />)}</td>
                   <td className={s.num}>{(o.order_items ?? []).reduce((n, i) => n + i.quantity, 0)}</td>
                   <td><StatusBadge value={o.status} /></td>
@@ -113,7 +113,8 @@ export function OrderView() {
       toast("ok", t("a.ord.updated"));
       order.reload();
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : t("a.updateFailed"));
+      const short = e instanceof Error && e.message.match(/^Not enough stock: (.+) — (\d+) left, (\d+) needed/);
+      toast("err", short ? t("a.ord.noStock", { name: short[1], left: short[2], need: short[3] }) : e instanceof Error ? e.message : t("a.updateFailed"));
     } finally {
       setSaving(false);
     }
@@ -154,8 +155,8 @@ export function OrderView() {
           <section className={s.card}>
             <h2 className={s.h3}>{t("a.ord.customer")}</h2>
             <div className={s.grid2plain}>
-              <div><p className={s.label}>{t("co.contact")}</p><p>{o.customer_name}<br /><a href={`mailto:${o.email}`}>{o.email}</a><br /><a href={`tel:${o.phone}`}>{o.phone}</a></p></div>
-              <div><p className={s.label}>{t("co.address")}</p><p>{a.full_name}<br />{a.line1}{a.line2 && <><br />{a.line2}</>}<br />{t(`city.${a.city}`).startsWith("city.") ? a.city : t(`city.${a.city}`)}{a.postal_code ? `, ${a.postal_code}` : ""}<br />{a.country}</p></div>
+              <div><p className={s.label}>{t("co.contact")}</p><p>{o.customer_name || t("a.ord.noName")}{o.email && <><br /><a href={`mailto:${o.email}`}>{o.email}</a></>}{o.phone && <><br /><a href={`tel:${o.phone}`}>{o.phone}</a></>}</p></div>
+              <div><p className={s.label}>{t("co.address")}</p>{!a.line1 ? <p>{t("a.ord.inChat")}</p> : <p>{a.full_name}<br />{a.line1}{a.line2 && <><br />{a.line2}</>}<br />{t(`city.${a.city}`).startsWith("city.") ? a.city : t(`city.${a.city}`)}{a.postal_code ? `, ${a.postal_code}` : ""}<br />{a.country}</p>}</div>
             </div>
             {o.notes && <><p className={s.label}>{t("a.ord.note")}</p><p>{o.notes}</p></>}
           </section>
@@ -163,6 +164,7 @@ export function OrderView() {
         <aside className={s.editorSide}>
           <section className={s.card}>
             <h2 className={s.h3}>{t("a.ord.fulfilment")}</h2>
+            {o.payment_method === "whatsapp" && o.status === "pending" && <p className={s.muted}>{t("a.ord.waHint")}</p>}
             <Field label={t("conf.status")}><select className={s.select} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as OrderStatus })}>{ORDER_STATUSES.map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select></Field>
             <Field label={t("a.ord.payStatus")} hint={`${t("conf.method")}: ${t(`a.pm.${o.payment_method}`)}${o.payment_reference ? ` · ref ${o.payment_reference}` : ""}`}>
               <select className={s.select} value={form.payment_status} onChange={(e) => setForm({ ...form, payment_status: e.target.value as PaymentStatus })}>{PAYMENT_STATUSES.map((x) => <option key={x} value={x}>{t(`pay.${x}`)}</option>)}</select>

@@ -17,7 +17,7 @@ const k = () => Math.random().toString(36).slice(2);
 
 const EMPTY = (brand: Brand): ProductPayload => ({
   brand, slug: "", name: "", category_id: null, short_description: "", description: "", details: [], specs: {}, price: 0, sale_price: null,
-  is_featured: false, is_bestseller: false, is_new: true, is_limited: false, is_published: false, position: 0, seo_title: "", seo_description: "",
+  is_featured: false, is_bestseller: false, is_new: false, is_limited: false, in_collection: false, is_published: false, position: 0, seo_title: "", seo_description: "",
   collection_ids: [], images: [], variants: [], translations: {},
 });
 
@@ -58,7 +58,7 @@ export function ProductEditor() {
         setP({
           id: x.id, brand: x.brand, slug: x.slug, name: x.name, category_id: x.category_id, short_description: x.short_description ?? "", description: x.description ?? "",
           details: x.details, specs: x.specs, price: x.price, sale_price: x.sale_price, is_featured: x.is_featured, is_bestseller: x.is_bestseller, is_new: x.is_new,
-          is_limited: x.is_limited, is_published: x.is_published, position: x.position, seo_title: x.seo_title ?? "", seo_description: x.seo_description ?? "",
+          is_limited: x.is_limited, in_collection: x.in_collection, is_published: x.is_published, position: x.position, seo_title: x.seo_title ?? "", seo_description: x.seo_description ?? "",
           collection_ids: x.collection_ids, images: [], variants: [], translations: x.translations ?? {},
         });
         setImages(x.images.map((i) => ({ id: i.id, url: i.url, storage_path: i.storage_path ?? null, alt: i.alt ?? "", color: i.color, position: i.position, key: k() })));
@@ -212,7 +212,7 @@ export function ProductEditor() {
             <h2 className={s.h3}>{t("a.ed.basics")}</h2>
             <div className={s.formGrid}>
               <Field label={t("a.col.brand")}>
-                <select className={s.select} value={p.brand} disabled={!!p.id} onChange={(e) => { set("brand", e.target.value as Brand); set("category_id", null); set("collection_ids", []); }}>
+                <select className={s.select} value={p.brand} onChange={(e) => { set("brand", e.target.value as Brand); set("category_id", null); set("collection_ids", []); }}>
                   <option value="tyn">TYN</option>
                   <option value="proathletic">PROATHLETIC</option>
                 </select>
@@ -291,15 +291,15 @@ export function ProductEditor() {
             {variants.length > 0 && (
               <div className={s.tableWrap}>
                 <table className={s.table}>
-                  <thead><tr><th>{t("filter.colour")}</th><th>Hex</th><th>{t("filter.size")}</th><th>SKU</th><th>{t("a.col.stock")}</th><th>{t("a.ed.priceOverride")}</th><th>{t("a.ed.active")}</th><th /></tr></thead>
+                  <thead><tr><th>{t("filter.colour")}</th><th>Hex</th><th>{t("filter.size")}</th><th>{t("a.col.stock")}</th><th>SKU</th><th>{t("a.ed.priceOverride")}</th><th>{t("a.ed.active")}</th><th /></tr></thead>
                   <tbody>
                     {variants.map((v) => (
                       <tr key={v.key} className={!v.is_active ? s.rowMuted : ""}>
                         <td><input className={s.inputSm} value={v.color} onChange={(e) => updateVariant(v.key, { color: e.target.value })} aria-label={t("filter.colour")} /></td>
                         <td><input type="color" value={v.color_hex ?? "#888888"} onChange={(e) => updateVariant(v.key, { color_hex: e.target.value })} aria-label="Hex" /></td>
                         <td><input className={s.inputXs} value={v.size} onChange={(e) => updateVariant(v.key, { size: e.target.value.toUpperCase() })} aria-label={t("filter.size")} /></td>
-                        <td><input className={s.inputSm} value={v.sku} onChange={(e) => updateVariant(v.key, { sku: e.target.value.toUpperCase() })} aria-label="SKU" /></td>
                         <td><input className={s.inputXs} type="number" min={0} value={v.stock} onChange={(e) => updateVariant(v.key, { stock: Math.max(0, Math.floor(Number(e.target.value))) })} aria-label={t("a.col.stock")} /></td>
+                        <td><input className={s.inputSm} value={v.sku} onChange={(e) => updateVariant(v.key, { sku: e.target.value.toUpperCase() })} aria-label="SKU" /></td>
                         <td><input className={s.inputXs} type="number" min={0} placeholder="—" value={v.price_override ?? ""} onChange={(e) => updateVariant(v.key, { price_override: e.target.value === "" ? null : Number(e.target.value) })} aria-label={t("a.ed.priceOverride")} /></td>
                         <td><input type="checkbox" checked={v.is_active} onChange={(e) => updateVariant(v.key, { is_active: e.target.checked })} aria-label={t("a.ed.active")} /></td>
                         <td><button type="button" className={s.btnLinkDanger} onClick={() => { setDirty(true); setVariants((cur) => cur.filter((x) => x.key !== v.key)); }}>{t("common.remove")}</button></td>
@@ -316,9 +316,9 @@ export function ProductEditor() {
           <section className={s.card}>
             <h2 className={s.h3}>{t("a.ed.visibility")}</h2>
             <Toggle checked={p.is_published} onChange={(v) => set("is_published", v)} label={t("a.ed.publishedLong")} />
+            <Toggle checked={p.in_collection} onChange={(v) => set("in_collection", v)} label={t("a.ed.inCollection")} />
+            <Toggle checked={p.is_bestseller} onChange={(v) => set("is_bestseller", v)} label={t("a.ed.inBestsellers")} />
             <Toggle checked={p.is_featured} onChange={(v) => set("is_featured", v)} label={t("a.ed.featuredLong")} />
-            <Toggle checked={p.is_bestseller} onChange={(v) => set("is_bestseller", v)} label={t("a.flag.is_bestseller")} />
-            <Toggle checked={p.is_new} onChange={(v) => set("is_new", v)} label={t("a.flag.is_new")} />
             <Toggle checked={p.is_limited} onChange={(v) => set("is_limited", v)} label={t("pa.limitedRelease")} />
             <Field label={t("a.position")} hint={t("a.positionHint")}><input className={s.input} type="number" value={p.position} onChange={(e) => set("position", Number(e.target.value))} /></Field>
           </section>

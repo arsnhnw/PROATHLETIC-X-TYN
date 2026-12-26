@@ -22,7 +22,7 @@
 
   --pa-gutter: clamp(16px, 3vw, 44px);
   --pa-max: 1640px;
-  --pa-header-h: 68px;
+  --pa-header-h: 60px;
   --pa-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   background: var(--pa-black);

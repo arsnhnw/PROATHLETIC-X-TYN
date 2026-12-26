@@ -31,19 +31,19 @@ export function ProductsList() {
       if (status === "draft" && p.is_published) return false;
       if (status === "low" && !p.variants.some((v) => v.stock <= 3)) return false;
       if (status === "sale" && !isOnSale(p)) return false;
-      if (term && !`${p.name} ${p.slug} ${p.variants.map((v) => v.sku).join(" ")}`.toLowerCase().includes(term)) return false;
+      if (term && !`${p.name} ${Object.values(p.translations ?? {}).map((x) => x?.name ?? "").join(" ")} ${p.slug} ${p.variants.map((v) => v.sku).join(" ")}`.toLowerCase().includes(term)) return false;
       return true;
     });
   }, [products.data, brand, cat, status, q]);
 
-  async function flag(p: Product, key: "is_published" | "is_featured" | "is_bestseller" | "is_new") {
+  async function flag(p: Product, key: "is_published" | "in_collection" | "is_bestseller") {
     const next = !p[key];
     products.setData((list) => (list ?? []).map((x) => (x.id === p.id ? { ...x, [key]: next } : x)));
     try {
       await setProductFlags(p.id, { [key]: next });
       toast("ok", `${p.name}: ${t(`a.flag.${key}`)} — ${next ? t("a.on") : t("a.off")}`);
     } catch (e) {
-      toast("err", e instanceof Error ? e.message : t("a.updateFailed"));
+      toast("err", e instanceof Error ? (/in_collection/.test(e.message) ? t("a.site.needMigration") : e.message) : t("a.updateFailed"));
       products.reload();
     }
   }
@@ -83,7 +83,7 @@ export function ProductsList() {
         <div className={s.tableWrap}>
           <table className={s.table}>
             <thead>
-              <tr><th /><th>{t("a.col.product")}</th><th>{t("a.col.brand")}</th><th>{t("filter.price")}</th><th>{t("a.col.stock")}</th><th>{t("a.flag.is_published")}</th><th>{t("a.flag.is_featured")}</th><th>{t("a.flag.is_bestseller")}</th><th>{t("a.flag.is_new")}</th><th /></tr>
+              <tr><th /><th>{t("a.col.product")}</th><th>{t("a.col.brand")}</th><th>{t("filter.price")}</th><th>{t("a.col.stock")}</th><th>{t("a.flag.is_published")}</th><th>{t("a.flag.in_collection")}</th><th>{t("a.flag.is_bestseller")}</th><th /></tr>
             </thead>
             <tbody>
               {rows.map((p) => {
@@ -93,12 +93,12 @@ export function ProductsList() {
                     <td><Img src={p.images[0]?.url} alt="" className={s.thumb} /></td>
                     <td>
                       <Link href={`/admin/products/edit/?id=${p.id}`} className={s.strong}>{p.name}</Link>
-                      <br /><small className={s.muted}>/{p.slug} · {t("a.prod.variantsN", { n: p.variants.length })}</small>
+                      <br /><small className={s.muted}>{t("a.prod.variantsN", { n: p.variants.length })}</small>
                     </td>
                     <td><BrandBadge brand={p.brand} /></td>
                     <td className={s.num}>{money(effectivePrice(p))}{isOnSale(p) && <><br /><s className={s.muted}>{money(p.price)}</s></>}</td>
                     <td className={s.num}><b className={stock === 0 ? s.errText : stock <= 5 ? s.warnText : ""}>{stock}</b></td>
-                    {(["is_published", "is_featured", "is_bestseller", "is_new"] as const).map((k) => (
+                    {(["is_published", "in_collection", "is_bestseller"] as const).map((k) => (
                       <td key={k}>
                         <button type="button" className={p[k] ? s.pillOn : s.pill} onClick={() => flag(p, k)} aria-pressed={p[k]} aria-label={`${t(`a.flag.${k}`)}: ${p.name}`}>{p[k] ? t("a.yes") : t("a.no")}</button>
                       </td>

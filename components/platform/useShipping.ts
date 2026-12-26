@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { isSupabaseConfigured } from "@/lib/config";
-import { getBrandContent, seedSettings } from "@/lib/data/catalog";
+import { getStoreSettings, seedSettings } from "@/lib/data/catalog";
 import type { Brand, StoreSettings } from "@/lib/types";
 
 /**
- * Settings of both brands (shipping rules, WhatsApp number…). Starts from the
+ * Settings of both brands (shipping rules). Starts from the
  * seed values and refreshes from the database; `ready` turns true once the live
  * values are in (immediately in demo mode).
  */
@@ -14,8 +14,8 @@ export function useStoreSettings() {
   const [settings, setSettings] = useState<StoreSettings[]>([seedSettings("tyn"), seedSettings("proathletic")]);
   const [ready, setReady] = useState(!isSupabaseConfigured);
   useEffect(() => {
-    Promise.all([getBrandContent("tyn"), getBrandContent("proathletic")])
-      .then(([a, b]) => setSettings([a.settings, b.settings]))
+    Promise.all([getStoreSettings("tyn"), getStoreSettings("proathletic")])
+      .then(([a, b]) => setSettings([a, b]))
       .catch(() => undefined)
       .finally(() => setReady(true));
   }, []);

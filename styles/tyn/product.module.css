@@ -76,13 +76,6 @@
 .accordions a { text-decoration: underline; }
 .care { font-size: 13px; }
 
-.tumar { display: block; color: var(--tyn-turq); opacity: 0.5; margin-top: clamp(56px, 7vw, 100px); }
-.more { margin-top: clamp(40px, 5vw, 72px); }
-.divider { display: flex; align-items: center; gap: 14px; color: var(--tyn-gold); margin-bottom: 32px; }
-.divider span { flex: 1; height: 1px; background: currentColor; opacity: 0.5; }
-.divider svg { width: 46px; height: 24px; flex: none; }
-.divider em { font-family: var(--tyn-font-display); font-stretch: 125%; font-style: normal; font-weight: 850; font-size: clamp(20px, 2.4vw, 32px); text-transform: uppercase; color: var(--tyn-ink); white-space: nowrap; }
-.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 1.6vw, 22px); }
 
 @media (max-width: 960px) {
   .layout { grid-template-columns: 1fr; }
@@ -93,5 +86,4 @@
   .dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
   .dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--tyn-stone); transition: all 0.3s; }
   .dots .dotOn { background: var(--tyn-ink); width: 18px; border-radius: 3px; }
-  .grid { grid-template-columns: repeat(2, 1fr); }
 }

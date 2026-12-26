@@ -17,7 +17,7 @@ export interface BrandVideoStyles {
 
 interface Props {
   src: string | null | undefined;
-  /** Optional lighter / vertical cut used below 768px. */
+  /** Optional lighter / vertical cut for phones and upright tablets. */
   mobileSrc?: string | null;
   /** Poster and fallback image: shown until the video plays, and instead of it if it can't load. */
   poster?: string | null;
@@ -31,9 +31,11 @@ interface Props {
   active?: boolean;
   /** Show the sound / pause buttons. */
   controls?: boolean;
+  /** Leave the sound button out (silent background film). */
+  sound?: boolean;
 }
 
-const MOBILE = "(max-width: 767px)";
+const MOBILE = "(max-width: 767px), (orientation: portrait)";
 
 /**
  * Cinematic background video.
@@ -43,7 +45,7 @@ const MOBILE = "(max-width: 767px)";
  * - a poster image sits underneath and stays if the video fails to load;
  * - sound and pause controls (WCAG 2.2.2) — unmuting one video mutes the others.
  */
-export function BrandVideo({ src, mobileSrc, poster, alt = "", styles: st, className, priority, active = true, controls = true }: Props) {
+export function BrandVideo({ src, mobileSrc, poster, alt = "", styles: st, className, priority, active = true, controls = true, sound = true }: Props) {
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -175,74 +177,15 @@ export function BrandVideo({ src, mobileSrc, poster, alt = "", styles: st, class
               <svg viewBox="0 0 24 24" aria-hidden><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
             )}
           </button>
-          <button type="button" className={st.ctrl} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? t("video.soundOn") : t("video.soundOff")}>
+          {sound && <button type="button" className={st.ctrl} onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? t("video.soundOn") : t("video.soundOff")}>
             {muted ? (
               <svg viewBox="0 0 24 24" aria-hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 9l5 6m0-6l-5 6" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>
             ) : (
               <svg viewBox="0 0 24 24" aria-hidden><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" /><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" strokeWidth="1.8" fill="none" /></svg>
             )}
-          </button>
+          </button>}
         </div>
       )}
     </div>
   );
-}
-
-/** Adds `onClass` once the element scrolls into view (for section reveal transitions). */
-export function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return setShown(true);
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setShown(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.25 },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-  return { ref, shown };
-}
-
-/**
- * For a stack of sticky full-screen panels: index of the panel currently on top
- * (the last one whose top edge has passed the middle of the viewport). Panels
- * underneath are covered, so their videos can pause instead of decoding unseen.
- */
-export function useTopPanel(count: number) {
-  const ref = useRef<HTMLElement>(null);
-  const [top, setTop] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const panels = [...el.children].filter((c) => c instanceof HTMLElement) as HTMLElement[];
-      let idx = 0;
-      // stuck panels report top = 0; the incoming one reports its real position
-      panels.forEach((p, i) => {
-        if (p.getBoundingClientRect().top <= window.innerHeight * 0.5) idx = i;
-      });
-      setTop(Math.min(idx, count - 1));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    measure();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [count]);
-  return { ref, top };
 }

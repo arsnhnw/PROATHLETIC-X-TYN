@@ -26,7 +26,7 @@ function Buyers() {
   const rows = useAsync(listCustomers, []);
   const { t, lang } = useI18n();
   const [q, setQ] = useState("");
-  const list = useMemo(() => (rows.data ?? []).filter((c) => `${c.email} ${c.name} ${c.phone ?? ""}`.toLowerCase().includes(q.toLowerCase())), [rows.data, q]);
+  const list = useMemo(() => (rows.data ?? []).filter((c) => `${c.email ?? ""} ${c.name} ${c.phone ?? ""}`.toLowerCase().includes(q.toLowerCase())), [rows.data, q]);
   if (rows.error) return <ErrorBox error={rows.error} retry={rows.reload} />;
   if (rows.loading) return <Loading />;
   return (
@@ -38,8 +38,8 @@ function Buyers() {
             <thead><tr><th>{t("a.ord.customer")}</th><th>{t("form.phone")}</th><th>{t("a.nav.orders")}</th><th>{t("a.cust.spent")}</th><th>{t("a.cust.last")}</th><th>{t("a.cust.newsletter")}</th></tr></thead>
             <tbody>
               {list.map((c) => (
-                <tr key={c.email}>
-                  <td><b>{c.name}</b><br /><a href={`mailto:${c.email}`} className={s.muted}>{c.email}</a></td>
+                <tr key={c.email ?? c.phone ?? c.last_order}>
+                  <td><b>{c.name || t("a.ord.noName")}</b>{c.email && <><br /><a href={`mailto:${c.email}`} className={s.muted}>{c.email}</a></>}</td>
                   <td>{c.phone}</td>
                   <td className={s.num}>{c.orders}</td>
                   <td className={s.num}>{money(Number(c.spent))}</td>

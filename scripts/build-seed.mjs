@@ -4,7 +4,7 @@
 //
 //   node scripts/build-seed.mjs
 import { mkdirSync, readdirSync, readFileSync, unlinkSync as require_unlink, writeFileSync } from "node:fs";
-import { products, categories, collections, banners, settings, partners } from "./seed-source.mjs";
+import { products, categories, collections, banners, settings, partners, site } from "./seed-source.mjs";
 import { bannersTr, categoriesTr, collectionsTr, partnerTr, productTr, settingsTr } from "./seed-translations.mjs";
 
 const bannerKey = (b) => `${b.brand}:${b.placement}:${b.position}`;
@@ -23,7 +23,7 @@ const json = {
     id: `seed-${p.brand}-${p.slug}`, brand: p.brand, slug: p.slug, name: p.name,
     category: p.category, collections: p.collections, short_description: p.short_description, description: p.description,
     details: p.details, specs: p.specs, price: p.price, sale_price: p.sale_price, currency: "KZT",
-    is_featured: p.is_featured, is_bestseller: p.is_bestseller, is_new: p.is_new, is_limited: p.is_limited, is_published: true,
+    is_featured: p.is_featured, is_bestseller: p.is_bestseller, is_new: p.is_new, is_limited: p.is_limited, in_collection: p.is_new || p.is_limited, is_published: true,
     position: p.position, created_at: p.created_at, translations: productTr(p.slug),
     images: p.images.map((im, i) => ({ id: `seed-img-${p.brand}-${p.slug}-${i}`, url: im.url, alt: im.alt, color: im.color, position: i })),
     variants: p.variants.map((v, i) => ({ id: v.sku, sku: v.sku, color: v.color, color_hex: v.color_hex, size: v.size, stock: v.stock, price_override: null, position: i, is_active: true })),
@@ -38,6 +38,7 @@ const json = {
     position: p.position, is_active: true, is_placeholder: true, translations: partnerTr,
   })),
   settings: settings.map((s) => ({ ...s, translations: settingsTr[s.brand] ?? {} })),
+  site,
 };
 mkdirSync(`${root}data`, { recursive: true });
 writeFileSync(`${root}data/seed-catalog.json`, JSON.stringify(json, null, 1));
@@ -55,6 +56,8 @@ for (const s of settings) {
 values (${q(s.brand)}, ${q(s.store_name)}, ${q(s.tagline)}, ${arr(s.announcements)}, ${q(s.contact_email)}, ${q(s.phone)}, ${q(s.address)}, ${q(s.instagram)}, ${q(s.currency)}, ${s.shipping_flat}, ${s.free_shipping_threshold}, ${s.tax_rate}, ${s.tax_included}, ${q(JSON.stringify(s.sections))}::jsonb, ${tr(settingsTr[s.brand])})
 on conflict (brand) do nothing;`);
 }
+const siteCols = Object.keys(site);
+L.push(`insert into public.site_settings (id, ${siteCols.join(", ")}) values (1, ${siteCols.map((k) => q(site[k])).join(", ")}) on conflict (id) do nothing;`);
 for (const c of categories) {
   L.push(`insert into public.categories (brand, slug, name, position, translations) values (${q(c.brand)}, ${q(c.slug)}, ${q(c.name)}, ${c.position}, ${tr(categoriesTr[`${c.brand}:${c.slug}`])}) on conflict (brand, slug) do nothing;`);
 }
@@ -63,8 +66,8 @@ for (const c of collections) {
 }
 for (const p of products) {
   const pid = `(select id from public.products where brand = ${q(p.brand)} and slug = ${q(p.slug)})`;
-  L.push(`insert into public.products (brand, slug, name, category_id, short_description, description, details, specs, price, sale_price, is_featured, is_bestseller, is_new, is_limited, is_published, position, created_at, translations)
-values (${q(p.brand)}, ${q(p.slug)}, ${q(p.name)}, (select id from public.categories where brand = ${q(p.brand)} and slug = ${q(p.category)}), ${q(p.short_description)}, ${q(p.description)}, ${arr(p.details)}, ${q(JSON.stringify(p.specs))}::jsonb, ${p.price}, ${q(p.sale_price)}, ${p.is_featured}, ${p.is_bestseller}, ${p.is_new}, ${p.is_limited}, true, ${p.position}, ${q(p.created_at)}, ${tr(productTr(p.slug))})
+  L.push(`insert into public.products (brand, slug, name, category_id, short_description, description, details, specs, price, sale_price, is_featured, is_bestseller, is_new, is_limited, in_collection, is_published, position, created_at, translations)
+values (${q(p.brand)}, ${q(p.slug)}, ${q(p.name)}, (select id from public.categories where brand = ${q(p.brand)} and slug = ${q(p.category)}), ${q(p.short_description)}, ${q(p.description)}, ${arr(p.details)}, ${q(JSON.stringify(p.specs))}::jsonb, ${p.price}, ${q(p.sale_price)}, ${p.is_featured}, ${p.is_bestseller}, ${p.is_new}, ${p.is_limited}, ${p.is_new || p.is_limited}, true, ${p.position}, ${q(p.created_at)}, ${tr(productTr(p.slug))})
 on conflict (brand, slug) do nothing;`);
   p.images.forEach((im, i) => {
     L.push(`insert into public.product_images (product_id, url, alt, color, position) select ${pid}, ${q(im.url)}, ${q(im.alt)}, ${q(i < 2 || p.art ? im.color : null)}, ${i} where not exists (select 1 from public.product_images where product_id = ${pid} and url = ${q(im.url)});`);

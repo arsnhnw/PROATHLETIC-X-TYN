@@ -16,8 +16,7 @@ function Shell({ title, intro, children }: { title: string; intro: string; child
         <Link href="/shipping/">{t("nav.shipping")}</Link>
         <Link href="/returns/">{t("nav.returnsRefunds")}</Link>
         <Link href="/faq/">{t("nav.faq")}</Link>
-        <Link href="/tyn/contact/">{t("nav.contact")} TYN</Link>
-        <Link href="/proathletic/contact/">{t("nav.contact")} PROATHLETIC</Link>
+        <a href="#contacts">{t("nav.contact")}</a>
       </nav>
     </article>
   );

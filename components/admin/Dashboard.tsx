@@ -89,7 +89,7 @@ export function Dashboard() {
                 {recent.map((o) => (
                   <tr key={o.id}>
                     <td><Link href={`/admin/orders/view/?id=${o.id}`} className={s.strong}>{o.order_number}</Link><br /><small className={s.muted}>{formatDate(o.created_at, intlLocale(lang))}</small></td>
-                    <td>{o.customer_name}</td>
+                    <td>{o.customer_name || t("a.ord.noName")}</td>
                     <td><StatusBadge value={o.status} /></td>
                     <td className={s.num}>{money(Number(o.total))}</td>
                   </tr>

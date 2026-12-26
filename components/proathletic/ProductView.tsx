@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Img } from "@/components/shared/Img";
 import { SizeGuide } from "@/components/shared/SizeGuide";
 import { cx } from "@/components/shared/types";
@@ -9,10 +9,9 @@ import { useCart } from "@/lib/cart/CartContext";
 import { useVariantSelection } from "@/lib/catalog-logic";
 import { getCatalog, getProduct } from "@/lib/data/catalog";
 import { discountPercent, formatMoney, isOnSale } from "@/lib/format";
-import { pushRecentlyViewed, useLive, useRecentlyViewed } from "@/lib/hooks";
+import { useLive } from "@/lib/hooks";
 import { colourLabel, loc, locList, useI18n } from "@/lib/i18n";
 import type { Catalog, Product } from "@/lib/types";
-import { PaProductCard } from "./ProductCard";
 import o from "@/styles/proathletic/overlays.module.css";
 import s from "@/styles/proathletic/product.module.css";
 
@@ -32,14 +31,11 @@ function Inner({ product: p, catalog }: { product: Product; catalog: Catalog }) 
   const [qty, setQty] = useState(1);
   const [guide, setGuide] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => pushRecentlyViewed("proathletic", p.slug), [p.slug]);
   useEffect(() => setActive(0), [sel.color]);
   useEffect(() => setQty(1), [sel.variant?.id]);
 
   const coll = catalog.collections.find((c) => p.collections.includes(c.slug));
   const cat = catalog.categories.find((c) => c.slug === p.category);
-  const related = useMemo(() => catalog.products.filter((x) => x.id !== p.id && x.collections.some((c) => p.collections.includes(c))).slice(0, 4), [catalog.products, p]);
-  const recent = useRecentlyViewed("proathletic", p.slug, catalog.products);
   const maxQty = Math.min(sel.variant?.stock ?? 0, 10);
   const kind = p.variants.some((v) => v.size.includes("OZ")) ? "gloves" : p.variants.every((v) => v.size === "ONE SIZE") ? "one" : "apparel";
   const img = sel.images[active] ?? sel.images[0];
@@ -77,9 +73,9 @@ function Inner({ product: p, catalog }: { product: Product; catalog: Catalog }) 
 
         <div className={s.info}>
           <nav className={s.crumbs} aria-label={t("common.breadcrumb")}>
-            <Link href="/proathletic/">{t("common.home")}</Link> / {cat ? <Link href={`/proathletic/categories/${cat.slug}/`}>{loc(cat, "name", lang)}</Link> : t("nav.shop")}
+            <Link href="/#catalog">{t("nav.catalog")}</Link> / <Link href="/?view=proathletic#catalog">PROATHLETIC</Link>{cat && <> / <Link href={`/?view=proathletic&category=${cat.slug}#catalog`}>{loc(cat, "name", lang)}</Link></>}
           </nav>
-          {coll && <Link href={`/proathletic/collections/${coll.slug}/`} className={s.coll}>{loc(coll, "name", lang)} <span>/ {loc(coll, "subtitle", lang)}</span></Link>}
+          {coll && <Link href={`/?view=proathletic&collection=${coll.slug}#catalog`} className={s.coll}>{loc(coll, "name", lang)} <span>/ {loc(coll, "subtitle", lang)}</span></Link>}
           <h1 className={cx("pa-display", s.name)}>{name}</h1>
           <div className={s.priceRow}>
             {isOnSale(p) ? (
@@ -135,7 +131,7 @@ function Inner({ product: p, catalog }: { product: Product; catalog: Catalog }) 
               {sel.variant && sel.variant.stock <= 0 ? t("badge.soldOut") : t("pdp.addToBag")}
             </button>
           </div>
-          {msg && <p className={msg.ok ? s.ok : s.err} role="status">{msg.text} {msg.ok && <Link href="/checkout/">{t("cart.checkout")} →</Link>}</p>}
+          {msg && <p className={msg.ok ? s.ok : s.err} role="status">{msg.text} {msg.ok && <Link href="/cart/">{t("cart.viewBag")} →</Link>}</p>}
           </>}
 
           {Object.keys(p.specs).length > 0 && (
@@ -155,18 +151,6 @@ function Inner({ product: p, catalog }: { product: Product; catalog: Catalog }) 
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section className={cx("pa-container", s.more)}>
-          <h2 className="pa-display">{t("pa.completeKit")}</h2>
-          <div className={s.grid}>{related.map((x) => <PaProductCard key={x.id} product={x} categories={catalog.categories} />)}</div>
-        </section>
-      )}
-      {recent.length > 0 && (
-        <section className={cx("pa-container", s.more)}>
-          <h2 className="pa-display">{t("pdp.recent")}</h2>
-          <div className={s.grid}>{recent.map((x) => <PaProductCard key={x.id} product={x} categories={catalog.categories} />)}</div>
-        </section>
-      )}
       <SizeGuide open={guide} onClose={() => setGuide(false)} styles={o} kind={kind} fitNote="pa.size.note" />
     </article>
   );

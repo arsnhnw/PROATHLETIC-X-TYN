@@ -21,7 +21,7 @@ export function PaProductFallback() {
     <div className={`pa-container ${s.notFound}`}>
       <h1 className="pa-display">{t(st.status === "error" ? "common.errorTitle" : "pdp.notFound")}</h1>
       <p>{st.status === "error" ? st.error : t("pdp.noLonger")}</p>
-      <Link href="/proathletic/shop/" className="pa-btn">{t("common.backToShop")}</Link>
+      <Link href="/#catalog" className="pa-btn">{t("common.backToShop")}</Link>
     </div>
   );
 }

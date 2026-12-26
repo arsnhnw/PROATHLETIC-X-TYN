@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { isSupabaseConfigured } from "@/lib/config";
-import type { Brand, Product } from "@/lib/types";
 
 /**
  * Starts from build-time data (static HTML, good for SEO) and, when Supabase is
@@ -32,32 +31,6 @@ export function useLive<T>(initial: T, loader: () => Promise<T>, deps: unknown[]
   }, deps);
 
   return { data, loading, error };
-}
-
-const RV_KEY = "tp-recently-viewed";
-
-export function pushRecentlyViewed(brand: Brand, slug: string) {
-  try {
-    const list: { brand: Brand; slug: string }[] = JSON.parse(localStorage.getItem(RV_KEY) || "[]");
-    const next = [{ brand, slug }, ...list.filter((x) => !(x.brand === brand && x.slug === slug))].slice(0, 12);
-    localStorage.setItem(RV_KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
-}
-
-export function useRecentlyViewed(brand: Brand, exclude: string, products: Product[]): Product[] {
-  const [list, setList] = useState<Product[]>([]);
-  useEffect(() => {
-    try {
-      const raw: { brand: Brand; slug: string }[] = JSON.parse(localStorage.getItem(RV_KEY) || "[]");
-      const slugs = raw.filter((x) => x.brand === brand && x.slug !== exclude).map((x) => x.slug);
-      setList(slugs.map((s) => products.find((p) => p.slug === s)).filter(Boolean).slice(0, 4) as Product[]);
-    } catch {
-      setList([]);
-    }
-  }, [brand, exclude, products]);
-  return list;
 }
 
 export function useLockBody(locked: boolean) {

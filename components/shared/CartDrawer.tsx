@@ -6,22 +6,12 @@ import { useCart } from "@/lib/cart/CartContext";
 import { formatMoney } from "@/lib/format";
 import { useEscape, useLockBody } from "@/lib/hooks";
 import { colourLabel, useI18n } from "@/lib/i18n";
+import { WhatsAppOrder } from "@/components/platform/WhatsAppOrder";
 import { Img } from "./Img";
 import { cx, type Styles } from "./types";
 
-/** title / emptyTitle / emptyText / checkoutLabel are i18n keys. */
-interface Props {
-  styles: Styles;
-  freeShippingThreshold: number;
-  currency?: string;
-  title?: string;
-  emptyTitle?: string;
-  emptyText?: string;
-  checkoutLabel?: string;
-}
-
-/** Slide-out bag. Behaviour is shared; every brand passes its own CSS module. */
-export function CartDrawer({ styles: s, freeShippingThreshold, currency = "KZT", title = "cart.title", emptyTitle = "cart.emptyTitle", emptyText = "cart.emptyText", checkoutLabel = "cart.checkout" }: Props) {
+/** Slide-out bag with the WhatsApp order button. */
+export function CartDrawer({ styles: s }: { styles: Styles }) {
   const cart = useCart();
   const { t, lang } = useI18n();
   const panel = useRef<HTMLElement>(null);
@@ -32,37 +22,35 @@ export function CartDrawer({ styles: s, freeShippingThreshold, currency = "KZT",
     if (cart.isOpen) panel.current?.focus();
   }, [cart.isOpen]);
 
-  const remaining = Math.max(0, freeShippingThreshold - cart.subtotal);
-  const pct = freeShippingThreshold > 0 ? Math.min(100, (cart.subtotal / freeShippingThreshold) * 100) : 100;
+  // fresh prices and stock every time the bag opens, so the message carries the right numbers
+  const { validate, isOpen } = cart;
+  useEffect(() => {
+    if (isOpen) validate().catch(() => undefined);
+  }, [isOpen, validate]);
 
   return (
     <div className={cx(s.cartRoot, cart.isOpen && s.cartOpen)} aria-hidden={!cart.isOpen}>
       <div className={s.cartOverlay} onClick={close} />
-      <aside ref={panel} className={s.cartPanel} role="dialog" aria-modal="true" aria-label={t(title)} tabIndex={-1}>
+      <aside ref={panel} className={s.cartPanel} role="dialog" aria-modal="true" aria-label={t("cart.title")} tabIndex={-1}>
         <header className={s.cartHead}>
           <h2 className={s.cartTitle}>
-            {t(title)} <span>({cart.count})</span>
+            {t("cart.title")} <span>({cart.count})</span>
           </h2>
           <button type="button" className={s.cartClose} onClick={close} aria-label={t("common.close")}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="1.8" /></svg>
           </button>
         </header>
 
-        {cart.items.length > 0 && freeShippingThreshold > 0 && (
-          <div className={s.cartShip}>
-            <p>{remaining > 0 ? t("cart.awayFree", { amount: formatMoney(remaining, currency) }) : t("cart.unlockedFree")}</p>
-            <div className={s.cartShipBar}><span style={{ width: `${pct}%` }} /></div>
-          </div>
+        {cart.notices.length > 0 && (
+          <ul className={s.cartNotices} role="status">
+            {cart.notices.map((n) => <li key={n.variantId + n.key}>{t(n.key, n.vars)}</li>)}
+          </ul>
         )}
 
         {cart.items.length === 0 ? (
           <div className={s.cartEmpty}>
-            <p className={s.cartEmptyTitle}>{t(emptyTitle)}</p>
-            <p>{t(emptyText)}</p>
-            <div className={s.cartEmptyLinks}>
-              <Link href="/tyn/shop/" onClick={close}>{t("cart.shopTyn")}</Link>
-              <Link href="/proathletic/shop/" onClick={close}>{t("cart.shopPa")}</Link>
-            </div>
+            <p className={s.cartEmptyTitle}>{t("cart.emptyTitle")}</p>
+            <Link href="/#catalog" onClick={close} className={s.cartEmptyLink}>{t("cart.toCatalog")}</Link>
           </div>
         ) : (
           <ul className={s.cartList}>
@@ -74,7 +62,8 @@ export function CartDrawer({ styles: s, freeShippingThreshold, currency = "KZT",
                 <div className={s.cartInfo}>
                   <span className={s.cartBrand}>{i.brand === "tyn" ? "TYN" : "PROATHLETIC"}</span>
                   <Link prefetch={false} href={`/${i.brand}/products/${i.slug}/`} onClick={close} className={s.cartName}>{i.name}</Link>
-                  <span className={s.cartMeta}>{colourLabel(lang, i.color)} / {i.size}</span>
+                  <span className={s.cartMeta}>{t("filter.size")}: {i.size} · {colourLabel(lang, i.color)}</span>
+                  <span className={s.cartMeta}>{t("cart.each", { price: formatMoney(i.price) })}</span>
                   <div className={s.cartRow}>
                     <div className={s.qty}>
                       <button type="button" aria-label={t("common.decrease")} onClick={() => cart.setQuantity(i.variantId, i.quantity - 1)}>−</button>
@@ -82,8 +71,8 @@ export function CartDrawer({ styles: s, freeShippingThreshold, currency = "KZT",
                       <button type="button" aria-label={t("common.increase")} disabled={i.quantity >= i.maxQuantity} onClick={() => cart.setQuantity(i.variantId, i.quantity + 1)}>+</button>
                     </div>
                     <span className={s.cartPrice}>
-                      {i.compareAt && <s>{formatMoney(i.compareAt * i.quantity, currency)}</s>}
-                      {formatMoney(i.price * i.quantity, currency)}
+                      {i.compareAt && <s>{formatMoney(i.compareAt * i.quantity)}</s>}
+                      {formatMoney(i.price * i.quantity)}
                     </span>
                   </div>
                   <button type="button" className={s.cartRemove} onClick={() => cart.remove(i.variantId)}>{t("common.remove")}</button>
@@ -96,11 +85,10 @@ export function CartDrawer({ styles: s, freeShippingThreshold, currency = "KZT",
         {cart.items.length > 0 && (
           <footer className={s.cartFoot}>
             <div className={s.cartSubtotal}>
-              <span>{t("cart.subtotal")}</span>
-              <strong>{formatMoney(cart.subtotal, currency)}</strong>
+              <span>{t("cart.total")}</span>
+              <strong>{formatMoney(cart.subtotal)}</strong>
             </div>
-            <p className={s.cartNote}>{t("cart.deliveryNote")}</p>
-            <Link href="/checkout/" className={s.cartCheckout} onClick={close}>{t(checkoutLabel)}</Link>
+            <WhatsAppOrder />
             <Link href="/cart/" className={s.cartView} onClick={close}>{t("cart.viewBag")}</Link>
           </footer>
         )}

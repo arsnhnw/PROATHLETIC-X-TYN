@@ -44,6 +44,8 @@ export interface Product {
   is_bestseller: boolean;
   is_new: boolean;
   is_limited: boolean;
+  /** Shown in the COLLECTION tab of the catalogue. */
+  in_collection: boolean;
   is_published: boolean;
   position: number;
   created_at: string;
@@ -149,16 +151,30 @@ export interface StoreSettings {
   sections: HomeSections;
 }
 
+/** Settings of the whole store (one row): main video, WhatsApp number, contacts, social links. */
+export interface SiteSettings {
+  hero_video_url: string | null;
+  hero_video_path?: string | null;
+  hero_mobile_video_url: string | null;
+  hero_mobile_video_path?: string | null;
+  hero_poster_url: string | null;
+  hero_poster_path?: string | null;
+  /** Digits only, international format (e.g. 77001234567). All WhatsApp orders go here. */
+  whatsapp_number: string | null;
+  contact_email: string | null;
+  phone: string | null;
+  address: string | null;
+  instagram: string | null;
+  tiktok: string | null;
+  youtube: string | null;
+  /** Set when these values were pieced together because migration 008 is not applied yet. */
+  legacy?: boolean;
+}
+
 export interface Catalog {
   products: Product[];
   categories: Category[];
   collections: Collection[];
-}
-
-export interface BrandContent {
-  banners: Banner[];
-  settings: StoreSettings;
-  partners: Partner[];
 }
 
 export type OrderStatus = "pending" | "confirmed" | "processing" | "shipped" | "delivered" | "cancelled" | "refunded";
@@ -197,10 +213,11 @@ export interface Order {
   id: string;
   order_number: string;
   user_id: string | null;
-  email: string;
+  /** Empty for orders sent from the bag to WhatsApp. */
+  email: string | null;
   phone: string | null;
   customer_name: string;
-  shipping_address: ShippingAddress;
+  shipping_address: Partial<ShippingAddress>;
   status: OrderStatus;
   payment_status: PaymentStatus;
   payment_method: PaymentMethod | string;

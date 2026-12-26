@@ -23,7 +23,7 @@ export function TynProductFallback() {
       <OrnamentDivider className={s.divider} />
       <h1 className="tyn-display">{t(st.status === "error" ? "common.errorTitle" : "pdp.notFound")}</h1>
       <p>{st.status === "error" ? st.error : t("pdp.notFoundText")}</p>
-      <Link href="/tyn/shop/" className="tyn-btn">{t("common.backToShop")}</Link>
+      <Link href="/#catalog" className="tyn-btn">{t("common.backToShop")}</Link>
     </div>
   );
 }

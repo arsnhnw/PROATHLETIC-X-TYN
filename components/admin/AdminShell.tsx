@@ -19,7 +19,7 @@ const NAV = [
   { href: "/admin/inventory/", label: "a.nav.inventory", icon: "M4 4h16v4H4zm0 6h16v10H4zm5 4h6" },
   { href: "/admin/collections/", label: "a.nav.collections", icon: "M4 6h16M4 12h16M4 18h10" },
   { href: "/admin/categories/", label: "a.nav.categories", icon: "M3 7h7v7H3zm11 0h7v7h-7zM3 17h18" },
-  { href: "/admin/banners/", label: "a.nav.homepage", icon: "M3 4h18v12H3zm4 16h10M9 16v4m6-4v4" },
+  { href: "/admin/homepage/", label: "a.nav.homepage", icon: "M3 4h18v12H3zm4 16h10M9 16v4m6-4v4" },
   { href: "/admin/partners/", label: "a.nav.partners", icon: "M8 12l2.5 2.5L16 9M7 4h10l4 4v8l-4 4H7l-4-4V8z" },
   { href: "/admin/customers/", label: "a.nav.customers", icon: "M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8m13 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" },
   { href: "/admin/settings/", label: "a.nav.settings", icon: "M12 15a3 3 0 100-6 3 3 0 000 6zm7.4-3a7.4 7.4 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14.5 2h-5l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2l.4 2.6h5l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z" },
@@ -88,7 +88,7 @@ function Frame({ email, children }: { email: string; children: ReactNode }) {
   return (
     <div className={s.frame}>
       <aside className={cx(s.sidebar, open && s.sidebarOpen)}>
-        <Link href="/admin/" className={s.brandMark}>TYN <span>×</span> PA <small>{t("a.admin")}</small></Link>
+        <Link href="/admin/" className={s.brandMark}>TYN <span>×</span> PROATHLETIC <small>{t("a.admin")}</small></Link>
         <nav aria-label={t("a.admin")}>
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className={cx(s.navItem, active(n.href) && s.navOn)}>
@@ -98,8 +98,7 @@ function Frame({ email, children }: { email: string; children: ReactNode }) {
           ))}
         </nav>
         <div className={s.sideFoot}>
-          <Link href="/tyn/" target="_blank">{t("a.view")} TYN ↗</Link>
-          <Link href="/proathletic/" target="_blank">{t("a.view")} PROATHLETIC ↗</Link>
+          <Link href="/" target="_blank">{t("a.viewStore")} ↗</Link>
           <span className={s.who}>{email}</span>
           <button type="button" className={s.btnLink} onClick={() => signOut().then(() => router.replace("/admin/login/"))}>{t("a.signOut")}</button>
         </div>
@@ -136,7 +135,7 @@ function SetupRequired() {
           <li>{t("a.setup.s3")}<br /><code>insert into user_roles (user_id, role) select id, &apos;owner&apos; from auth.users where email = &apos;you@example.com&apos;;</code></li>
           <li>{t("a.setup.s4")}</li>
         </ol>
-        <p>{t("a.setup.guide")} <code>docs/ADMIN_GUIDE_RU.md</code>, <code>docs/SUPABASE_SETUP_RU.md</code></p>
+        <p>{t("a.setup.guide")} <code>ADMIN_GUIDE.md</code>, <code>docs/SUPABASE_SETUP_RU.md</code></p>
         <Link href="/" className={s.btn}>{t("common.backToStore")}</Link>
       </div>
     </div>

@@ -5,7 +5,7 @@ export const PAYMENT_PROVIDER = process.env.NEXT_PUBLIC_PAYMENT_PROVIDER || "";
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
 /**
  * Default business WhatsApp number for checkout (digits, international format).
- * A number saved per brand in /admin → Settings takes precedence over this one.
+ * The number saved in /admin → Site takes precedence over this one.
  * The number is public by nature: it appears in every wa.me link.
  */
 export const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";

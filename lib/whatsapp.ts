@@ -1,18 +1,18 @@
 /**
- * WhatsApp checkout.
+ * Orders through WhatsApp.
  *
- * Flow: the order is first saved in the database by `place_order` (prices,
- * stock and shipping are computed there). The message below is then built from
- * the order as the database returned it (`get_order_summary`), so the numbers
- * the customer sends are the authoritative ones, never values from the browser.
- * Finally the customer is sent to the official click-to-chat link:
- *   https://wa.me/<number>?text=<encoded message>
+ * The bag builds a message with every line and the total and opens the official
+ * click-to-chat link https://wa.me/<number>?text=<encoded message>. Nothing is
+ * sent on the customer's behalf: they see the text in WhatsApp and press Send.
+ * The same request is noted in the database (request_whatsapp_order) so the
+ * admin finds it under Orders; there the prices come from the database.
  */
-import { WHATSAPP_NUMBER } from "@/lib/config";
+import type { CartItem } from "@/lib/cart/CartContext";
+import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL, WHATSAPP_NUMBER } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { colourLabel, translate, type Lang } from "@/lib/i18n";
 import type { OrderSummary } from "@/lib/checkout";
-import type { Brand, StoreSettings } from "@/lib/types";
+import type { SiteSettings } from "@/lib/types";
 
 /**
  * Normalises a phone number to the digits-only international form wa.me expects.
@@ -29,31 +29,9 @@ export function normalizeWhatsAppNumber(raw: string | null | undefined): string 
   return d.length >= 8 && d.length <= 15 ? d : null;
 }
 
-/** The brand that accounts for most of the order value decides which number is used. */
-export function primaryBrand(items: { brand: string; line_total: number | string }[]): Brand | null {
-  const sums = new Map<string, number>();
-  for (const i of items) sums.set(i.brand, (sums.get(i.brand) ?? 0) + Number(i.line_total));
-  let best: string | null = null;
-  for (const [b, v] of sums) if (best === null || v > (sums.get(best) ?? 0)) best = b;
-  return best === "tyn" || best === "proathletic" ? best : null;
-}
-
-/**
- * Number for an order: the primary brand's number from /admin → Settings, then
- * any brand's number, then NEXT_PUBLIC_WHATSAPP_NUMBER. Null when none is set.
- */
-export function resolveWhatsAppNumber(settings: Pick<StoreSettings, "brand" | "whatsapp_number">[], brand: Brand | null): string | null {
-  const own = settings.find((s) => s.brand === brand);
-  return (
-    normalizeWhatsAppNumber(own?.whatsapp_number) ??
-    settings.map((s) => normalizeWhatsAppNumber(s.whatsapp_number)).find(Boolean) ??
-    normalizeWhatsAppNumber(WHATSAPP_NUMBER)
-  );
-}
-
-/** True when WhatsApp checkout can be used at all (a number is configured somewhere). */
-export function whatsappConfigured(settings: Pick<StoreSettings, "brand" | "whatsapp_number">[]): boolean {
-  return resolveWhatsAppNumber(settings, null) !== null;
+/** The shop's WhatsApp number: /admin → Site, or NEXT_PUBLIC_WHATSAPP_NUMBER. Null when neither is set. */
+export function siteWhatsAppNumber(site: Pick<SiteSettings, "whatsapp_number">): string | null {
+  return normalizeWhatsAppNumber(site.whatsapp_number) ?? normalizeWhatsAppNumber(WHATSAPP_NUMBER);
 }
 
 export function whatsappUrl(number: string, text: string): string {
@@ -109,9 +87,52 @@ export function buildOrderMessage(o: OrderSummary, lang: Lang): string {
   return L.join("\n");
 }
 
-/** Everything the UI needs to send an order to WhatsApp, or null when no number is configured. */
-export function orderWhatsAppLink(o: OrderSummary, settings: Pick<StoreSettings, "brand" | "whatsapp_number">[], lang: Lang): { url: string; number: string; text: string } | null {
-  const number = resolveWhatsAppNumber(settings, primaryBrand(o.items));
+/** "TYN Oversized Hoodie": the brand goes first unless the name already starts with it. */
+export function nameWithBrand(i: Pick<CartItem, "brand" | "name">): string {
+  const brand = BRAND_NAME[i.brand];
+  return new RegExp(`^${brand}\\b`, "i").test(i.name) ? i.name : `${brand} ${i.name}`;
+}
+
+/** Message for the ORDER VIA WHATSAPP button, built from the bag. The customer sends it themselves. */
+export function buildCartMessage(items: CartItem[], lang: Lang, extra: { ref?: string | null; name?: string; phone?: string } = {}): string {
+  const t = (k: string) => translate(lang, k);
+  const money = (n: number) => formatMoney(n).replace(/[\u00a0\u202f]/g, " ");
+  const L: string[] = [t("order.hello"), ""];
+  items.forEach((i, k) => {
+    L.push(`${k + 1}. ${nameWithBrand(i)}`);
+    L.push(`${t("wa.size")}: ${i.size}`);
+    if (i.color && i.color !== "Default") L.push(`${t("wa.color")}: ${colourLabel(lang, i.color)}`);
+    L.push(`${t("wa.qty")}: ${i.quantity}`);
+    L.push(`${t("wa.price")}: ${money(i.price)}`);
+  });
+  L.push("", `${t("cart.total")}: ${money(items.reduce((n, i) => n + i.price * i.quantity, 0))}`);
+  if (extra.name?.trim()) L.push(`${t("order.name")}: ${extra.name.trim()}`);
+  if (extra.phone?.trim()) L.push(`${t("wa.phone")}: ${extra.phone.trim()}`);
+  if (extra.ref) L.push(`${t("order.ref")}: ${extra.ref}`);
+  L.push(t("order.closing"));
+  return L.join("\n");
+}
+
+/** The saved request in /admin → Orders carries this number (see request_whatsapp_order). */
+export const requestNumber = (token: string) => `WA-${token.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+
+/**
+ * Notes the request in the database so the admin sees it under Orders. Runs next
+ * to opening WhatsApp and never blocks it; `keepalive` lets it finish even when
+ * the phone switches to the WhatsApp app. Prices are looked up in the database.
+ */
+export function saveWhatsAppRequest(token: string, items: CartItem[], customer: { name: string; phone: string }): void {
+  if (!isSupabaseConfigured) return;
+  fetch(`${SUPABASE_URL}/rest/v1/rpc/request_whatsapp_order`, {
+    method: "POST",
+    keepalive: true,
+    headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+    body: JSON.stringify({ p_token: token, p_items: items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })), p_customer: customer }),
+  }).catch(() => undefined);
+}
+
+/** WhatsApp link for an order that is already saved, or null when no number is configured. */
+export function orderWhatsAppLink(o: OrderSummary, number: string | null, lang: Lang): { url: string; number: string; text: string } | null {
   if (!number) return null;
   const text = buildOrderMessage(o, lang);
   return { url: whatsappUrl(number, text), number, text };
