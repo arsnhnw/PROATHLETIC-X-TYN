@@ -7,10 +7,11 @@
 .info { padding-top: 8px; display: grid; gap: 2px; }
 .brand { height: 16px; display: flex; align-items: center; }
 .tynLogo { height: 11px; width: auto; }
-.tyn .brand { color: var(--c-ink); }
+.tyn .brand { color: #00788c; }
+.tyn .media { border-bottom-color: #fec50c; }
 /* both brands on screen: each card in its own colours */
 :global([data-theme="all"]) .card .info { padding: 8px 8px 0; background: var(--c-bg); color: var(--c-ink); }
-:global([data-theme="all"]) .tyn { --c-bg: #00afca; --c-ink: #04252b; --c-mute: #053a44; --c-on: #fec50c; --c-on-ink: #04252b; }
+:global([data-theme="all"]) .tyn { --c-bg: #ffffff; --c-ink: #04252b; --c-mute: #47666c; --c-on: #00afca; --c-on-ink: #04252b; }
 :global([data-theme="all"]) .pa { --c-bg: #0b0b0c; --c-ink: #f5f5f3; --c-mute: #a9adb3; --c-on: #c6ff00; --c-on-ink: #0b0b0c; }
 .paLogo { font-size: 15px; }
 .name { font-size: 14px; font-weight: 600; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
