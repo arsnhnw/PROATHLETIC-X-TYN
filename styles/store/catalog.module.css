@@ -1,6 +1,6 @@
 /* One page of the catalogue = one screen. The photo takes the height the other rows leave free. */
 .catalog {
-  --c-bg: #ffffff; --c-ink: #111111; --c-mute: #6b6b66; --c-line: #e3e3df; --c-tile: #f3f3f1; --c-on: #111111; --c-on-ink: #ffffff;
+  --c-bg: #ffffff; --c-ink: #1a2408; --c-mute: #646c52; --c-line: #dfe5cf; --c-tile: #f2f5e8; --c-on: #4d7000; --c-on-ink: #ffffff;
   --rows: 2; --info: 101px; --gap: 16px; --more: 0px;
   --photo: clamp(110px, calc((100svh - 60px - 56px - 108px - var(--more) - (var(--rows) - 1) * var(--gap)) / var(--rows) - var(--info)), 420px);
   background: var(--c-bg); color: var(--c-ink); scroll-margin-top: 60px;
@@ -11,7 +11,7 @@
 .views { display: flex; gap: clamp(20px, 3vw, 40px); height: 56px; padding: 0 clamp(16px, 3vw, 40px); overflow-x: auto; scrollbar-width: none; }
 .views::-webkit-scrollbar { display: none; }
 .view { flex: none; font-size: 14px; font-weight: 800; letter-spacing: 0.02em; color: var(--c-mute); border-bottom: 3px solid transparent; border-top: 3px solid transparent; }
-.view:hover { color: var(--c-ink); }
+.view:hover { color: var(--c-ink); border-bottom-color: var(--pl-sky); }
 .viewOn { color: var(--c-ink); border-bottom-color: var(--c-on); }
 
 .inner { padding: 4px clamp(16px, 3vw, 40px) 8px; max-width: 1800px; margin: 0 auto; }

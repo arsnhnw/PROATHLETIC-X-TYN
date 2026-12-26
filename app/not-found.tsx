@@ -36,7 +36,7 @@ export default function NotFound() {
           <p style={{ fontSize: 12, letterSpacing: "0.2em", textTransform: "uppercase", opacity: 0.6 }}>Error 404</p>
           <h1 style={{ fontSize: "clamp(32px,6vw,64px)", margin: "12px 0 16px", fontWeight: 900 }}>{t("404.title")}</h1>
           <p style={{ marginBottom: 28, opacity: 0.75 }}>{t("404.text")}</p>
-          <Link href="/" style={{ display: "inline-block", padding: "14px 24px", background: "#111", color: "#fff", fontWeight: 700 }}>{t("common.backToStore")}</Link>
+          <Link href="/" style={{ display: "inline-block", padding: "14px 24px", background: "#4d7000", color: "#fff", fontWeight: 700 }}>{t("common.backToStore")}</Link>
         </div>
       )}
     </main>

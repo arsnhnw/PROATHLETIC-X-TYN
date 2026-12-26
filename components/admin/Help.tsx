@@ -52,6 +52,15 @@ export function AdminHelp() {
         </section>
 
         <section className={s.card}>
+          <h2 className={s.h3}>Доступ для сотрудников</h2>
+          <ol>
+            <li>Аккаунт создаётся в Supabase: Authentication → Users → Add user → Create new user.</li>
+            <li>Права выдаются там же, в SQL Editor. Готовый текст для вставки — в ADMIN_GUIDE.md, раздел 14. Там же написано, как права забрать.</li>
+          </ol>
+          <p className={s.muted}>Любой администратор видит телефоны покупателей и может менять цены и удалять товары. Давайте доступ только тем, кому доверяете.</p>
+        </section>
+
+        <section className={s.card}>
           <h2 className={s.h3}>Партнёры, коллекции, категории</h2>
           <ul>
             <li><Link href="/admin/partners/">Партнёры</Link>: название, логотип, сайт. Порядок — стрелками, «Активен» скрывает и показывает.</li>

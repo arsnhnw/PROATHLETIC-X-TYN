@@ -3,22 +3,22 @@
    Scoped to [data-brand="tyn"]; never affects PROATHLETIC or admin.
    ===================================================================== */
 [data-brand="tyn"] {
-  /* palette — steppe neutrals, kök (sky) turquoise, saffron gold, tamga red */
-  --tyn-paper: #faf7f0;
-  --tyn-cream: #f3ede1;
-  --tyn-sand: #e7dcc7;
-  --tyn-stone: #cbbd9f;
-  --tyn-ink: #1b2524;
-  --tyn-ink-2: #3d4847;
-  --tyn-muted: #6f7468;
-  --tyn-turq: #0e6c74;
-  --tyn-turq-deep: #0a4a50;
-  --tyn-sky: #00a7c2; /* Kazakh flag sky blue — accents only */
-  --tyn-gold: #c4953a;
-  --tyn-gold-soft: #e2c58a;
+  /* palette — pale lime neutrals, dark lime buttons, flag sky blue and gold */
+  --tyn-paper: #fbfcf6;
+  --tyn-cream: #f2f5e8;
+  --tyn-sand: #e0e8cb;
+  --tyn-stone: #bdc9a0;
+  --tyn-ink: #1a2408;
+  --tyn-ink-2: #45502f;
+  --tyn-muted: #646c52;
+  --tyn-turq: #00788c;
+  --tyn-turq-deep: #005563;
+  --tyn-sky: #00afca; /* Kazakh flag sky blue — accents only */
+  --tyn-gold: #fec50c;
+  --tyn-gold-soft: #ffdc66;
   --tyn-red: #a8352a;
-  --tyn-line: rgba(27, 37, 36, 0.14);
-  --tyn-line-strong: rgba(27, 37, 36, 0.32);
+  --tyn-line: rgba(26, 36, 8, 0.14);
+  --tyn-line-strong: rgba(26, 36, 8, 0.32);
 
   --tyn-font-display: var(--font-tyn-display), "Archivo", "Arial Black", sans-serif;
   --tyn-font-body: var(--font-tyn-body), "Manrope", "Helvetica Neue", Arial, sans-serif;
@@ -69,8 +69,8 @@
   gap: 10px;
   min-height: 48px;
   padding: 0 28px;
-  border: 1px solid var(--tyn-ink);
-  background: var(--tyn-ink);
+  border: 1px solid #4d7000;
+  background: #4d7000;
   color: var(--tyn-paper);
   font-size: 12px;
   font-weight: 700;
@@ -100,7 +100,7 @@
 /* subtle ram's-horn pattern background */
 [data-brand="tyn"] .tyn-pattern {
   background-color: var(--tyn-cream);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%231b2524' stroke-opacity='.06' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M60 70V48c0-12 9-20 20-17 9 3 9 15 1 17-5 1-8-4-5-7M60 48c0-12-9-20-20-17-9 3-9 15-1 17 5 1 8-4 5-7'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%231a2408' stroke-opacity='.06' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M60 70V48c0-12 9-20 20-17 9 3 9 15 1 17-5 1-8-4-5-7M60 48c0-12-9-20-20-17-9 3-9 15-1 17 5 1 8-4 5-7'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 [data-brand="tyn"] .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

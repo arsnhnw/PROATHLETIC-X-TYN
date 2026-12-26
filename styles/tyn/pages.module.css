@@ -38,7 +38,7 @@
 .motifIcon { width: 110px; height: 110px; }
 .motifStrip { width: 100%; height: 24px; }
 .motif h2 { font-family: var(--tyn-font-serif); font-size: 30px; font-weight: 600; margin-top: 18px; }
-.motifLatin { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 800; color: var(--tyn-gold); margin: 2px 0 12px; }
+.motifLatin { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 800; color: #7a5c00; margin: 2px 0 12px; }
 .motif p:last-child { color: var(--tyn-ink-2); font-size: 15px; }
 .note { margin-top: 36px; font-family: var(--tyn-font-serif); font-style: italic; font-size: 20px; color: var(--tyn-ink-2); }
 .figureRow { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; margin-top: clamp(56px, 7vw, 104px); }
