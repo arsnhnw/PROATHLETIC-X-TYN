@@ -15509,7 +15509,7 @@
    "store_name": "TYN",
    "tagline": "Kazakh heritage × modern streetwear",
    "announcements": [
-    "Free delivery across Kazakhstan on orders over 30 000 ₸",
+    "Order and delivery via WhatsApp",
     "New: ASYQPA slow-life drop",
     "Designed in Almaty · Made for the world"
    ],
@@ -15518,8 +15518,8 @@
    "address": "Almaty, Kazakhstan",
    "instagram": "https://www.instagram.com/pro.tyn.kz",
    "currency": "KZT",
-   "shipping_flat": 2000,
-   "free_shipping_threshold": 30000,
+   "shipping_flat": 0,
+   "free_shipping_threshold": 0,
    "tax_rate": 0,
    "tax_included": true,
    "sections": {
@@ -15539,7 +15539,7 @@
     "ru": {
      "tagline": "Казахское наследие × современный стритвир",
      "announcements": [
-      "Бесплатная доставка по Казахстану от 30 000 ₸",
+      "Заказ и доставка через WhatsApp",
       "Новинка: дроп ASYQPA",
       "Создано в Алматы · для всего мира"
      ]
@@ -15547,7 +15547,7 @@
     "kk": {
      "tagline": "Қазақ мұрасы × заманауи стритвир",
      "announcements": [
-      "Қазақстан бойынша 30 000 ₸-ден тегін жеткізу",
+      "Тапсырыс пен жеткізу WhatsApp арқылы",
       "Жаңалық: ASYQPA дропы",
       "Алматыда жасалған · бүкіл әлем үшін"
      ]
@@ -15559,7 +15559,7 @@
    "store_name": "PROATHLETIC",
    "tagline": "Performance apparel for athletes who train with intent",
    "announcements": [
-    "Free delivery on orders over 30 000 ₸",
+    "Order and delivery via WhatsApp",
     "NEON PROTOCOL — limited drop now live",
     "30-day returns on unworn kit"
    ],
@@ -15568,8 +15568,8 @@
    "address": "Almaty, Kazakhstan",
    "instagram": "https://www.instagram.com/pro.tyn.kz",
    "currency": "KZT",
-   "shipping_flat": 2000,
-   "free_shipping_threshold": 30000,
+   "shipping_flat": 0,
+   "free_shipping_threshold": 0,
    "tax_rate": 0,
    "tax_included": true,
    "sections": {
@@ -15589,7 +15589,7 @@
     "ru": {
      "tagline": "Экипировка для тех, кто тренируется осознанно",
      "announcements": [
-      "Бесплатная доставка от 30 000 ₸",
+      "Заказ и доставка через WhatsApp",
       "NEON PROTOCOL — лимитированный дроп уже в продаже",
       "Возврат неношеной экипировки — 30 дней"
      ]
@@ -15597,7 +15597,7 @@
     "kk": {
      "tagline": "Мақсатпен жаттығатындарға арналған жабдық",
      "announcements": [
-      "30 000 ₸-ден тегін жеткізу",
+      "Тапсырыс пен жеткізу WhatsApp арқылы",
       "NEON PROTOCOL — лимиттелген дроп сатылымда",
       "Киілмеген жабдықты қайтару — 30 күн"
      ]

@@ -212,6 +212,8 @@ export interface ShippingAddress {
 export interface Order {
   id: string;
   order_number: string;
+  /** The customer opened WhatsApp from the bag; becomes an order once the shop confirms it. */
+  is_request: boolean;
   user_id: string | null;
   /** Empty for orders sent from the bag to WhatsApp. */
   email: string | null;

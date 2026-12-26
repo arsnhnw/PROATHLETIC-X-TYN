@@ -119,7 +119,7 @@ export function ConfirmationPage() {
         <aside className={s.summary}>
           <dl>
             <div><dt>{t("cart.subtotal")}</dt><dd>{formatMoney(Number(o.subtotal), o.currency)}</dd></div>
-            <div><dt>{t("co.delivery")}</dt><dd>{Number(o.shipping_total) === 0 ? t("common.free") : formatMoney(Number(o.shipping_total), o.currency)}</dd></div>
+            <div><dt>{t("co.delivery")}</dt><dd>{Number(o.shipping_total) === 0 ? t("co.byAgreement") : formatMoney(Number(o.shipping_total), o.currency)}</dd></div>
             <div className={s.total}><dt>{t("cart.total")}</dt><dd>{formatMoney(Number(o.total), o.currency)}</dd></div>
           </dl>
           <p className={s.small}>{t("conf.deliveringTo")}: {o.shipping_address.full_name}, {o.shipping_address.line1}, {t(`city.${o.shipping_address.city}`)}</p>

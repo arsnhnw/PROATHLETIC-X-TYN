@@ -9,9 +9,6 @@ import { cardPaymentsEnabled, placeOrder, startCardPayment, type PaymentMethod }
 import { isSupabaseConfigured } from "@/lib/config";
 import { formatMoney } from "@/lib/format";
 import { colourLabel, useI18n } from "@/lib/i18n";
-import { siteWhatsAppNumber } from "@/lib/whatsapp";
-import { useSite } from "./SiteContext";
-import { useShippingSettings } from "./useShipping";
 import s from "@/styles/shared/commerce.module.css";
 
 /** City value is stored in English (for the courier); the label is translated. */
@@ -23,14 +20,12 @@ export function CheckoutPage() {
   const cart = useCart();
   const { t, lang } = useI18n();
   const router = useRouter();
-  const ship = useShippingSettings(cart.items.map((i) => i.brand), cart.subtotal);
   const [method, setMethod] = useState<PaymentMethod>(cardPaymentsEnabled ? "card" : "cash_on_delivery");
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [fatal, setFatal] = useState<string | null>(null);
-  // With a WhatsApp number set, orders are placed from the bag; this form is for
-  // stores that take card payments or have no number yet.
-  const toBag = !!siteWhatsAppNumber(useSite()) && !cardPaymentsEnabled;
+  // Orders are agreed in WhatsApp from the bag; this form is only for a store that takes card payments.
+  const toBag = !cardPaymentsEnabled;
   useEffect(() => {
     if (toBag) router.replace("/cart/");
   }, [toBag, router]);
@@ -123,7 +118,6 @@ export function CheckoutPage() {
           <div className={s.choice}>
             <input type="radio" checked readOnly id="std" />
             <label htmlFor="std"><b>{t("co.courier")}</b><span>{t("co.courierText")}</span></label>
-            <strong>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</strong>
           </div>
         </fieldset>
           <fieldset>
@@ -150,12 +144,12 @@ export function CheckoutPage() {
         </label>
         {err("terms")}
         {fatal && <p className={s.error} role="alert">{fatal} {fatal === t("co.bagChanged") && <Link href="/cart/">{t("co.review")} →</Link>}</p>}
-        <button type="submit" className={s.primary} disabled={submitting || !isSupabaseConfigured || !ship.ready}>
+        <button type="submit" className={s.primary} disabled={submitting || !isSupabaseConfigured}>
           {submitting
             ? t("co.placing")
             : method === "card"
-              ? t("co.pay", { amount: formatMoney(cart.subtotal + ship.fee) })
-              : `${t("co.place")} · ${formatMoney(cart.subtotal + ship.fee)}`}
+              ? t("co.pay", { amount: formatMoney(cart.subtotal) })
+              : `${t("co.place")} · ${formatMoney(cart.subtotal)}`}
         </button>
       </section>
 
@@ -172,8 +166,8 @@ export function CheckoutPage() {
         </ul>
         <dl>
           <div><dt>{t("cart.subtotal")}</dt><dd>{formatMoney(cart.subtotal)}</dd></div>
-          <div><dt>{t("co.delivery")}</dt><dd>{ship.fee === 0 ? t("common.free") : formatMoney(ship.fee)}</dd></div>
-          <div className={s.total}><dt>{t("cart.total")}</dt><dd>{formatMoney(cart.subtotal + ship.fee)}</dd></div>
+          <div><dt>{t("co.delivery")}</dt><dd>{t("co.byAgreement")}</dd></div>
+          <div className={s.total}><dt>{t("cart.total")}</dt><dd>{formatMoney(cart.subtotal)}</dd></div>
         </dl>
         <p className={s.small}>{t("co.reserved")}</p>
         <Link href="/cart/" className={s.linkBtn}>{t("co.editBag")}</Link>

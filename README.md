@@ -74,7 +74,7 @@ The number lives in one place, `site_settings.whatsapp_number` (/admin → Гл�
 
 ## Connect Supabase (go live)
 
-1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (9 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only the migrations you have not run yet, usually `20261226000008_unified_store.sql` and `20261226000009_grants.sql`. They do not change products, prices or orders.
+1. Create a project, or use your existing one. In the SQL editor, run `supabase/migrations/*.sql` in order (10 files), then `supabase/seed.sql` once (it loads the demo catalogue). Or use `supabase db push`. **Upgrading a live project:** run only the migrations you have not run yet, usually `20261226000010_whatsapp_requests.sql`. It does not change products or prices; it sets the site delivery fee to 0, because delivery is agreed in WhatsApp.
 2. In **Auth → Providers → Email**, disable sign-ups. Then create your own user under **Auth → Users** and grant it the owner role:
    ```sql
    insert into public.user_roles (user_id, role)
@@ -103,7 +103,7 @@ supabase functions deploy stripe-webhook --no-verify-jwt
 supabase secrets set STRIPE_SECRET_KEY=sk_... STRIPE_WEBHOOK_SECRET=whsec_... ALLOWED_ORIGINS=https://<your-site>
 ```
 
-Then add the webhook endpoint in Stripe and set the repo variable `NEXT_PUBLIC_PAYMENT_PROVIDER=stripe`. Until then, checkout offers **pay on delivery** and **bank transfer**, and those orders stay `unpaid` until an admin marks them paid. To use a Kazakh acquirer such as Kaspi Pay or Freedom Pay instead, replace these two functions; the order flow stays the same.
+Then add the webhook endpoint in Stripe and set the repo variable `NEXT_PUBLIC_PAYMENT_PROVIDER=stripe`. Until then the on-site checkout is closed (`/checkout/` leads back to the bag) and customers order through WhatsApp. To use a Kazakh acquirer such as Kaspi Pay or Freedom Pay instead, replace these two functions; the order flow stays the same.
 
 ## Admin (`/admin`)
 
@@ -111,18 +111,18 @@ Then add the webhook endpoint in Stripe and set the repo variable `NEXT_PUBLIC_P
 - **Products:** create, edit and delete. Multiple image uploads with preview, ordering, per-colour tagging and alt text. Prices and sale prices, colour × size variant generator with per-variant SKU, stock, price override and active flag. Category, collections, COLLECTION / BESTSELLERS / first in catalogue / limited / published flags, and SEO fields. Saves are atomic (`admin_save_product`).
 - **Inventory:** stock per variant, with low and sold-out filters and bulk save.
 - **Collections and categories:** CRUD, image upload, assign products, reorder, show/hide.
-- **Orders:** search, filters, CSV export, detail view, status, payment status, tracking and internal notes. Cancelling returns stock.
+- **Orders:** opening WhatsApp from the bag saves a request on its own tab; it becomes an order once confirmed. Search, filters, CSV export, detail view, status, payment status, tracking and internal notes. Cancelling returns stock.
 - **Homepage:** main video (desktop, phone, poster), WhatsApp number, contacts, social links.
 - **Partners:** logo, website, order, active and placeholder flags.
 - **Customers:** buyers including guests, newsletter subscribers (CSV export), contact messages.
-- **Delivery and tax:** used by the on-site checkout.
+- **Currency and tax:** used by the on-site card checkout. Delivery is agreed in WhatsApp.
 - **Access:** email and password or magic link, password recovery by email (`/admin/reset/`). Every permission is checked in Postgres by RLS.
 
 The storefront re-reads Supabase on page load, so admin changes appear immediately. Products created after the last build open through a client-rendered fallback route, and a nightly rebuild also pre-renders them for SEO.
 
 ## Tests
 
-- `npm run test:db`: applies all migrations and the seed to a throwaway Postgres, checks the migrations can be re-run, and runs `supabase/tests/tests.sql`. 16 suites. They cover:
+- `npm run test:db`: applies all migrations and the seed to a throwaway Postgres, checks the migrations can be re-run, and runs `supabase/tests/tests.sql`. 17 suites. They cover:
   - anonymous visitors see only published data and can't write or read orders,
   - server-side pricing and free-shipping rule,
   - overselling, unpublished items and bad input are rejected,

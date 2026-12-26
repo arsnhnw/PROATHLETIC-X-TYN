@@ -40,7 +40,7 @@ export function Dashboard() {
       </PageHeader>
       <div className={s.kpis}>
         <div className={s.kpi}><span>{t("a.dash.revenue", { n: days })}</span><b>{money(Number(d.revenue_period))}</b><small>{t("a.dash.allTime")} {money(Number(d.revenue_total))} · {t("a.dash.paid")} {money(Number(d.revenue_paid))}</small></div>
-        <div className={s.kpi}><span>{t("a.dash.orders", { n: days })}</span><b>{d.orders_period}</b><small>{t("a.dash.allTime")} {d.orders_total}</small></div>
+        <div className={s.kpi}><span>{t("a.dash.orders", { n: days })}</span><b>{d.orders_period}</b><small>{t("a.dash.allTime")} {d.orders_total} · <Link href="/admin/orders/?view=requests">{t("a.dash.requests", { n: d.requests_open })} →</Link></small></div>
         <div className={s.kpi}><span>{t("a.nav.products")}</span><b>{d.products_total}</b><small>{t("a.dash.published", { n: d.products_published })}</small></div>
         <div className={s.kpi}><span>{t("a.dash.lowStock")}</span><b className={d.low_stock ? s.warnText : ""}>{d.low_stock}</b><small><Link href="/admin/inventory/?filter=low">{t("a.dash.reviewInv")} →</Link></small></div>
       </div>

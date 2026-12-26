@@ -7,8 +7,6 @@ import { useCart } from "@/lib/cart/CartContext";
 import { formatMoney } from "@/lib/format";
 import { colourLabel, useI18n } from "@/lib/i18n";
 import { cardPaymentsEnabled } from "@/lib/checkout";
-import { siteWhatsAppNumber } from "@/lib/whatsapp";
-import { useSite } from "./SiteContext";
 import { WhatsAppOrder } from "./WhatsAppOrder";
 import s from "@/styles/shared/commerce.module.css";
 
@@ -17,7 +15,6 @@ export function CartPage() {
   const { t, lang } = useI18n();
   const [checking, setChecking] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const site = useSite();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
 
@@ -90,7 +87,7 @@ export function CartPage() {
           <label>{t("order.phoneOptional")}<input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" autoComplete="tel" maxLength={40} /></label>
         </div>
         <WhatsAppOrder name={name} phone={phone} />
-        {(cardPaymentsEnabled || !siteWhatsAppNumber(site)) && <Link href="/checkout/" className={s.primary}>{t("cart.checkout")}</Link>}
+        {cardPaymentsEnabled && <Link href="/checkout/" className={s.primary}>{t("cart.checkout")}</Link>}
       </aside>
     </div>
   );

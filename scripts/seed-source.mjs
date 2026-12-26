@@ -424,16 +424,16 @@ export const partners = [
 export const settings = [
   {
     brand: "tyn", store_name: "TYN", tagline: "Kazakh heritage × modern streetwear",
-    announcements: ["Free delivery across Kazakhstan on orders over 30 000 ₸", "New: ASYQPA slow-life drop", "Designed in Almaty · Made for the world"],
+    announcements: ["Order and delivery via WhatsApp", "New: ASYQPA slow-life drop", "Designed in Almaty · Made for the world"],
     contact_email: "hello@tyn.kz", phone: "+7 700 000 00 00", address: "Almaty, Kazakhstan", instagram: "https://www.instagram.com/pro.tyn.kz",
-    currency: "KZT", shipping_flat: 2000, free_shipping_threshold: 30000, tax_rate: 0, tax_included: true,
+    currency: "KZT", shipping_flat: 0, free_shipping_threshold: 0, tax_rate: 0, tax_included: true,
     sections: { hero: true, marquee: true, collections: true, new_arrivals: true, campaign: true, bestsellers: true, story: true, promo: true, newsletter: true, video: true, partners: true },
   },
   {
     brand: "proathletic", store_name: "PROATHLETIC", tagline: "Performance apparel for athletes who train with intent",
-    announcements: ["Free delivery on orders over 30 000 ₸", "NEON PROTOCOL — limited drop now live", "30-day returns on unworn kit"],
+    announcements: ["Order and delivery via WhatsApp", "NEON PROTOCOL — limited drop now live", "30-day returns on unworn kit"],
     contact_email: "team@proathletic.kz", phone: "+7 700 000 00 01", address: "Almaty, Kazakhstan", instagram: "https://www.instagram.com/pro.tyn.kz",
-    currency: "KZT", shipping_flat: 2000, free_shipping_threshold: 30000, tax_rate: 0, tax_included: true,
+    currency: "KZT", shipping_flat: 0, free_shipping_threshold: 0, tax_rate: 0, tax_included: true,
     sections: { hero: true, marquee: true, collections: true, new_arrivals: true, campaign: true, bestsellers: true, story: true, promo: true, newsletter: true, video: true, partners: true },
   },
 ];

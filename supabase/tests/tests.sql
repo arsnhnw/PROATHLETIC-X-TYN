@@ -72,6 +72,7 @@ begin
 end $$;
 
 \echo 'T5 shipping is charged below the free threshold'
+update public.store_settings set shipping_flat = 2000, free_shipping_threshold = 30000;
 begin;
 set local role anon;
 select set_config('test.result2', (public.place_order(
@@ -385,4 +386,31 @@ do $$ declare o public.orders; w record; n int; begin
   exception when raise_exception then if sqlerrm like 'FAIL%' then raise; end if; end;
   update public.inventory set quantity = w.before where variant_id = w.vid;
 end $$;
+\echo 'T18 a WhatsApp request is not an order until the shop confirms it'
+begin;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+do $$ declare v uuid; b jsonb; d jsonb; n bigint; tok uuid := 'bbbbbbbb-0000-4000-8000-000000000001'; o public.orders; begin
+  select i.variant_id into v from public.inventory i join public.product_variants pv on pv.id = i.variant_id join public.products p on p.id = pv.product_id
+    where i.quantity > 3 and pv.is_active and p.is_published limit 1;
+  b := public.admin_dashboard(30);
+  select count(*) into n from public.admin_customers();
+  perform public.request_whatsapp_order(tok, jsonb_build_array(jsonb_build_object('variant_id', v, 'quantity', 1)), '{"phone":"+7 702 000 11 22"}');
+  d := public.admin_dashboard(30);
+  if (d - 'requests_open') <> (b - 'requests_open') then raise exception 'FAIL: a request changed the order figures'; end if;
+  if (d ->> 'requests_open')::int <> (b ->> 'requests_open')::int + 1 then raise exception 'FAIL: request not counted'; end if;
+  if (select count(*) from public.admin_customers()) <> n then raise exception 'FAIL: a request created a customer'; end if;
+  update public.orders set admin_notes = 'called' where client_token = tok returning * into o;
+  if not o.is_request then raise exception 'FAIL: a note turned a request into an order'; end if;
+  update public.orders set status = 'cancelled' where id = o.id returning * into o;
+  if not o.is_request then raise exception 'FAIL: a declined request became an order'; end if;
+  update public.orders set status = 'confirmed' where id = o.id returning * into o;
+  if o.is_request then raise exception 'FAIL: a confirmed request is not an order'; end if;
+  d := public.admin_dashboard(30);
+  if (d ->> 'orders_total')::int <> (b ->> 'orders_total')::int + 1 then raise exception 'FAIL: confirmed order not counted'; end if;
+  if (d ->> 'revenue_total')::numeric <> (b ->> 'revenue_total')::numeric + o.total then raise exception 'FAIL: confirmed revenue'; end if;
+  if (select count(*) from public.admin_customers()) <> n + 1 then raise exception 'FAIL: buyer missing from customers'; end if;
+  update public.orders set status = 'cancelled' where id = o.id returning * into o;
+  if o.is_request then raise exception 'FAIL: a cancelled order became a request'; end if;
+end $$;
+rollback;
 \echo 'ALL TESTS PASSED'

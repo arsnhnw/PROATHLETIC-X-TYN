@@ -26,21 +26,12 @@ export function ShippingPage() {
   const { t } = useI18n();
   return (
     <Shell title={t("nav.shipping")} intro={t("ship.intro")}>
-      <h2>{t("ship.times")}</h2>
-      <table>
-        <thead><tr><th>{t("ship.dest")}</th><th>{t("ship.time")}</th><th>{t("ship.cost")}</th></tr></thead>
-        <tbody>
-          <tr><td>{t("ship.r1")}</td><td>{t("ship.r1t")}</td><td>2 000 ₸</td></tr>
-          <tr><td>{t("ship.r2")}</td><td>{t("ship.r2t")}</td><td>2 000 ₸</td></tr>
-          <tr><td>{t("ship.r3")}</td><td>—</td><td>{t("common.free")}</td></tr>
-        </tbody>
-      </table>
-      <h2>{t("ship.dispatch")}</h2>
-      <p>{t("ship.dispatchText")}</p>
-      <h2>{t("ship.oneBag")}</h2>
-      <p>{t("ship.oneBagText")}</p>
-      <h2>{t("ship.intl")}</h2>
-      <p>{t("ship.intlText")}</p>
+      <h2>{t("ship.how")}</h2>
+      <ol>
+        <li>{t("ship.s1")}</li>
+        <li>{t("ship.s2")}</li>
+        <li>{t("ship.s3")}</li>
+      </ol>
     </Shell>
   );
 }

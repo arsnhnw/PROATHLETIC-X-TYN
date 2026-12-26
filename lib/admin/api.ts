@@ -49,6 +49,7 @@ export async function currentAdmin(): Promise<{ email: string; isAdmin: boolean 
 export interface DashboardStats {
   orders_total: number;
   orders_period: number;
+  requests_open: number;
   revenue_total: number;
   revenue_period: number;
   revenue_paid: number;
@@ -212,8 +213,9 @@ export async function saveSettings(s: StoreSettings) {
 }
 
 // ---------- orders ----------
-export async function listOrders(): Promise<Order[]> {
-  return check(await sb().from("orders").select("*, order_items(brand, quantity)").order("created_at", { ascending: false }).limit(500)) as Order[];
+/** Orders, or the WhatsApp requests the shop has not confirmed (those are not orders yet). */
+export async function listOrders(requests = false): Promise<Order[]> {
+  return check(await sb().from("orders").select("*, order_items(brand, quantity)").eq("is_request", requests).order("created_at", { ascending: false }).limit(500)) as Order[];
 }
 export async function getOrder(id: string): Promise<Order | null> {
   return check(await sb().from("orders").select("*, order_items(*)").eq("id", id).maybeSingle()) as Order | null;

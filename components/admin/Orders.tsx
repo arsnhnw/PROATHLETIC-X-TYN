@@ -16,7 +16,15 @@ type OrderRow = Order & { brands?: string[] };
 export function OrdersList() {
   const { brand } = useBrandFilter();
   const { t, lang } = useI18n();
-  const orders = useAsync(listOrders, []);
+  const [requests, setRequests] = useState(false);
+  useEffect(() => setRequests(new URLSearchParams(window.location.search).get("view") === "requests"), []);
+  const orders = useAsync(() => listOrders(requests), [requests]);
+  function show(next: boolean) {
+    setRequests(next);
+    setStatus("all");
+    setPay("all");
+    window.history.replaceState(null, "", next ? "?view=requests" : window.location.pathname);
+  }
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("all");
   const [pay, setPay] = useState("all");
@@ -37,25 +45,29 @@ export function OrdersList() {
     const blob = new Blob([[head.join(","), ...lines].join("\n")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${requests ? "requests" : "orders"}-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   }
 
   return (
     <>
-      <PageHeader title={t("a.nav.orders")} sub={t("a.ord.count", { n: rows.length })}>
+      <PageHeader title={t("a.nav.orders")} sub={t(requests ? "a.req.count" : "a.ord.count", { n: rows.length })}>
         <button type="button" className={s.btnGhost} onClick={exportCsv} disabled={!rows.length}>{t("a.exportCsv")}</button>
         <button type="button" className={s.btnGhost} onClick={orders.reload}>{t("a.refresh")}</button>
       </PageHeader>
+      <div className={s.segmented} style={{ marginBottom: 20 }}>
+        {[false, true].map((x) => <button key={String(x)} type="button" aria-pressed={requests === x} className={requests === x ? s.segOn : ""} onClick={() => show(x)}>{t(x ? "a.req.title" : "a.nav.orders")}</button>)}
+      </div>
+      {requests && <p className={s.muted} style={{ marginBottom: 16 }}>{t("a.req.about")}</p>}
       <div className={s.filters}>
         <input className={s.input} type="search" placeholder={t("a.ord.search")} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("search.title")} />
-        <select className={s.select} value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("a.status")}><option value="all">{t("a.allStatuses")}</option>{ORDER_STATUSES.map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select>
-        <select className={s.select} value={pay} onChange={(e) => setPay(e.target.value)} aria-label={t("co.payment")}><option value="all">{t("a.ord.allPayments")}</option>{PAYMENT_STATUSES.map((x) => <option key={x} value={x}>{t(`pay.${x}`)}</option>)}</select>
+        {!requests && <><select className={s.select} value={status} onChange={(e) => setStatus(e.target.value)} aria-label={t("a.status")}><option value="all">{t("a.allStatuses")}</option>{ORDER_STATUSES.map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select>
+        <select className={s.select} value={pay} onChange={(e) => setPay(e.target.value)} aria-label={t("co.payment")}><option value="all">{t("a.ord.allPayments")}</option>{PAYMENT_STATUSES.map((x) => <option key={x} value={x}>{t(`pay.${x}`)}</option>)}</select></>}
       </div>
-      {orders.error ? <ErrorBox error={orders.error} retry={orders.reload} /> : orders.loading ? <Loading /> : rows.length === 0 ? <Empty title={t("a.ord.none")} /> : (
+      {orders.error ? <ErrorBox error={orders.error} retry={orders.reload} /> : orders.loading ? <Loading /> : rows.length === 0 ? <Empty title={t(requests ? "a.req.none" : "a.ord.none")} /> : (
         <div className={s.tableWrap}>
           <table className={s.table}>
-            <thead><tr><th>{t("a.ord.order")}</th><th>{t("a.ord.date")}</th><th>{t("a.ord.customer")}</th><th>{t("common.brands")}</th><th>{t("a.ord.items")}</th><th>{t("a.status")}</th><th>{t("co.payment")}</th><th>{t("cart.total")}</th></tr></thead>
+            <thead><tr><th>{t(requests ? "a.req.number" : "a.ord.order")}</th><th>{t("a.ord.date")}</th><th>{t("a.ord.customer")}</th><th>{t("common.brands")}</th><th>{t("a.ord.items")}</th><th>{t("a.status")}</th>{!requests && <th>{t("co.payment")}</th>}<th>{t("cart.total")}</th></tr></thead>
             <tbody>
               {rows.map((o) => (
                 <tr key={o.id}>
@@ -65,7 +77,7 @@ export function OrdersList() {
                   <td>{(o.brands ?? []).map((b) => <BrandBadge key={b} brand={b} />)}</td>
                   <td className={s.num}>{(o.order_items ?? []).reduce((n, i) => n + i.quantity, 0)}</td>
                   <td><StatusBadge value={o.status} /></td>
-                  <td><StatusBadge value={o.payment_status} kind="pay" /><br /><small className={s.muted}>{t(`a.pm.${o.payment_method}`)}</small></td>
+                  {!requests && <td><StatusBadge value={o.payment_status} kind="pay" /><br /><small className={s.muted}>{t(`a.pm.${o.payment_method}`)}</small></td>}
                   <td className={s.num}>{money(Number(o.total))}</td>
                 </tr>
               ))}
@@ -96,14 +108,14 @@ export function OrderView() {
   const o = order.data;
   if (!o) return <ErrorBox error={t("conf.notFound")} />;
 
-  async function save() {
+  async function save(status = form.status as OrderStatus) {
     if (!o) return;
-    if (form.status === "cancelled" && o.status !== "cancelled" && !(await confirm({ title: t("a.ord.cancelTitle"), body: t("a.ord.cancelBody"), confirm: t("a.ord.cancelBtn"), danger: true }))) return;
+    if (status === "cancelled" && !o.is_request && o.status !== "cancelled" && !(await confirm({ title: t("a.ord.cancelTitle"), body: t("a.ord.cancelBody"), confirm: t("a.ord.cancelBtn"), danger: true }))) return;
     if (form.tracking_url && !/^https?:\/\//.test(form.tracking_url)) return toast("err", t("a.ord.urlInvalid"));
     setSaving(true);
     try {
       await updateOrder(o.id, {
-        status: form.status as OrderStatus,
+        status,
         payment_status: form.payment_status as PaymentStatus,
         tracking_number: form.tracking_number || null,
         tracking_carrier: form.tracking_carrier || null,
@@ -123,8 +135,8 @@ export function OrderView() {
   const a = o.shipping_address;
   return (
     <>
-      <PageHeader title={t("conf.order", { n: o.order_number })} sub={`${t("conf.placed")} ${formatDate(o.created_at, intlLocale(lang))} · ${t("a.ord.updatedAt")} ${formatDate(o.updated_at, intlLocale(lang))}`}>
-        <Link href="/admin/orders/" className={s.btnGhost}>{t("a.dash.allOrders")}</Link>
+      <PageHeader title={t(o.is_request ? "a.req.one" : "conf.order", { n: o.order_number })} sub={`${t("conf.placed")} ${formatDate(o.created_at, intlLocale(lang))} · ${t("a.ord.updatedAt")} ${formatDate(o.updated_at, intlLocale(lang))}`}>
+        <Link href={o.is_request ? "/admin/orders/?view=requests" : "/admin/orders/"} className={s.btnGhost}>{t(o.is_request ? "a.req.title" : "a.dash.allOrders")}</Link>
         <button type="button" className={s.btnGhost} onClick={() => window.print()}>{t("a.print")}</button>
       </PageHeader>
       <div className={s.editor}>
@@ -148,7 +160,7 @@ export function OrderView() {
             </table>
             <dl className={s.totals}>
               <div><dt>{t("cart.subtotal")}</dt><dd>{money(Number(o.subtotal))}</dd></div>
-              <div><dt>{t("co.delivery")}</dt><dd>{money(Number(o.shipping_total))}</dd></div>
+              <div><dt>{t("co.delivery")}</dt><dd>{Number(o.shipping_total) === 0 ? t("co.byAgreement") : money(Number(o.shipping_total))}</dd></div>
               <div><dt>{t("cart.total")}</dt><dd><b>{money(Number(o.total))}</b></dd></div>
             </dl>
           </section>
@@ -164,7 +176,14 @@ export function OrderView() {
         <aside className={s.editorSide}>
           <section className={s.card}>
             <h2 className={s.h3}>{t("a.ord.fulfilment")}</h2>
-            {o.payment_method === "whatsapp" && o.status === "pending" && <p className={s.muted}>{t("a.ord.waHint")}</p>}
+            {o.is_request ? (
+              <>
+                <p className={s.muted}>{t("a.ord.waHint")}</p>
+                <button type="button" className={s.btn} style={{ margin: "14px 0 10px" }} onClick={() => save("confirmed")} disabled={saving}>{t("a.req.confirm")}</button>
+                {o.status === "pending" && <button type="button" className={s.btnGhost} onClick={() => save("cancelled")} disabled={saving}>{t("a.req.decline")}</button>}
+              </>
+            ) : (
+              <>
             <Field label={t("conf.status")}><select className={s.select} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value as OrderStatus })}>{ORDER_STATUSES.map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select></Field>
             <Field label={t("a.ord.payStatus")} hint={`${t("conf.method")}: ${t(`a.pm.${o.payment_method}`)}${o.payment_reference ? ` · ref ${o.payment_reference}` : ""}`}>
               <select className={s.select} value={form.payment_status} onChange={(e) => setForm({ ...form, payment_status: e.target.value as PaymentStatus })}>{PAYMENT_STATUSES.map((x) => <option key={x} value={x}>{t(`pay.${x}`)}</option>)}</select>
@@ -173,8 +192,10 @@ export function OrderView() {
             <Field label={t("conf.tracking")}><input className={s.input} value={form.tracking_number ?? ""} onChange={(e) => setForm({ ...form, tracking_number: e.target.value })} /></Field>
             <Field label={t("a.ord.trackUrl")}><input className={s.input} value={form.tracking_url ?? ""} onChange={(e) => setForm({ ...form, tracking_url: e.target.value })} placeholder="https://" /></Field>
             <Field label={t("a.ord.internal")}><textarea className={s.textarea} rows={3} value={form.admin_notes ?? ""} onChange={(e) => setForm({ ...form, admin_notes: e.target.value })} /></Field>
-            <button type="button" className={s.btn} onClick={save} disabled={saving}>{saving ? t("a.saving") : t("a.ord.update")}</button>
+            <button type="button" className={s.btn} onClick={() => save()} disabled={saving}>{saving ? t("a.saving") : t("a.ord.update")}</button>
             {o.payment_method === "card" && <p className={s.muted} style={{ marginTop: 10 }}>{t("a.ord.cardNote")}</p>}
+              </>
+            )}
           </section>
         </aside>
       </div>

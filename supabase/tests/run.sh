@@ -13,7 +13,7 @@ $P -d tp_test -f supabase/seed-media.sql >/dev/null
 # migrations must be re-runnable
 for f in supabase/migrations/*.sql; do $P -d tp_test -f "$f" >/dev/null 2>&1 || { echo "NOT IDEMPOTENT: $f"; exit 1; }; done
 # …and the newest one on its own as well (existing projects paste just that file)
-$P -d tp_test -f supabase/migrations/20261226000008_unified_store.sql >/dev/null 2>&1 || { echo "NOT IDEMPOTENT ON ITS OWN: 008"; exit 1; }
+$P -d tp_test -f supabase/migrations/20261226000010_whatsapp_requests.sql >/dev/null 2>&1 || { echo "NOT IDEMPOTENT ON ITS OWN: 010"; exit 1; }
 $P -d tp_test -f supabase/tests/tests.sql
 # the one-file setup (supabase/setup-all.sql) must work on a brand-new database too
 $P -c "drop database if exists tp_setup" -c "create database tp_setup" >/dev/null

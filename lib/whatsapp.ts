@@ -80,7 +80,7 @@ export function buildOrderMessage(o: OrderSummary, lang: Lang): string {
   L.push("");
   L.push(`*${t("wa.summary")}:*`);
   L.push(`• ${t("wa.subtotal")}: ${money(o.subtotal)}`);
-  L.push(`• ${t("wa.delivery")}: ${Number(o.shipping_total) === 0 ? t("common.free") : money(o.shipping_total)}`);
+  L.push(`• ${t("wa.delivery")}: ${Number(o.shipping_total) === 0 ? t("co.byAgreement") : money(o.shipping_total)}`);
   L.push(`• ${t("wa.total")}: ${money(o.total)}`);
   L.push("");
   L.push(t("wa.closing"));
@@ -117,7 +117,8 @@ export function buildCartMessage(items: CartItem[], lang: Lang, extra: { ref?: s
 export const requestNumber = (token: string) => `WA-${token.replace(/-/g, "").slice(0, 8).toUpperCase()}`;
 
 /**
- * Notes the request in the database so the admin sees it under Orders. Runs next
+ * Notes the request in the database so the admin sees it under Orders → WhatsApp requests.
+ * It is not an order until the shop confirms it. Runs next
  * to opening WhatsApp and never blocks it; `keepalive` lets it finish even when
  * the phone switches to the WhatsApp app. Prices are looked up in the database.
  */

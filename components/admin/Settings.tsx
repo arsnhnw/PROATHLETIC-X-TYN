@@ -9,7 +9,7 @@ import type { Brand, StoreSettings } from "@/lib/types";
 import { ErrorBox, Field, Loading, PageHeader, Toggle, useBrandFilter, useToast } from "./ui";
 import s from "@/styles/admin/admin.module.css";
 
-/** Delivery price, currency and VAT for the on-site checkout (contacts and WhatsApp are on the Homepage screen). */
+/** Currency and VAT for the on-site card checkout (delivery is agreed in WhatsApp; contacts and WhatsApp are on the Homepage screen). */
 export function SettingsAdmin() {
   const { brand: filter } = useBrandFilter();
   const [brand, setBrand] = useState<Brand>(filter === "all" ? "tyn" : filter);
@@ -31,7 +31,7 @@ export function SettingsAdmin() {
   async function save() {
     if (!form) return;
     if (!/^[A-Z]{3}$/.test(form.currency)) return toast("err", t("a.set.badCurrency"));
-    if (form.shipping_flat < 0 || form.free_shipping_threshold < 0 || form.tax_rate < 0 || form.tax_rate > 100) return toast("err", t("a.set.badNumbers"));
+    if (form.tax_rate < 0 || form.tax_rate > 100) return toast("err", t("a.set.badNumbers"));
     setSaving(true);
     try {
       await saveSettings(form);
@@ -53,14 +53,6 @@ export function SettingsAdmin() {
         {(["tyn", "proathletic"] as const).map((b) => <button key={b} type="button" aria-pressed={brand === b} className={brand === b ? s.segOn : ""} onClick={() => setBrand(b)}>{b === "tyn" ? "TYN" : "PROATHLETIC"}</button>)}
       </div>
       <div className={s.grid2}>
-        <section className={s.card}>
-          <h2 className={s.h3}>{t("nav.shipping")}</h2>
-          <div className={s.formGrid}>
-            <Field label={t("a.set.flat")}><input className={s.input} type="number" min={0} value={form.shipping_flat} onChange={(e) => set("shipping_flat", Number(e.target.value))} /></Field>
-            <Field label={t("a.set.freeFrom")}><input className={s.input} type="number" min={0} value={form.free_shipping_threshold} onChange={(e) => set("free_shipping_threshold", Number(e.target.value))} /></Field>
-          </div>
-          <p className={s.muted}>{t("a.set.mixedNote")}</p>
-        </section>
         <section className={s.card}>
           <h2 className={s.h3}>{t("a.set.currencyTax")}</h2>
           <div className={s.formGrid}>
